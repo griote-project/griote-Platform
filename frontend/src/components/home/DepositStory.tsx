@@ -1,11 +1,11 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, m, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from "motion/react"
 
 import { BrowserFrame } from "@/components/media/Mockups"
 import { ThesisCover } from "@/components/media/ThesisCover"
 import { BadgeCheck, Check, Page, ShieldCheck, Upload, UserCircle } from "@/components/icons"
 import { Button } from "@/components/ui/button"
-import { gsap } from "@/lib/gsap"
+import { loadGsap } from "@/lib/gsap"
 import { cn } from "@/lib/utils"
 import { editable } from "@/lib/site/editable"
 import { useSite } from "@/lib/site/content"
@@ -185,27 +185,35 @@ export function DepositStory() {
 
   useMotionValueEvent(progress, "change", (value) => setActive(Math.min(icons.length - 1, Math.floor(value * 4 - 0.001 < 0 ? 0 : value * 4))))
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const element = section.current
     if (!element || reduce) return
-    const context = gsap.context(() => {
-      gsap.to(
-        {},
-        {
-          ease: "none",
-          scrollTrigger: {
-            trigger: element,
-            start: "top top",
-            end: "+=300%",
-            pin: true,
-            scrub: 0.6,
-            anticipatePin: 1,
-            onUpdate: (self) => progress.set(self.progress),
+    let context: { revert: () => void } | undefined
+    let stopped = false
+    loadGsap().then(({ gsap }) => {
+      if (stopped) return
+      context = gsap.context(() => {
+        gsap.to(
+          {},
+          {
+            ease: "none",
+            scrollTrigger: {
+              trigger: element,
+              start: "top top",
+              end: "+=300%",
+              pin: true,
+              scrub: 0.6,
+              anticipatePin: 1,
+              onUpdate: (self) => progress.set(self.progress),
+            },
           },
-        },
-      )
-    }, element)
-    return () => context.revert()
+        )
+      }, element)
+    })
+    return () => {
+      stopped = true
+      context?.revert()
+    }
   }, [reduce, progress])
 
   return (
