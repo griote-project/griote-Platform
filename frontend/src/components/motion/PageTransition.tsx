@@ -1,8 +1,8 @@
-import { cloneElement, Suspense, useEffect, useRef, useState, type ReactNode } from "react"
+import { cloneElement, Suspense, useEffect, useRef, useState } from "react"
 import { AnimatePresence, m, type Variants } from "motion/react"
 import { useLocation, useNavigationType, useOutlet } from "react-router-dom"
 
-import { PageSkeleton } from "@/components/skeletons/PageSkeleton"
+import { LogoLoader } from "@/components/brand/LogoLoader"
 import { scrollToPosition, scrollToTop } from "@/lib/scroll"
 
 import { EASE } from "./primitives"
@@ -24,7 +24,7 @@ const variants: Variants = {
  * The page changes like a screen in an app, in the direction of the step taken, and going back
  * returns to where the previous screen was left instead of its top.
  */
-export function PageTransition({ fallback = <PageSkeleton /> }: { fallback?: ReactNode }) {
+export function PageTransition() {
   const location = useLocation()
   const navigation = useNavigationType()
   const outlet = useOutlet()
@@ -56,7 +56,7 @@ export function PageTransition({ fallback = <PageSkeleton /> }: { fallback?: Rea
   return (
     <AnimatePresence mode="wait" custom={move}>
       <m.div key={location.pathname} custom={move} variants={variants} initial="enter" animate="center" exit="exit" onAnimationStart={placeScroll}>
-        <Suspense fallback={fallback}>{outlet && cloneElement(outlet, { key: location.pathname })}</Suspense>
+        <Suspense fallback={<LogoLoader late />}>{outlet && cloneElement(outlet, { key: location.pathname })}</Suspense>
       </m.div>
     </AnimatePresence>
   )
