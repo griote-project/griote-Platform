@@ -12,6 +12,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/u
 import { useCategories, usePublishedDepots } from "@/hooks/useContent"
 import { usePageMeta } from "@/hooks/usePageMeta"
 import { cn } from "@/lib/utils"
+import { CardSkeleton } from "@/components/skeletons/PageSkeleton"
 
 const levels = [
   { value: "MASTER", label: "Master" },
@@ -166,7 +167,7 @@ export default function ExploreDepots() {
           </p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 xl:grid-cols-4">
             {isLoading &&
-              Array.from({ length: 8 }).map((_, index) => <div key={index} className="aspect-[3/4] animate-pulse rounded-lg bg-secondary" />)}
+              Array.from({ length: 8 }, (_, index) => <CardSkeleton key={index} />)}
             <AnimatePresence mode="popLayout" initial={false}>
               {!isLoading &&
                 results.map((depot) => (

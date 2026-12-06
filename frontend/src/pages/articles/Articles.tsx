@@ -11,6 +11,7 @@ import { usePublishedArticles } from "@/hooks/useContent"
 import { usePageMeta } from "@/hooks/usePageMeta"
 import { formatDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { ArticleGridSkeleton, LeadArticleSkeleton } from "@/components/skeletons/ContentSkeletons"
 
 const kinds = [
   { value: "education", label: "Éducation" },
@@ -52,7 +53,12 @@ export default function Articles() {
         </div>
       </PageHeader>
       <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8 sm:py-8">
-        {isLoading && <div className="h-80 animate-pulse rounded-2xl bg-secondary/60" />}
+        {isLoading && (
+          <>
+            <LeadArticleSkeleton />
+            <ArticleGridSkeleton />
+          </>
+        )}
 
         {lead && (
           <Reveal>

@@ -16,6 +16,7 @@ import { assetUrl, initials } from "@/lib/assets"
 import { getArticleById } from "@/services/article.service"
 import { addComment, deleteComment, getComments, reportComment } from "@/services/comment.service"
 import { sanitizeHtml } from "@/lib/sanitize"
+import { DetailSkeleton } from "@/components/skeletons/ContentSkeletons"
 
 function Comments({ articleId }: { articleId: number }) {
   const { user, isAuthenticated } = useAuth()
@@ -105,7 +106,7 @@ export default function ArticleDetail() {
   const { data: article, isLoading, isError } = useQuery({ queryKey: ["article", id], queryFn: () => getArticleById(id) })
   usePageMeta(article ? `${article.title} — Griote Project` : "Blog — Griote Project", article?.subtitle)
 
-  if (isLoading) return <div className="mx-auto h-[60dvh] max-w-3xl animate-pulse p-8 pt-24" />
+  if (isLoading) return <DetailSkeleton />
   if (isError || !article) {
     return (
       <div className="pt-20"><EmptyState
