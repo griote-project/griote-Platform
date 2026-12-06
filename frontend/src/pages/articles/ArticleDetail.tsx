@@ -15,6 +15,7 @@ import { useFallbackPhoto } from "@/lib/site/content"
 import { assetUrl, initials } from "@/lib/assets"
 import { getArticleById } from "@/services/article.service"
 import { addComment, deleteComment, getComments, reportComment } from "@/services/comment.service"
+import { sanitizeHtml } from "@/lib/sanitize"
 
 function Comments({ articleId }: { articleId: number }) {
   const { user, isAuthenticated } = useAuth()
@@ -140,7 +141,7 @@ export default function ArticleDetail() {
       </DetailBand>
 
       <div className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
-        <div className="prose-article" dangerouslySetInnerHTML={{ __html: article.content }} />
+        <div className="prose-article" dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.content) }} />
         <Comments articleId={article.article_id} />
       </div>
     </article>
