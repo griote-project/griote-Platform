@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link, NavLink, useNavigate } from "react-router-dom"
-import { MotionConfig, motion } from "motion/react"
+import { MotionConfig, m } from "motion/react"
 
 import { useAuth } from "@/auth/useAuth"
 import { Logo } from "@/components/brand/Logo"
@@ -97,7 +97,7 @@ function Sidebar() {
                   >
                     {({ isActive }) => (
                       <>
-                        {isActive && <motion.span layoutId="admin-nav" className="absolute inset-0 rounded-lg bg-white/10" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+                        {isActive && <m.span layoutId="admin-nav" className="absolute inset-0 rounded-lg bg-white/10" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
                         {isActive && <span className="absolute top-2.5 bottom-2.5 left-0 w-[3px] rounded-r-full bg-accent" />}
                         <item.icon className="relative size-5" />
                         <span className="relative">{item.label}</span>
@@ -148,10 +148,10 @@ function MobileBar() {
               <NavLink to={tab.to} end={tab.end} className="relative flex h-16 flex-col items-center justify-center gap-1">
                 {({ isActive }) => (
                   <>
-                    {isActive && <motion.span layoutId="admin-tab" className="absolute top-1.5 h-8 w-14 rounded-full bg-gold-soft" transition={{ type: "spring", stiffness: 480, damping: 36 }} />}
-                    <motion.span whileTap={{ scale: 0.82 }} className="relative">
+                    {isActive && <m.span layoutId="admin-tab" className="absolute top-1.5 h-8 w-14 rounded-full bg-gold-soft" transition={{ type: "spring", stiffness: 480, damping: 36 }} />}
+                    <m.span whileTap={{ scale: 0.82 }} className="relative">
                       <tab.icon className={cn("size-6", isActive ? "text-accent" : "text-muted-foreground")} />
-                    </motion.span>
+                    </m.span>
                     <span className={cn("relative text-[0.66rem] font-semibold", isActive ? "text-accent" : "text-muted-foreground")}>{tab.label}</span>
                   </>
                 )}

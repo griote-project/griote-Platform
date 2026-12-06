@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, m } from "motion/react"
 
 import { DepotCard } from "@/components/content/DepotCard"
 import { EmptyState } from "@/components/content/EmptyState"
@@ -170,7 +170,7 @@ export default function ExploreDepots() {
             <AnimatePresence mode="popLayout" initial={false}>
               {!isLoading &&
                 results.map((depot) => (
-                  <motion.div
+                  <m.div
                     key={depot.depot_id}
                     layout="position"
                     initial={{ opacity: 0, y: 16 }}
@@ -179,7 +179,7 @@ export default function ExploreDepots() {
                     transition={{ duration: 0.5, ease: EASE }}
                   >
                     <DepotCard depot={depot} />
-                  </motion.div>
+                  </m.div>
                 ))}
             </AnimatePresence>
           </div>

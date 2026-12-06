@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent } from "react"
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom"
-import { motion } from "motion/react"
+import { m } from "motion/react"
 import { toast } from "sonner"
 
 import { useAuth } from "@/auth/useAuth"
@@ -113,7 +113,7 @@ export default function Account() {
                 className={cn("relative shrink-0 px-4 py-3 text-[0.95rem] font-medium transition-colors", active === tab.id ? "text-white" : "text-white/60 hover:text-white")}
               >
                 {tab.label}
-                {active === tab.id && <motion.span layoutId="account-tab" className="absolute inset-x-3 bottom-0 h-[3px] rounded-full bg-accent" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+                {active === tab.id && <m.span layoutId="account-tab" className="absolute inset-x-3 bottom-0 h-[3px] rounded-full bg-accent" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
               </button>
             ))}
           </div>

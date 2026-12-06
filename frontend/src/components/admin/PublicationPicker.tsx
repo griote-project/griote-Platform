@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, m } from "motion/react"
 import { ScheduleField } from "@/components/admin/ScheduleField"
 import { EASE } from "@/components/motion/primitives"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
@@ -44,7 +44,7 @@ export function PublicationPicker({ options, value, onChange, date, onDateChange
       </RadioGroup>
       <AnimatePresence initial={false}>
         {value === "schedule" && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
@@ -54,7 +54,7 @@ export function PublicationPicker({ options, value, onChange, date, onDateChange
             <div className="rounded-xl border border-border bg-background p-3">
               <ScheduleField value={date} onChange={onDateChange} />
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </fieldset>

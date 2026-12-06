@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { motion, useMotionValueEvent, useScroll } from "motion/react"
+import { m, useMotionValueEvent, useScroll } from "motion/react"
 import { Link, NavLink, useLocation } from "react-router-dom"
 
 import { useAuth } from "@/auth/useAuth"
@@ -56,7 +56,7 @@ export function SiteHeader() {
                     <>
                       {item.label}
                       {isActive && (
-                        <motion.span
+                        <m.span
                           layoutId="nav-underline"
                           className="absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full bg-accent"
                           transition={{ type: "spring", stiffness: 500, damping: 38 }}
