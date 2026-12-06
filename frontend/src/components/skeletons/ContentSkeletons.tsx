@@ -95,15 +95,3 @@ export function TableSkeleton({ rows = 6, columns = 4 }: { rows?: number; column
     </div>
   )
 }
-
-/** A screen of the back office: its banner, then a panel of rows. Shown while the code of the screen arrives. */
-export function AdminPageSkeleton() {
-  return (
-    <div role="status" aria-label="Chargement">
-      <Skeleton className="mb-3 h-28 rounded-2xl" />
-      <div className="rounded-2xl bg-card">
-        <TableSkeleton rows={6} columns={3} />
-      </div>
-    </div>
-  )
-}
