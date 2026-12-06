@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import { AnimatePresence, m, useReducedMotion } from "motion/react"
 
 import { useSiteImages } from "@/lib/site/content"
 
@@ -25,7 +25,7 @@ export function HeroBackdrop({ field }: { field: string }) {
   return (
     <div className="absolute inset-0 bg-ink">
       <AnimatePresence initial={false}>
-        <motion.img
+        <m.img
           key={current}
           src={current}
           alt=""

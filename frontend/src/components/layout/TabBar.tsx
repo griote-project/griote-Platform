@@ -1,4 +1,4 @@
-import { motion } from "motion/react"
+import { m } from "motion/react"
 import { NavLink } from "react-router-dom"
 
 import { useAuth } from "@/auth/useAuth"
@@ -23,15 +23,15 @@ export function TabBar() {
               {({ isActive }) => (
                 <>
                   {isActive && (
-                    <motion.span
+                    <m.span
                       layoutId="tab-pill"
                       className="absolute top-1.5 h-8 w-14 rounded-full bg-blue-soft"
                       transition={{ type: "spring", stiffness: 480, damping: 36 }}
                     />
                   )}
-                  <motion.span whileTap={{ scale: 0.82 }} transition={{ type: "spring", stiffness: 600, damping: 22 }} className="relative">
+                  <m.span whileTap={{ scale: 0.82 }} transition={{ type: "spring", stiffness: 600, damping: 22 }} className="relative">
                     <tab.icon className={cn("size-6 transition-colors", isActive ? "text-primary" : "text-muted-foreground")} strokeWidth={isActive ? 2 : 1.5} />
-                  </motion.span>
+                  </m.span>
                   <span className={cn("relative text-[0.66rem] font-semibold tracking-wide transition-colors", isActive ? "text-primary" : "text-muted-foreground")}>
                     {tab.label}
                   </span>

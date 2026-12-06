@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { AnimatePresence, motion, useInView } from "motion/react"
+import { AnimatePresence, m, useInView } from "motion/react"
 
 import { Search } from "@/components/icons"
 import { BrowserFrame } from "@/components/media/Mockups"
@@ -61,25 +61,25 @@ export function SearchDemo() {
             <Search className="size-[3.8cqw] text-muted-foreground" />
             <span>
               {query.slice(0, typed)}
-              <motion.i animate={{ opacity: [1, 0, 1] }} transition={{ duration: 1, repeat: Infinity }} className="ml-px inline-block h-[3.4cqw] w-px translate-y-[0.5cqw] bg-ink" />
+              <m.i animate={{ opacity: [1, 0, 1] }} transition={{ duration: 1, repeat: Infinity }} className="ml-px inline-block h-[3.4cqw] w-px translate-y-[0.5cqw] bg-ink" />
             </span>
           </div>
           <div className="flex gap-[1.6cqw]">
             {chips.map((label, index) => (
-              <motion.span
+              <m.span
                 key={label}
                 animate={{ backgroundColor: index === chip ? "#111318" : "#f4f3f0", color: index === chip ? "#ffffff" : "#111318", scale: index === chip ? [1, 1.08, 1] : 1 }}
                 transition={{ duration: 0.4, ease: EASE }}
                 className="rounded-full px-[2.6cqw] py-[1cqw] text-[2.5cqw] font-medium"
               >
                 {label}
-              </motion.span>
+              </m.span>
             ))}
           </div>
           <div className="flex min-h-[40cqw] flex-col">
             <AnimatePresence>
               {results.slice(0, shown).map((item) => (
-                <motion.div
+                <m.div
                   key={item.title}
                   layout
                   initial={{ opacity: 0, y: 18, scale: 0.97 }}
@@ -95,7 +95,7 @@ export function SearchDemo() {
                     <p className="truncate text-[3.1cqw] font-semibold">{item.title}</p>
                     <p className="text-[2.6cqw] text-muted-foreground">{item.meta}</p>
                   </div>
-                </motion.div>
+                </m.div>
               ))}
             </AnimatePresence>
           </div>

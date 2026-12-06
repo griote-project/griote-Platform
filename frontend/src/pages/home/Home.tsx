@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { motion } from "motion/react"
+import { m } from "motion/react"
 
 import { useAuth } from "@/auth/useAuth"
 import { AnnouncementCard } from "@/components/content/AnnouncementCard"
@@ -50,10 +50,10 @@ function Hero() {
             delay={0.1}
           />
         </div>
-        <motion.p {...editable("home.hero.text")} className="max-w-2xl text-lg text-white/85 sm:text-2xl" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.6 }}>
+        <m.p {...editable("home.hero.text")} className="max-w-2xl text-lg text-white/85 sm:text-2xl" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.6 }}>
           {t("home.hero.text")}
-        </motion.p>
-        <motion.div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.75 }}>
+        </m.p>
+        <m.div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.75 }}>
           <form
             onSubmit={submit}
             className="flex w-full items-center gap-2 rounded-full bg-white p-1.5 pl-5 text-ink shadow-[0_18px_40px_-18px_rgba(0,0,0,0.6)] transition-shadow focus-within:shadow-[0_0_0_4px_rgba(255,255,255,0.28)] sm:w-[36rem]"
@@ -69,7 +69,7 @@ function Hero() {
               </Link>
             </Button>
           </Magnetic>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   )
@@ -86,15 +86,15 @@ function Shelf() {
       </div>
       <div className="scrollbar-none flex snap-x gap-5 overflow-x-auto scroll-pl-5 px-5 pb-10 sm:scroll-pl-8 sm:gap-7 sm:px-8 xl:scroll-pl-[max(2rem,calc((100vw-80rem)/2+2rem))] xl:px-[max(2rem,calc((100vw-80rem)/2+2rem))]">
         {items.map((depot, index) => (
-          <motion.div key={depot.depot_id} className="w-44 shrink-0 snap-start sm:w-52" initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -5% 0px" }} transition={{ duration: 0.8, ease: EASE, delay: index * 0.06 }}>
+          <m.div key={depot.depot_id} className="w-44 shrink-0 snap-start sm:w-52" initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -5% 0px" }} transition={{ duration: 0.8, ease: EASE, delay: index * 0.06 }}>
             <Link to={`/depots/${depot.depot_id}`} className="group block">
-              <motion.div whileHover={{ y: -10, rotate: -2 }} whileTap={{ scale: 0.97 }} transition={{ type: "spring", stiffness: 340, damping: 20 }}>
+              <m.div whileHover={{ y: -10, rotate: -2 }} whileTap={{ scale: 0.97 }} transition={{ type: "spring", stiffness: 340, damping: 20 }}>
                 <ThesisCover title={depot.title} year={depot.defense_year} level={levelLabel(depot.level)} institution={depot.institution} seed={String(depot.category_id ?? depot.depot_id)} />
-              </motion.div>
+              </m.div>
               <p className="mt-4 line-clamp-2 leading-snug font-semibold transition-colors group-hover:text-accent">{depot.title}</p>
               <p className="mt-1 truncate text-sm text-muted-foreground">{fullName(depot.owner)}</p>
             </Link>
-          </motion.div>
+          </m.div>
         ))}
       </div>
     </section>
