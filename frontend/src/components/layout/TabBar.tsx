@@ -2,6 +2,7 @@ import { m } from "motion/react"
 import { NavLink } from "react-router-dom"
 
 import { useAuth } from "@/auth/useAuth"
+import { tick } from "@/lib/ripple"
 import { cn } from "@/lib/utils"
 
 import { accountTab, adminTab, loginTab, publicNav, type NavItem } from "./navigation"
@@ -19,7 +20,7 @@ export function TabBar() {
       <ul className="mx-auto grid max-w-md grid-cols-5 px-2">
         {tabs.map((tab) => (
           <li key={tab.to}>
-            <NavLink to={tab.to} end={tab.end} className="relative flex h-16 flex-col items-center justify-center gap-1">
+            <NavLink to={tab.to} end={tab.end} onClick={tick} data-ripple="" className="relative flex h-16 flex-col items-center justify-center gap-1 rounded-2xl">
               {({ isActive }) => (
                 <>
                   {isActive && (
