@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/skeletons/ContentSkeletons"
 import { useState } from 'react';
 import {
   getAllAnnouncementsForAdmin, createAnnouncement, updateAnnouncement,
@@ -11,7 +12,7 @@ import { formatSchedule } from '@/lib/schedule';
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from '../../../components/ui/dialog';
-import { Plus, Calendar, Megaphone, Loader2 } from "@/components/icons";
+import { Plus, Calendar, Megaphone } from "@/components/icons";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import AnnouncementsTable from './AnnouncementsTable';
@@ -138,9 +139,7 @@ export default function AdminAnnouncements() {
         {/* Content */}
         <div className="px-5 py-2">
           {isLoading ? (
-            <div className="flex justify-center items-center h-32">
-              <Loader2 className="h-6 w-6 animate-spin text-accent" />
-            </div>
+            <TableSkeleton rows={5} columns={3} />
           ) : (
             <AnnouncementsTable
               data={announcements}
