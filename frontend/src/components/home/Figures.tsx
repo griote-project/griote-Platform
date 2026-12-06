@@ -1,4 +1,4 @@
-import { motion } from "motion/react"
+import { m } from "motion/react"
 import { Link } from "react-router-dom"
 
 import { ArrowRight } from "@/components/icons"
@@ -37,7 +37,7 @@ export function Figures({ depots, institutions, domains, articles }: FiguresProp
         {rows.map((row, index) => (
           <Reveal key={row.label} delay={index * 0.06} y={36}>
             <Link to={row.to} className="group relative flex items-center justify-between gap-6 py-6 sm:py-9">
-              <motion.span
+              <m.span
                 aria-hidden
                 className="absolute inset-x-0 top-0 h-px origin-left bg-white/25"
                 initial={{ scaleX: 0 }}

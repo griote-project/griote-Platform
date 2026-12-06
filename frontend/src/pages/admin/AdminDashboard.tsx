@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { motion } from 'motion/react'
+import { m } from 'motion/react'
 
 import { AdminPageHeader, AdminTabs, Segmented } from '@/components/admin'
 import { ChartSkeleton, EmptyState, Insight, Panel, Ranked, Sparkline } from '@/components/admin/charts'
@@ -58,7 +58,7 @@ function Kpi({ label, value, suffix, hint, icon, series, meter, loading }: KpiPr
       {series && <Sparkline data={series} />}
       {meter !== undefined && (
         <div className="h-2 overflow-hidden rounded-full bg-secondary">
-          <motion.div className="h-full origin-left rounded-full bg-accent" style={{ width: `${meter}%` }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, ease: EASE }} />
+          <m.div className="h-full origin-left rounded-full bg-accent" style={{ width: `${meter}%` }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, ease: EASE }} />
         </div>
       )}
     </div>
@@ -73,7 +73,7 @@ function Split({ parts }: { parts: { key: string; label: string; color: string; 
     <div>
       <div className="flex h-4 gap-0.5 overflow-hidden rounded-full">
         {parts.filter(part => part.count > 0).map((part, index) => (
-          <motion.div
+          <m.div
             key={part.key}
             title={`${part.label} : ${part.count}`}
             className="h-full origin-left"
@@ -286,7 +286,7 @@ export default function AdminDashboard() {
             <div className="space-y-5">
               <div>
                 <div className="flex h-3 overflow-hidden rounded-full bg-secondary">
-                  <motion.div className="h-full origin-left bg-accent" style={{ width: `${africaShare}%` }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, ease: EASE }} />
+                  <m.div className="h-full origin-left bg-accent" style={{ width: `${africaShare}%` }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, ease: EASE }} />
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground"><strong className="text-foreground">{africaShare} %</strong> d'Afrique, {100 - africaShare} % du reste du monde</p>
               </div>

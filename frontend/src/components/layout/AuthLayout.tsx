@@ -1,4 +1,4 @@
-import { MotionConfig, motion } from "motion/react"
+import { MotionConfig, m } from "motion/react"
 import { Link, Outlet } from "react-router-dom"
 
 import { Logo } from "@/components/brand/Logo"
@@ -29,12 +29,12 @@ export default function AuthLayout() {
           <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-ink/20" />
           <EditBadge field="auth.photos" className="top-4 bottom-auto" />
           {quote && (
-            <motion.figure className="absolute inset-x-12 bottom-12 max-w-lg" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE, delay: 0.3 }}>
+            <m.figure className="absolute inset-x-12 bottom-12 max-w-lg" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE, delay: 0.3 }}>
               <blockquote {...editable("auth.quote.text")} className="text-[2.6rem] leading-[1.08] font-semibold tracking-[-0.03em]">
                 <Accented value={quote} />
               </blockquote>
               <figcaption {...editable("auth.quote.author")} className="mt-4 text-sm text-white/70">{t("auth.quote.author")}</figcaption>
-            </motion.figure>
+            </m.figure>
           )}
         </aside>
       </div>

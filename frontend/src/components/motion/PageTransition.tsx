@@ -1,5 +1,5 @@
 import { cloneElement } from "react"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, m } from "motion/react"
 import { useLocation, useOutlet } from "react-router-dom"
 
 import { EASE } from "./primitives"
@@ -15,7 +15,7 @@ export function PageTransition() {
 
   return (
     <AnimatePresence mode="wait">
-      <motion.div
+      <m.div
         key={location.pathname}
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
@@ -24,7 +24,7 @@ export function PageTransition() {
         onAnimationStart={scrollToTop}
       >
         {outlet && cloneElement(outlet, { key: location.pathname })}
-      </motion.div>
+      </m.div>
     </AnimatePresence>
   )
 }

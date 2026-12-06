@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, m } from "motion/react"
 
 import { ArrowRight, Xmark } from "@/components/icons"
 import { EASE } from "@/components/motion/primitives"
@@ -25,7 +25,7 @@ export function SiteNotice() {
   return (
     <AnimatePresence>
       {shown && (
-        <motion.aside
+        <m.aside
           role="status"
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
@@ -44,7 +44,7 @@ export function SiteNotice() {
           <button type="button" onClick={close} aria-label="Fermer le message" className="grid size-8 shrink-0 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white">
             <Xmark className="size-4" />
           </button>
-        </motion.aside>
+        </m.aside>
       )}
     </AnimatePresence>
   )

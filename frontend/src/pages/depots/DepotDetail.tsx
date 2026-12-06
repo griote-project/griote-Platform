@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
-import { motion } from "motion/react"
+import { m } from "motion/react"
 import { toast } from "sonner"
 
 import { useAuth } from "@/auth/useAuth"
@@ -87,7 +87,7 @@ export default function DepotDetail() {
       </DetailBand>
 
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-5 pb-20 sm:px-8 lg:grid-cols-[19rem_1fr] lg:gap-16">
-        <motion.aside className="-mt-8 lg:sticky lg:top-24 lg:-mt-44 lg:self-start" initial={{ opacity: 0, y: 30, rotate: -3 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ duration: 1, ease: EASE }}>
+        <m.aside className="-mt-8 lg:sticky lg:top-24 lg:-mt-44 lg:self-start" initial={{ opacity: 0, y: 30, rotate: -3 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ duration: 1, ease: EASE }}>
           <div className="mx-auto w-48 shadow-[0_30px_60px_-24px_rgba(17,19,24,0.55)] lg:w-full">
             <ThesisCover title={depot.title} year={depot.defense_year} level={levelLabel(depot.level)} institution={depot.institution} seed={String(depot.category_id ?? depot.depot_id)} />
           </div>
@@ -101,7 +101,7 @@ export default function DepotDetail() {
                 <Link to="/connexion"><Lock /> Se connecter pour lire</Link>
               </Button>
             ))}
-        </motion.aside>
+        </m.aside>
 
         <div className="flex min-w-0 flex-col gap-10 pt-2 lg:pt-8">
           <Reveal>

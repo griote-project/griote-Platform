@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ElementType, type ReactNode } from "react"
 import {
   animate,
-  motion,
+  m,
   useInView,
   useMotionValue,
   useReducedMotion,
@@ -26,7 +26,7 @@ interface RevealProps {
 /** Fades and lifts its content once, when it scrolls into view. */
 export function Reveal({ children, className, delay = 0, y = 28 }: RevealProps) {
   return (
-    <motion.div
+    <m.div
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -34,7 +34,7 @@ export function Reveal({ children, className, delay = 0, y = 28 }: RevealProps) 
       transition={{ duration: 0.9, ease: EASE, delay }}
     >
       {children}
-    </motion.div>
+    </m.div>
   )
 }
 
@@ -54,17 +54,17 @@ export function Stagger({ children, className }: { children: ReactNode; classNam
   const inView = useInView(ref, { once: true, margin: "0px 0px -8% 0px" })
   // `animate` rather than `whileInView`: items that arrive later, once their data has loaded, still inherit "show".
   return (
-    <motion.div ref={ref} className={className} variants={listVariants} initial="hidden" animate={inView ? "show" : "hidden"}>
+    <m.div ref={ref} className={className} variants={listVariants} initial="hidden" animate={inView ? "show" : "hidden"}>
       {children}
-    </motion.div>
+    </m.div>
   )
 }
 
 export function StaggerItem({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <motion.div className={className} variants={itemVariants}>
+    <m.div className={className} variants={itemVariants}>
       {children}
-    </motion.div>
+    </m.div>
   )
 }
 
@@ -89,7 +89,7 @@ export function SplitWords({ text, className, as = "h1", delay = 0, emphasis = [
     <Tag ref={ref} className={className} aria-label={text}>
       {words.map((word, index) => (
         <span key={index} className="inline-block overflow-hidden align-bottom pb-[0.12em] -mb-[0.12em]" aria-hidden>
-          <motion.span
+          <m.span
             className={cn("inline-block", emphasis.includes(word) && "accent-word")}
             initial={{ y: "110%" }}
             animate={play ? { y: "0%" } : undefined}
@@ -97,7 +97,7 @@ export function SplitWords({ text, className, as = "h1", delay = 0, emphasis = [
           >
             {word}
             {index < words.length - 1 ? " " : ""}
-          </motion.span>
+          </m.span>
         </span>
       ))}
     </Tag>
@@ -149,7 +149,7 @@ export function Magnetic({ children, className, strength = 0.25 }: { children: R
   const reduce = useReducedMotion()
 
   return (
-    <motion.div
+    <m.div
       className={cn("inline-block", className)}
       style={{ x: sx, y: sy }}
       onPointerMove={(event) => {
@@ -164,7 +164,7 @@ export function Magnetic({ children, className, strength = 0.25 }: { children: R
       }}
     >
       {children}
-    </motion.div>
+    </m.div>
   )
 }
 
@@ -184,7 +184,7 @@ export function Marquee({ children, className }: { children: ReactNode; classNam
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.3 })
-  return <motion.div className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-accent" style={{ scaleX }} />
+  return <m.div className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-accent" style={{ scaleX }} />
 }
 
 /** Shifts its content more slowly than the page scrolls, for depth. */
@@ -194,7 +194,7 @@ export function Parallax({ children, className, distance = 60 }: { children: Rea
   const y = useTransform(scrollYProgress, [0, 1], [distance, -distance])
   return (
     <div ref={ref} className={className}>
-      <motion.div style={{ y }}>{children}</motion.div>
+      <m.div style={{ y }}>{children}</m.div>
     </div>
   )
 }
