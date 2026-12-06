@@ -10,6 +10,7 @@ import { assetUrl } from "@/lib/assets"
 import { excerpt, formatDate } from "@/lib/format"
 import { useFallbackPhoto } from "@/lib/site/content"
 import { getAnnouncementById } from "@/services/announcement.service"
+import { sanitizeHtml } from "@/lib/sanitize"
 
 export default function AnnouncementDetail() {
   const { id = "" } = useParams()
@@ -38,7 +39,7 @@ export default function AnnouncementDetail() {
         <SplitWords text={announcement.title} as="h1" className="text-[2rem] leading-[1.02] text-white sm:text-[3.2rem]" />
       </DetailBand>
       <div className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
-        <div className="prose-article" dangerouslySetInnerHTML={{ __html: announcement.content }} />
+        <div className="prose-article" dangerouslySetInnerHTML={{ __html: sanitizeHtml(announcement.content) }} />
       </div>
     </article>
   )
