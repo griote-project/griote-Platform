@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/skeletons/ContentSkeletons"
 import { useState } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Shield, ShieldCheck, Trash2 } from "@/components/icons";
@@ -90,8 +91,8 @@ export default function UsersTable({
         <AdminTableBody>
           {isLoading ? (
             <tr>
-              <td colSpan={6} className="text-center py-12 text-muted-foreground text-sm">
-                Chargement…
+              <td colSpan={6} className="p-0">
+                <TableSkeleton rows={6} columns={4} />
               </td>
             </tr>
           ) : !users?.length ? (

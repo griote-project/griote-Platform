@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/skeletons/ContentSkeletons"
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -104,9 +105,7 @@ export default function AdminDepots() {
 
         {/* Table */}
         {isLoading ? (
-          <div className="flex justify-center items-center h-48">
-            <Loader2 className="size-7 animate-spin text-accent" />
-          </div>
+          <TableSkeleton rows={6} columns={4} />
         ) : !filtered.length ? (
           <AdminEmptyState
             title="Aucun dépôt"
