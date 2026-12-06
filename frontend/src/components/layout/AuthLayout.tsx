@@ -1,7 +1,9 @@
+import { Suspense } from "react"
 import { MotionConfig, m } from "motion/react"
 import { Link, Outlet } from "react-router-dom"
 
 import { Logo } from "@/components/brand/Logo"
+import { LogoLoader } from "@/components/brand/LogoLoader"
 import { HeroBackdrop } from "@/components/home/HeroBackdrop"
 import { EASE } from "@/components/motion/primitives"
 import { Accented, EditBadge } from "@/components/site/editable"
@@ -21,7 +23,9 @@ export default function AuthLayout() {
             <Link to="/" className="rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">Retour au site</Link>
           </header>
           <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center py-4">
-            <Outlet />
+            <Suspense fallback={<LogoLoader className="min-h-[30dvh]" />}>
+              <Outlet />
+            </Suspense>
           </main>
         </div>
         <aside className="relative hidden overflow-hidden rounded-[2rem] bg-ink text-white lg:block">
