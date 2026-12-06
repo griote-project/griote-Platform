@@ -9,6 +9,7 @@ import { Reveal, Stagger, StaggerItem } from "@/components/motion/primitives"
 import { useAnnouncements } from "@/hooks/useContent"
 import { usePageMeta } from "@/hooks/usePageMeta"
 import { excerpt, formatDate } from "@/lib/format"
+import { AnnouncementListSkeleton } from "@/components/skeletons/ContentSkeletons"
 
 export default function Annonces() {
   usePageMeta("Annonces — Griote Project", "Les nouvelles, appels et événements de Griote Project.")
@@ -20,7 +21,7 @@ export default function Annonces() {
     <>
       <PageHeader site="news" />
       <div className="mx-auto max-w-7xl px-5 py-6 sm:px-8 sm:py-8">
-        {isLoading && <div className="h-64 animate-pulse rounded-2xl bg-secondary/60" />}
+        {isLoading && <AnnouncementListSkeleton />}
 
         {featured && (
           <Reveal>
