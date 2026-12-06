@@ -18,6 +18,7 @@ import { apiMessage } from "@/lib/errors"
 import { formatSize } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import { deleteLibraryImage, renameLibraryImage, type LibraryImage } from "@/services/site.service"
+import { Skeleton } from "@/components/ui/skeleton"
 
 /** The pictures the team keeps to use again, on the site or as covers. */
 export default function AdminGallery() {
@@ -92,7 +93,19 @@ export default function AdminGallery() {
             La galerie n'a pas pu être chargée. <button type="button" onClick={() => library.refetch()} className="font-semibold underline">Réessayer</button>
           </p>
         )}
-        {library.isLoading && <div className="h-72 animate-pulse rounded-2xl bg-card" />}
+        {library.isLoading && (
+          <div role="status" aria-label="Chargement de la galerie" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {Array.from({ length: 10 }, (_, index) => (
+              <div key={index} className="overflow-hidden rounded-2xl bg-card">
+                <Skeleton className="aspect-[4/3] rounded-none bg-secondary" />
+                <div className="flex flex-col gap-2 p-3">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/3" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
         {!library.isLoading && !library.isError && library.images.length === 0 && (
           <div className="rounded-2xl bg-card">
             <AdminEmptyState
