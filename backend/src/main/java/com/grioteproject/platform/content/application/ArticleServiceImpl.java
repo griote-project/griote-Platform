@@ -5,6 +5,7 @@ import com.grioteproject.platform.content.domain.model.Article;
 import com.grioteproject.platform.content.domain.model.ArticleKind;
 import com.grioteproject.platform.content.domain.model.ArticleSearch;
 import com.grioteproject.platform.content.domain.model.ArticleViewed;
+import com.grioteproject.platform.content.domain.model.RichText;
 import com.grioteproject.platform.content.domain.port.ArticleStore;
 import com.grioteproject.platform.content.domain.port.ContentEvents;
 import com.grioteproject.platform.shared.exception.BadRequestException;
@@ -146,8 +147,9 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     private static String content(String value) {
-        if (value == null || value.isBlank()) throw new BadRequestException("Le contenu est obligatoire.");
-        return value;
+        String clean = RichText.clean(value);
+        if (clean == null || clean.isBlank()) throw new BadRequestException("Le contenu est obligatoire.");
+        return clean;
     }
 
     private static String blankToNull(String value) {
