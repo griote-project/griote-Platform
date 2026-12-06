@@ -3,7 +3,9 @@ import App from './App.tsx'
 import './index.css'
 import { EDIT_MODE } from './lib/site/content'
 import { startEditBridge } from './lib/site/editBridge'
+import { installRipple } from './lib/ripple'
 
+installRipple()
 if (EDIT_MODE) startEditBridge()
 
 // A page opened before a release asks for a file that release replaced: one reload brings the new

@@ -18,11 +18,12 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline active:scale-100",
       },
       size: {
-        default: "h-10 px-4.5",
-        sm: "h-8 rounded-md px-3 text-[0.84rem]",
+        // A finger needs 48px, a pointer does not.
+        default: "h-10 px-4.5 pointer-coarse:h-12",
+        sm: "h-8 rounded-md px-3 text-[0.84rem] pointer-coarse:h-10",
         lg: "h-12 px-6 text-base",
-        icon: "size-10",
-        "icon-sm": "size-8",
+        icon: "size-10 pointer-coarse:size-12",
+        "icon-sm": "size-8 pointer-coarse:size-10",
         "icon-lg": "size-12",
       },
     },
@@ -46,6 +47,7 @@ const Button = React.forwardRef<
     <Comp
       ref={ref}
       data-slot="button"
+      data-ripple=""
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
