@@ -10,6 +10,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
+      // Above the tab bar on a phone, where the thumb already is.
+      offset={{ bottom: "5.5rem" }}
+      mobileOffset={{ bottom: "5.5rem" }}
       toastOptions={{
         classNames: {
           toast:
