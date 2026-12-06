@@ -1,5 +1,6 @@
+import { TableSkeleton } from "@/components/skeletons/ContentSkeletons"
 import { useState } from 'react';
-import { Plus, Edit, Trash2, CheckCircle, XCircle, Archive, Calendar, FileText, Loader2 } from "@/components/icons";
+import { Plus, Edit, Trash2, CheckCircle, XCircle, Archive, Calendar, FileText } from "@/components/icons";
 import { ScheduleDialog } from '@/components/admin/ScheduleDialog';
 import { apiMessage } from '@/lib/errors';
 import { formatSchedule } from '@/lib/schedule';
@@ -133,9 +134,7 @@ export default function AdminArticles() {
 
         {/* Table */}
         {isLoading ? (
-          <div className="flex justify-center items-center h-48">
-            <Loader2 className="size-7 animate-spin text-accent" />
-          </div>
+          <TableSkeleton rows={6} columns={3} />
         ) : !filtered.length ? (
           <AdminEmptyState
             title="Aucun article"

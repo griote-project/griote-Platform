@@ -1,3 +1,4 @@
+import { TableSkeleton } from "@/components/skeletons/ContentSkeletons"
 import { Button } from "@/components/ui/button"
 import {
   Table,
@@ -8,7 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import type { Category } from "../../../services/admin.service"
-import { Edit, Trash2, Loader2 } from "@/components/icons"
+import { Edit, Trash2 } from "@/components/icons"
 
 interface Props {
   data: Category[]
@@ -19,11 +20,7 @@ interface Props {
 
 export default function CategoriesTable({ data, isLoading, onEdit, onDelete }: Props) {
   if (isLoading) {
-    return (
-      <div className="flex justify-center h-48 items-center">
-        <Loader2 className="animate-spin" />
-      </div>
-    )
+    return <TableSkeleton rows={5} columns={2} />
   }
 
   return (
