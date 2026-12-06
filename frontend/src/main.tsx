@@ -6,4 +6,12 @@ import { startEditBridge } from './lib/site/editBridge'
 
 if (EDIT_MODE) startEditBridge()
 
+// A page opened before a release asks for a file that release replaced: one reload brings the new
+// ones. The flag stops a loop if the file is really gone.
+window.addEventListener("vite:preloadError", () => {
+  if (sessionStorage.getItem("griote.reloaded") === "1") return
+  sessionStorage.setItem("griote.reloaded", "1")
+  window.location.reload()
+})
+
 createRoot(document.getElementById("root")!).render(<App />);
