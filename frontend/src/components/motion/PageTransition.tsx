@@ -1,7 +1,8 @@
-import { cloneElement } from "react"
+import { cloneElement, Suspense } from "react"
 import { AnimatePresence, m } from "motion/react"
 import { useLocation, useOutlet } from "react-router-dom"
 
+import { PageSkeleton } from "@/components/skeletons/PageSkeleton"
 import { EASE } from "./primitives"
 import { scrollToTop } from "@/lib/scroll"
 
@@ -23,7 +24,7 @@ export function PageTransition() {
         transition={{ duration: 0.38, ease: EASE }}
         onAnimationStart={scrollToTop}
       >
-        {outlet && cloneElement(outlet, { key: location.pathname })}
+        <Suspense fallback={<PageSkeleton />}>{outlet && cloneElement(outlet, { key: location.pathname })}</Suspense>
       </m.div>
     </AnimatePresence>
   )
