@@ -1,10 +1,10 @@
-package com.grioteproject.platform.site.domain.model;
+package com.grioteproject.platform.storage.domain;
 
 import java.util.Arrays;
 import java.util.Optional;
 
 /**
- * The pictures the library accepts, told apart by their first bytes: the name and the type a
+ * The pictures the platform accepts, told apart by their first bytes: the name and the type a
  * browser announces prove nothing. SVG is left out because it can carry scripts.
  */
 public enum ImageFormat {
