@@ -42,6 +42,18 @@ class ArticleServiceTest {
     }
 
     @Test
+    @DisplayName("what could run in a reader's browser is removed from the content before it is stored")
+    void cleansTheContent() {
+        ArticleView view = f.service.create(f.viewer(f.author),
+                new ArticleDraft("Titre", null, "<p onclick=\"x()\">Texte</p><script>alert(1)</script>", null, null, null, null), null);
+
+        assertThat(view.article().getContent()).isEqualTo("<p>Texte</p>");
+        assertThatThrownBy(() -> f.service.create(f.viewer(f.author),
+                new ArticleDraft("Autre titre", null, "<script>alert(1)</script>", null, null, null, null), null))
+                .isInstanceOf(BadRequestException.class);
+    }
+
+    @Test
     @DisplayName("two articles with the same title get different slugs")
     void slugsAreUnique() {
         f.draft(f.author, "Même titre");

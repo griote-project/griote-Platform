@@ -37,6 +37,18 @@ class AnnouncementServiceTest {
     }
 
     @Test
+    @DisplayName("what could run in a reader's browser is removed from an update as well as from a creation")
+    void cleansTheContent() {
+        AnnouncementView created = f.announcementService.create(f.admin.getId(),
+                new AnnouncementDraft("Titre", "<p>Message</p><iframe src=\"https://evil.example\"></iframe>", false, 0), null);
+        assertThat(created.announcement().getContent()).isEqualTo("<p>Message</p>");
+
+        AnnouncementView updated = f.announcementService.update(created.announcement().getId(),
+                new AnnouncementChanges(null, "<a href=\"javascript:alert(1)\">ici</a>", null, null), null);
+        assertThat(updated.announcement().getContent()).doesNotContain("javascript").contains("ici");
+    }
+
+    @Test
     @DisplayName("a title and a content are required")
     void requiresTitleAndContent() {
         assertThatThrownBy(() -> f.announcementService.create(f.admin.getId(), new AnnouncementDraft(" ", "x", false, 0), null))

@@ -2,6 +2,7 @@ package com.grioteproject.platform.content.application;
 
 import com.grioteproject.platform.account.application.AccountDirectory;
 import com.grioteproject.platform.content.domain.model.Announcement;
+import com.grioteproject.platform.content.domain.model.RichText;
 import com.grioteproject.platform.content.domain.port.AnnouncementStore;
 import com.grioteproject.platform.shared.exception.BadRequestException;
 import com.grioteproject.platform.shared.exception.NotFoundException;
@@ -132,7 +133,8 @@ public class AnnouncementServiceImpl implements AnnouncementService {
     }
 
     private static String content(String value) {
-        if (value == null || value.isBlank()) throw new BadRequestException("Le contenu est obligatoire.");
-        return value;
+        String clean = RichText.clean(value);
+        if (clean == null || clean.isBlank()) throw new BadRequestException("Le contenu est obligatoire.");
+        return clean;
     }
 }
