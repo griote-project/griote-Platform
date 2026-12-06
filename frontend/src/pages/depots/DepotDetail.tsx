@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button"
 import { usePageMeta } from "@/hooks/usePageMeta"
 import { formatDate, formatSize, fullName, institutionTypeLabel, levelLabel } from "@/lib/format"
 import { downloadDepotDocument, getDepotById } from "@/services/depot.service"
+import { DetailSkeleton } from "@/components/skeletons/ContentSkeletons"
 
 interface FactProps {
   label: string
@@ -39,7 +40,7 @@ export default function DepotDetail() {
 
   usePageMeta(depot ? `${depot.title} — Griote Project` : "Mémoire — Griote Project", depot?.description?.slice(0, 160))
 
-  if (isLoading) return <div className="mx-auto h-[60dvh] max-w-5xl animate-pulse p-8 pt-24" />
+  if (isLoading) return <DetailSkeleton />
   if (isError || !depot) {
     return (
       <div className="pt-20"><EmptyState

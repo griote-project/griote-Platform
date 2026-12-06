@@ -23,6 +23,8 @@ import { usePageMeta } from "@/hooks/usePageMeta"
 import { fullName, levelLabel } from "@/lib/format"
 import { readAccent } from "@/lib/site/accent"
 import { useSite } from "@/lib/site/content"
+import { ArticleGridSkeleton } from "@/components/skeletons/ContentSkeletons"
+import { CardSkeleton } from "@/components/skeletons/PageSkeleton"
 
 function Hero() {
   const t = useSite()
@@ -77,7 +79,7 @@ function Hero() {
 
 function Shelf() {
   const t = useSite()
-  const { data: depots = [] } = usePublishedDepots()
+  const { data: depots = [], isLoading } = usePublishedDepots()
   const items = depots.slice(0, 8)
   return (
     <section className="bg-white py-16 sm:py-24">
@@ -85,6 +87,12 @@ function Shelf() {
         <div {...editable("home.shelf.title")}><SectionHeading title={t("home.shelf.title")} to="/depots" linkLabel="Tout voir" /></div>
       </div>
       <div className="scrollbar-none flex snap-x gap-5 overflow-x-auto scroll-pl-5 px-5 pb-10 sm:scroll-pl-8 sm:gap-7 sm:px-8 xl:scroll-pl-[max(2rem,calc((100vw-80rem)/2+2rem))] xl:px-[max(2rem,calc((100vw-80rem)/2+2rem))]">
+        {isLoading &&
+          Array.from({ length: 5 }, (_, index) => (
+            <div key={index} className="w-44 shrink-0 sm:w-52">
+              <CardSkeleton />
+            </div>
+          ))}
         {items.map((depot, index) => (
           <m.div key={depot.depot_id} className="w-44 shrink-0 snap-start sm:w-52" initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -5% 0px" }} transition={{ duration: 0.8, ease: EASE, delay: index * 0.06 }}>
             <Link to={`/depots/${depot.depot_id}`} className="group block">
@@ -134,11 +142,12 @@ function FiguresBlock() {
 
 function Blog() {
   const t = useSite()
-  const { data: articles = [] } = usePublishedArticles()
-  if (articles.length === 0) return null
+  const { data: articles = [], isLoading } = usePublishedArticles()
+  if (articles.length === 0 && !isLoading) return null
   return (
     <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
       <div {...editable("home.blog.title")}><SectionHeading title={t("home.blog.title")} to="/articles" linkLabel="Tous les articles" /></div>
+      {isLoading && <ArticleGridSkeleton count={3} />}
       <Stagger className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {articles.slice(0, 3).map((article) => (
           <StaggerItem key={article.article_id}><ArticleCard article={article} /></StaggerItem>
