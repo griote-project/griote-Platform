@@ -1,3 +1,4 @@
+import { AdminPageSkeleton } from "@/components/skeletons/ContentSkeletons"
 import { useState } from "react"
 import { Link, NavLink, useNavigate } from "react-router-dom"
 import { MotionConfig, m } from "motion/react"
@@ -214,7 +215,7 @@ export default function AdminLayout() {
             <Link to="/" className="text-sm font-medium text-muted-foreground">Voir le site</Link>
           </header>
           <main className="mx-auto max-w-[90rem] px-3 pt-1 pb-28 sm:px-5 lg:px-6 lg:pt-5 lg:pb-8">
-            <PageTransition />
+            <PageTransition fallback={<AdminPageSkeleton />} />
           </main>
         </div>
         <MobileBar />
