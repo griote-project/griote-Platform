@@ -1,11 +1,12 @@
 // src/routes/UserRoutes.tsx
+import { lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 import ProtectedRoute from "@/auth/ProtectedRoute";
 import MainLayout from "@/components/layout/PublicLayout";
 
-import { Account } from "@/pages/account";
-import { DepotCreation } from "@/pages/depots";
-import NotFound from "@/pages/common/NotFound";
+const Account = lazy(() => import("@/pages/account/Account"));
+const DepotCreation = lazy(() => import("@/pages/depots/DepotCreation"));
+const NotFound = lazy(() => import("@/pages/common/NotFound"));
 
 export default function UserRoutes() {
   return (
