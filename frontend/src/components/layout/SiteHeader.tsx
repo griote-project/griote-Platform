@@ -9,8 +9,9 @@ import { Magnetic } from "@/components/motion/primitives"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
+import { BackButton } from "./BackButton"
 import { CommandMenu } from "./CommandMenu"
-import { hasDarkTop, publicNav } from "./navigation"
+import { hasDarkTop, isDetailScreen, publicNav } from "./navigation"
 import { UserMenu } from "./UserMenu"
 
 export function SiteHeader() {
@@ -36,7 +37,10 @@ export function SiteHeader() {
               : "mt-0 h-16 max-w-7xl rounded-none border border-transparent bg-transparent px-4 sm:px-6 lg:h-[4.5rem] lg:px-10",
           )}
         >
-          <Logo inverse={light} />
+          <div className="flex items-center gap-1">
+            {isDetailScreen(pathname) && <BackButton className={cn("-ml-3 lg:hidden", light && "text-white hover:bg-white/15 hover:text-white")} />}
+            <Logo inverse={light} />
+          </div>
 
           <nav aria-label="Navigation principale" className="hidden items-center gap-1 lg:flex">
             {publicNav
