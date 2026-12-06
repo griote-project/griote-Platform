@@ -22,3 +22,8 @@ export const loginTab: NavItem = { to: "/connexion", label: "Connexion", icon: U
 
 /** Pages that open on a dark photographic band under the menu: the menu is white until it floats. */
 export const hasDarkTop = (pathname: string) => pathname === "/" || /^\/(depots|articles|annonces|a-propos)(\/|$)/.test(pathname) || /^\/mon-compte\/?$/.test(pathname)
+
+/** Whether the screen is one level down from a tab, where an Android app shows a back arrow. */
+export const isDetailScreen = (pathname: string) => pathname.split("/").filter(Boolean).length > 1
+
+export const parentPath = (pathname: string) => `/${pathname.split("/").filter(Boolean).slice(0, -1).join("/")}`
