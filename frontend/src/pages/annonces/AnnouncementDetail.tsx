@@ -10,6 +10,7 @@ import { assetUrl } from "@/lib/assets"
 import { excerpt, formatDate } from "@/lib/format"
 import { useFallbackPhoto } from "@/lib/site/content"
 import { getAnnouncementById } from "@/services/announcement.service"
+import { DetailSkeleton } from "@/components/skeletons/ContentSkeletons"
 
 export default function AnnouncementDetail() {
   const { id = "" } = useParams()
@@ -17,7 +18,7 @@ export default function AnnouncementDetail() {
   const { data: announcement, isLoading, isError } = useQuery({ queryKey: ["announcement", id], queryFn: () => getAnnouncementById(Number(id)) })
   usePageMeta(announcement ? `${announcement.title} — Griote Project` : "Annonces — Griote Project", announcement ? excerpt(announcement.content, 160) : undefined)
 
-  if (isLoading) return <div className="mx-auto h-[50dvh] max-w-3xl animate-pulse p-8 pt-24" />
+  if (isLoading) return <DetailSkeleton narrow />
   if (isError || !announcement) {
     return (
       <div className="pt-20"><EmptyState
