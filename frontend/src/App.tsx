@@ -1,5 +1,5 @@
 // src/App.tsx
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { LazyMotion } from "motion/react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 
 import { AuthProvider } from "@/auth/AuthProvider";
+import { dismissSplash } from "@/lib/splash";
 
 import { PageFallback } from "@/components/layout/PageFallback";
 import PublicRoutes from "@/routes/PublicRoutes";
@@ -22,6 +23,8 @@ const queryClient = new QueryClient();
 const loadMotionFeatures = () => import("@/lib/motionFeatures").then((module) => module.default);
 
 export default function App() {
+  useEffect(dismissSplash, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <LazyMotion features={loadMotionFeatures} strict>
