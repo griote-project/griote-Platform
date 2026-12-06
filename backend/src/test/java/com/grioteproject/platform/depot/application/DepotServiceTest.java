@@ -1,5 +1,6 @@
 package com.grioteproject.platform.depot.application;
 
+import com.grioteproject.platform.support.Pictures;
 import com.grioteproject.platform.depot.domain.model.AcademicDetails;
 import com.grioteproject.platform.depot.domain.model.AcademicLevel;
 import com.grioteproject.platform.depot.domain.model.InstitutionType;
@@ -160,12 +161,12 @@ class DepotServiceTest {
     @DisplayName("a preview image replaces the previous one in storage, and only an image is accepted")
     void coverImage() {
         DepotView created = f.service.create(f.owner.getId(), new DepotDraft("T", null, null, null, null, null),
-                new Upload("c.png", "image/png", new byte[]{1}), null);
+                new Upload("c.png", "image/png", Pictures.png(1)), null);
         String first = created.depot().getCoverImage();
         assertThat(first).startsWith("/api/files/");
 
         DepotView updated = f.service.update(f.viewer(f.owner), created.depot().getId(),
-                new DepotChanges(null, null, null, null, null), new Upload("d.png", "image/png", new byte[]{2}), null);
+                new DepotChanges(null, null, null, null, null), new Upload("d.png", "image/png", Pictures.png(2)), null);
 
         assertThat(updated.depot().getCoverImage()).isNotEqualTo(first);
         assertThat(f.storage.count()).isEqualTo(1);
@@ -211,7 +212,7 @@ class DepotServiceTest {
     @DisplayName("deleting a depot removes it and every file it held")
     void deletes() {
         DepotView created = f.service.create(f.owner.getId(), new DepotDraft("T", null, null, null, null, null),
-                new Upload("c.png", "image/png", new byte[]{1}), List.of(DepotFixture.pdf("a.pdf")));
+                new Upload("c.png", "image/png", Pictures.png(1)), List.of(DepotFixture.pdf("a.pdf")));
         assertThat(f.storage.count()).isEqualTo(1);
         assertThat(f.documentStorage.count()).isEqualTo(1);
 
@@ -266,7 +267,7 @@ class DepotServiceTest {
     @DisplayName("an account going away takes its depots' files with it")
     void discardsFiles() {
         f.service.create(f.owner.getId(), new DepotDraft("T", null, null, null, null, null),
-                new Upload("c.png", "image/png", new byte[]{1}), List.of(DepotFixture.pdf("a.pdf")));
+                new Upload("c.png", "image/png", Pictures.png(1)), List.of(DepotFixture.pdf("a.pdf")));
         f.service.create(f.other.getId(), new DepotDraft("U", null, null, null, null, null), null, List.of(DepotFixture.pdf("b.pdf")));
 
         f.service.discardOwnedBy(f.owner.getId());

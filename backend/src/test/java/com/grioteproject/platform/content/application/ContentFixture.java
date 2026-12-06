@@ -1,5 +1,6 @@
 package com.grioteproject.platform.content.application;
 
+import com.grioteproject.platform.support.Pictures;
 import com.grioteproject.platform.account.application.AccountDirectory;
 import com.grioteproject.platform.account.application.AccountDirectoryImpl;
 import com.grioteproject.platform.account.application.InMemoryAccountStore;
@@ -61,7 +62,7 @@ final class ContentFixture {
     }
 
     static Upload image(String name) {
-        return new Upload(name, "image/png", new byte[]{1, 2, 3});
+        return new Upload(name, "image/png", Pictures.png(3));
     }
 
     Long category(String name) {
