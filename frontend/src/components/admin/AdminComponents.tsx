@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
-import { motion } from "motion/react"
+import { m } from "motion/react"
 
 import { StatusBadge } from "@/components/brand/StatusBadge"
 import { ArrowLeft, Search, TrendingDown, TrendingUp } from "@/components/icons"
@@ -25,7 +25,7 @@ interface AdminPageHeaderProps {
 /** A low photographic band: the title and its main action share one line so the data starts right under it. */
 export function AdminPageHeader({ title, description, action, photo = "campus", back, className }: AdminPageHeaderProps) {
   return (
-    <motion.header
+    <m.header
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: EASE }}
@@ -45,7 +45,7 @@ export function AdminPageHeader({ title, description, action, photo = "campus", 
         </div>
         {action && <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div>}
       </div>
-    </motion.header>
+    </m.header>
   )
 }
 
@@ -173,7 +173,7 @@ export function AdminTabs({ tabs, value, onChange, id, className }: AdminTabsPro
             {tab.count !== undefined && (
               <span className={cn("rounded-full px-1.5 text-xs tabular-nums transition-colors", selected ? "bg-accent text-white" : "bg-secondary text-muted-foreground")}>{tab.count}</span>
             )}
-            {selected && <motion.span layoutId={`admin-tabs-${id}`} className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+            {selected && <m.span layoutId={`admin-tabs-${id}`} className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
           </button>
         )
       })}
@@ -204,7 +204,7 @@ export function Segmented<T extends string>({ options, value, onChange, id, tone
             option === value ? "text-ink" : dark ? "text-white/75 hover:text-white" : "text-muted-foreground hover:text-ink",
           )}
         >
-          {option === value && <motion.span layoutId={`segmented-${id}`} className="absolute inset-0 rounded-full bg-white shadow-sm" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+          {option === value && <m.span layoutId={`segmented-${id}`} className="absolute inset-0 rounded-full bg-white shadow-sm" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
           <span className="relative">{option}</span>
         </button>
       ))}

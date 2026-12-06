@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { Area, AreaChart, ResponsiveContainer, Tooltip } from "recharts"
-import { motion } from "motion/react"
+import { m } from "motion/react"
 
 import { AdminCard } from "@/components/admin/AdminComponents"
 import { EASE } from "@/components/motion/primitives"
@@ -79,7 +79,7 @@ export function Ranked({ rows, tone = "accent" }: { rows: RankedRow[]; tone?: "a
             <span className="shrink-0 text-sm font-semibold tabular-nums">{row.display ?? number(row.value)}</span>
           </div>
           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-secondary">
-            <motion.div
+            <m.div
               className={cn("h-full origin-left rounded-full", tone === "accent" ? "bg-accent" : "bg-ink")}
               style={{ width: "100%" }}
               initial={{ scaleX: 0 }}

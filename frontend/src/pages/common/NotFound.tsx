@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { motion } from "motion/react"
+import { m } from "motion/react"
 
 import { EASE } from "@/components/motion/primitives"
 import { Button } from "@/components/ui/button"
@@ -10,7 +10,7 @@ export default function NotFound() {
   return (
     <div className="mx-auto flex min-h-[70dvh] max-w-xl flex-col items-center justify-center gap-6 px-5 text-center">
       <svg viewBox="0 0 120 120" fill="none" className="size-28 text-accent" aria-hidden>
-        <motion.path
+        <m.path
           d="M10 110V10h100v80H30V30h60v40H50V50h20"
           stroke="currentColor"
           strokeWidth="5"

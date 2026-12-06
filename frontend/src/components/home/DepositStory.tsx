@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
-import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from "motion/react"
+import { AnimatePresence, m, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from "motion/react"
 
 import { BrowserFrame } from "@/components/media/Mockups"
 import { ThesisCover } from "@/components/media/ThesisCover"
@@ -19,7 +19,7 @@ type Progress = MotionValue<number>
 function Typed({ p, text, from, to }: { p: Progress; text: string; from: number; to: number }) {
   const shown = useTransform(p, [from, to], [0, text.length], { clamp: true })
   const value = useTransform(shown, (n) => text.slice(0, Math.round(n)))
-  return <motion.span>{value}</motion.span>
+  return <m.span>{value}</m.span>
 }
 
 /** Fades and rises into place at a given point of the scroll. */
@@ -28,9 +28,9 @@ function At({ p, at, children, className }: { p: Progress; at: number; children:
   const y = useTransform(p, [at, at + 0.025], [14, 0])
   const scale = useTransform(p, [at, at + 0.025], [0.92, 1])
   return (
-    <motion.div style={{ opacity, y, scale }} className={className}>
+    <m.div style={{ opacity, y, scale }} className={className}>
       {children}
-    </motion.div>
+    </m.div>
   )
 }
 
@@ -39,10 +39,10 @@ function Tick({ p, at }: { p: Progress; at: number }) {
   const empty = useTransform(p, [at - 0.005, at], [1, 0])
   return (
     <span className="relative grid size-[5.5cqw] shrink-0 place-items-center">
-      <motion.span style={{ opacity: empty }} className="absolute inset-0 rounded-full border border-input" />
-      <motion.span style={{ scale }} className="grid size-full place-items-center rounded-full bg-success text-white">
+      <m.span style={{ opacity: empty }} className="absolute inset-0 rounded-full border border-input" />
+      <m.span style={{ scale }} className="grid size-full place-items-center rounded-full bg-success text-white">
         <Check className="size-[3.4cqw]" />
-      </motion.span>
+      </m.span>
     </span>
   )
 }
@@ -63,9 +63,9 @@ function Scene({ p, index, children }: { p: Progress; index: number; children: R
   const opacity = useTransform(p, last ? [start - 0.03, start + 0.01] : [start - 0.03, start + 0.01, start + 0.235, start + 0.26], last ? [0, 1] : [0, 1, 1, 0])
   const y = useTransform(p, last ? [start - 0.03, start + 0.01] : [start - 0.03, start + 0.01, start + 0.235, start + 0.26], last ? [30, 0] : [30, 0, 0, -30])
   return (
-    <motion.div style={{ opacity, y }} className="absolute inset-0 flex flex-col gap-[2.4cqw] p-[4.4cqw]">
+    <m.div style={{ opacity, y }} className="absolute inset-0 flex flex-col gap-[2.4cqw] p-[4.4cqw]">
       {children}
-    </motion.div>
+    </m.div>
   )
 }
 
@@ -89,9 +89,9 @@ function Screens({ p }: { p: Progress }) {
         <Field label="Mot de passe">
           <Typed p={p} text="••••••••••" from={0.14} to={0.165} />
         </Field>
-        <motion.div style={{ backgroundColor: button }} className="mt-[1cqw] grid h-[8cqw] place-items-center rounded-[1.8cqw] text-[3cqw] font-semibold text-white">
+        <m.div style={{ backgroundColor: button }} className="mt-[1cqw] grid h-[8cqw] place-items-center rounded-[1.8cqw] text-[3cqw] font-semibold text-white">
           Créer mon compte
-        </motion.div>
+        </m.div>
         <At p={p} at={0.2} className="flex items-center gap-[1.6cqw] text-[2.9cqw] font-medium text-success">
           <span className="grid size-[4.4cqw] place-items-center rounded-full bg-success text-white"><Check className="size-[2.8cqw]" /></span>
           Compte créé, un e-mail de vérification est parti
@@ -108,7 +108,7 @@ function Screens({ p }: { p: Progress }) {
           <div className="min-w-0 flex-1">
             <p className="text-[2.8cqw] font-medium">memoire-final.pdf</p>
             <span className="mt-[1cqw] block h-[0.9cqw] overflow-hidden rounded-full bg-secondary">
-              <motion.span style={{ width: upload }} className="block h-full rounded-full bg-accent" />
+              <m.span style={{ width: upload }} className="block h-full rounded-full bg-accent" />
             </span>
           </div>
           <span className="text-[2.5cqw] text-muted-foreground">2,3 Mo</span>
@@ -135,7 +135,7 @@ function Screens({ p }: { p: Progress }) {
           </span>
         </div>
         <span className="block h-[1cqw] overflow-hidden rounded-full bg-secondary">
-          <motion.span style={{ width: review }} className="block h-full rounded-full bg-ink" />
+          <m.span style={{ width: review }} className="block h-full rounded-full bg-ink" />
         </span>
         {[
           ["Identité vérifiée", 0.53],
@@ -165,7 +165,7 @@ function Screens({ p }: { p: Progress }) {
               <BadgeCheck className="size-[3.4cqw] text-accent" /> Auteur vérifié
             </At>
             <At p={p} at={0.85}>
-              <motion.p className="text-[3.2cqw] text-muted-foreground tabular-nums">{readsText}</motion.p>
+              <m.p className="text-[3.2cqw] text-muted-foreground tabular-nums">{readsText}</m.p>
             </At>
           </div>
         </div>
@@ -232,9 +232,9 @@ export function DepositStory() {
                     <p {...editable(`${field}.title`)} className={cn("text-lg font-semibold transition-colors", on ? "text-foreground" : "text-muted-foreground")}>{title}</p>
                     <AnimatePresence initial={false}>
                       {on && (
-                        <motion.p {...editable(`${field}.text`)} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }} className="overflow-hidden text-muted-foreground">
+                        <m.p {...editable(`${field}.text`)} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }} className="overflow-hidden text-muted-foreground">
                           {text}
-                        </motion.p>
+                        </m.p>
                       )}
                     </AnimatePresence>
                   </div>

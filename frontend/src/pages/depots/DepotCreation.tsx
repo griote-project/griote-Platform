@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, m } from "motion/react"
 import { toast } from "sonner"
 
 import { Field, FormNotice } from "@/components/auth/fields"
@@ -116,7 +116,7 @@ function Stepper({ current }: { current: number }) {
   return (
     <nav aria-label="Étapes du dépôt" className="mb-8">
       <div className="relative h-1 overflow-hidden rounded-full bg-secondary">
-        <motion.div
+        <m.div
           className="absolute inset-y-0 left-0 rounded-full bg-accent"
           initial={false}
           animate={{ width: `${((current + 1) / steps.length) * 100}%` }}
@@ -274,7 +274,7 @@ export default function DepotCreation() {
 
       <div className="relative overflow-hidden">
         <AnimatePresence mode="wait" custom={direction} initial={false}>
-          <motion.div
+          <m.div
             key={step}
             custom={direction}
             initial={{ opacity: 0, x: direction * 40 }}
@@ -463,7 +463,7 @@ export default function DepotCreation() {
                 {readiness.data?.ready && <p className="text-muted-foreground">Un relecteur va contrôler votre identité, votre inscription et l'authenticité du travail. Vous serez prévenu par e-mail.</p>}
               </>
             )}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
 

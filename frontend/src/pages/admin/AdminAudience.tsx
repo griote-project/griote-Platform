@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { motion } from 'motion/react'
+import { m } from 'motion/react'
 
 import { AdminPageHeader, AdminStatsCard, Segmented } from '@/components/admin'
 import { ChartSkeleton, EmptyState, Panel, Ranked } from '@/components/admin/charts'
@@ -138,7 +138,7 @@ export default function AdminAudience() {
                 <p className="mt-1 text-sm text-muted-foreground">de l'activité vient d'un pays africain</p>
               </div>
               <div className="flex h-3 overflow-hidden rounded-full bg-secondary">
-                <motion.div className="h-full origin-left bg-accent" style={{ width: `${africaShare}%` }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, ease: EASE }} />
+                <m.div className="h-full origin-left bg-accent" style={{ width: `${africaShare}%` }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, ease: EASE }} />
               </div>
               <ul className="space-y-2 text-sm">
                 <li className="flex justify-between"><span className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-accent" /> Afrique</span><strong className="tabular-nums">{africa.length} pays</strong></li>
@@ -237,7 +237,7 @@ export default function AdminAudience() {
                     <span className="tabular-nums"><strong>{number(step.value)}</strong>{index > 0 && steps[0].value > 0 && <span className="ml-2 text-xs text-muted-foreground">{percent(step.value, steps[0].value)} % des inscrits</span>}</span>
                   </div>
                   <div className="h-3 overflow-hidden rounded-full bg-secondary">
-                    <motion.div className={index === 0 ? 'h-full origin-left rounded-full bg-ink' : 'h-full origin-left rounded-full bg-accent'} style={{ width: '100%', opacity: 1 - index * 0.16 }} initial={{ scaleX: 0 }} animate={{ scaleX: step.value / Math.max(steps[0].value, 1) }} transition={{ duration: 1, ease: EASE, delay: index * 0.08 }} />
+                    <m.div className={index === 0 ? 'h-full origin-left rounded-full bg-ink' : 'h-full origin-left rounded-full bg-accent'} style={{ width: '100%', opacity: 1 - index * 0.16 }} initial={{ scaleX: 0 }} animate={{ scaleX: step.value / Math.max(steps[0].value, 1) }} transition={{ duration: 1, ease: EASE, delay: index * 0.08 }} />
                   </div>
                 </li>
               ))}

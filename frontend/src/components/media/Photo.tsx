@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { motion } from "motion/react"
+import { m } from "motion/react"
 
 import { photoFor } from "@/lib/photos"
 import { cn } from "@/lib/utils"
@@ -23,7 +23,7 @@ export function Photo({ slot, src, alt = "", className, imgClassName, priority, 
   return (
     <div className={cn("relative overflow-hidden", dark ? "bg-ink" : "bg-gradient-to-br from-secondary via-secondary to-gold-soft", className)}>
       {url && (
-        <motion.img
+        <m.img
           src={url}
           alt={alt}
           loading={priority ? "eager" : "lazy"}

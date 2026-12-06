@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { motion } from "motion/react"
+import { m } from "motion/react"
 
 import { EASE, SplitWords } from "@/components/motion/primitives"
 import { EditBadge } from "@/components/site/editable"
@@ -34,9 +34,9 @@ export function PageHeader({ site, children, className }: PageHeaderProps) {
             <SplitWords text={title.text} emphasis={title.emphasis} as="h1" className="text-[1.9rem] leading-none text-white sm:text-[2.6rem]" />
           </div>
           {description && (
-            <motion.p {...editable(`${site}.description`)} className="mt-2 hidden max-w-xl text-white/75 sm:block" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.25 }}>
+            <m.p {...editable(`${site}.description`)} className="mt-2 hidden max-w-xl text-white/75 sm:block" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.25 }}>
               {description}
-            </motion.p>
+            </m.p>
           )}
         </div>
         {children && <div className="w-full lg:w-auto">{children}</div>}
