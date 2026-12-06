@@ -11,3 +11,9 @@ export function scrollToTop() {
   if (instance) instance.scrollTo(0, { immediate: true })
   else window.scrollTo({ top: 0 })
 }
+
+/** Back to where a screen was left, instantly: what an app does when you press back. */
+export function scrollToPosition(top: number) {
+  if (instance) instance.scrollTo(top, { immediate: true })
+  else window.scrollTo({ top })
+}
