@@ -34,6 +34,11 @@ public enum ImageFormat {
         return extension;
     }
 
+    /** True for the types of a picture this platform accepts: nothing else is shown inline from our address. */
+    public static boolean isPicture(String contentType) {
+        return contentType != null && Arrays.stream(values()).anyMatch(format -> format.contentType.equalsIgnoreCase(contentType));
+    }
+
     public static Optional<ImageFormat> detect(byte[] content) {
         return Arrays.stream(values()).filter(format -> format.matches(content)).findFirst();
     }
