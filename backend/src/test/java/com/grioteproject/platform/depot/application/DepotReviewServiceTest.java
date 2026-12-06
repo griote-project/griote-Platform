@@ -1,5 +1,6 @@
 package com.grioteproject.platform.depot.application;
 
+import com.grioteproject.platform.support.Pictures;
 import com.grioteproject.platform.mail.domain.ReviewDecisionEmail;
 import com.grioteproject.platform.account.domain.model.Account;
 import com.grioteproject.platform.account.domain.model.Role;
@@ -92,7 +93,7 @@ class DepotReviewServiceTest {
     @DisplayName("an appendix is not the thesis: without a PDF the depot is still refused")
     void anAppendixIsNotTheThesis() {
         DepotView created = f.service.create(f.owner.getId(), new DepotDraft("T", "desc", null, null, DepotFixture.details(), null), null,
-                java.util.List.of(new com.grioteproject.platform.storage.domain.Upload("annexe.png", "image/png", new byte[]{1})));
+                java.util.List.of(new com.grioteproject.platform.storage.domain.Upload("annexe.png", "image/png", Pictures.png(1))));
 
         assertThatThrownBy(() -> f.review.submit(f.owner.getId(), created.depot().getId()))
                 .isInstanceOf(BadRequestException.class).hasMessageContaining("le mémoire au format PDF");
