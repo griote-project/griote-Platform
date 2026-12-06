@@ -1,39 +1,14 @@
+import { BAR_WIDTH, MARK_BARS } from "./markBars"
+
 interface GrioteMarkProps {
   className?: string
 }
-
-const BAR_WIDTH = 3.4
-
-/** Each bar is [x, y, height] in a 64 by 64 box: the ends of the bars draw the curve of the spiral. */
-const bars: [number, number, number][] = [
-  [6.0, 19.2, 25.5],
-  [11.1, 12.5, 16.0],
-  [11.1, 35.5, 16.0],
-  [16.2, 8.5, 10.0],
-  [16.2, 45.5, 10.0],
-  [21.3, 6.2, 8.2],
-  [21.3, 49.5, 8.2],
-  [26.4, 5.0, 7.8],
-  [26.4, 51.2, 7.8],
-  [31.5, 4.8, 7.8],
-  [31.5, 21.0, 7.8],
-  [31.5, 51.5, 7.8],
-  [36.6, 5.2, 8.2],
-  [36.6, 20.2, 7.8],
-  [36.6, 50.5, 8.2],
-  [41.7, 7.0, 9.0],
-  [41.7, 21.0, 8.5],
-  [41.7, 48.0, 9.0],
-  [46.8, 10.2, 8.0],
-  [46.8, 23.5, 30.2],
-  [51.9, 29.0, 19.2],
-]
 
 /** A capital G drawn as a spiral made only of vertical strokes: the voice of the griot, line after line. */
 export function GrioteMark({ className }: GrioteMarkProps) {
   return (
     <svg viewBox="0 0 64 64" className={className} fill="var(--accent)" aria-hidden>
-      {bars.map(([x, y, height]) => (
+      {MARK_BARS.map(([x, y, height]) => (
         <rect key={x + "-" + y} x={x} y={y} width={BAR_WIDTH} height={height} rx={BAR_WIDTH / 2} />
       ))}
     </svg>

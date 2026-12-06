@@ -1,4 +1,5 @@
 // src/App.tsx
+import { lazy, Suspense } from "react";
 import { LazyMotion } from "motion/react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -7,9 +8,12 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 
 import { AuthProvider } from "@/auth/AuthProvider";
 
-import AdminRoutes from "@/routes/AdminRoutes";
-import UserRoutes from "@/routes/UserRoutes";
+import { PageFallback } from "@/components/layout/PageFallback";
 import PublicRoutes from "@/routes/PublicRoutes";
+
+// Most visitors never sign in, and fewer still open the back office: neither ships with the first page.
+const AdminRoutes = lazy(() => import("@/routes/AdminRoutes"));
+const UserRoutes = lazy(() => import("@/routes/UserRoutes"));
 
 const queryClient = new QueryClient();
 
@@ -25,11 +29,13 @@ export default function App() {
           <Sonner richColors position="top-right" />
           <BrowserRouter>
             <AuthProvider>
-              <Routes>
-                <Route path="/mon-compte/*" element={<UserRoutes />} />
-                <Route path="/admin/*" element={<AdminRoutes />} />
-                <Route path="/*" element={<PublicRoutes />} />
-              </Routes>
+              <Suspense fallback={<PageFallback />}>
+                <Routes>
+                  <Route path="/mon-compte/*" element={<UserRoutes />} />
+                  <Route path="/admin/*" element={<AdminRoutes />} />
+                  <Route path="/*" element={<PublicRoutes />} />
+                </Routes>
+              </Suspense>
             </AuthProvider>
           </BrowserRouter>
         </TooltipProvider>

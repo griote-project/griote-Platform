@@ -1,22 +1,23 @@
 // src/routes/AdminRoutes.tsx
 
+import { lazy } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "../auth/ProtectedRoute";
 import AdminLayout from "../components/admin/AdminLayout"; // ou ton chemin exact
 
-import AdminDashboard from "../pages/admin/AdminDashboard";
-import AdminAudience from "../pages/admin/AdminAudience";
-import AdminMonitoring from "../pages/admin/AdminMonitoring";
-import AdminAnnouncements from "../pages/admin/announcements/AdminAnnouncements";
-import AdminUsers from "../pages/admin/users/AdminUsers";
-import AdminCategories from "../pages/admin/categories/AdminCategories";
-import AdminTags from "../pages/admin/tags/AdminTags";
-import AdminDepots from "../pages/admin/AdminDepots";
-import AdminDepotReview from "../pages/admin/AdminDepotReview";
-import AdminArticles from "../pages/admin/articles/AdminArticles";
-import AdminSite from "../pages/admin/site/AdminSite";
-import AdminGallery from "../pages/admin/AdminGallery";
-import NotFound from "@/pages/common/NotFound";
+const AdminDashboard = lazy(() => import("../pages/admin/AdminDashboard"));
+const AdminAudience = lazy(() => import("../pages/admin/AdminAudience"));
+const AdminMonitoring = lazy(() => import("../pages/admin/AdminMonitoring"));
+const AdminAnnouncements = lazy(() => import("../pages/admin/announcements/AdminAnnouncements"));
+const AdminUsers = lazy(() => import("../pages/admin/users/AdminUsers"));
+const AdminCategories = lazy(() => import("../pages/admin/categories/AdminCategories"));
+const AdminTags = lazy(() => import("../pages/admin/tags/AdminTags"));
+const AdminDepots = lazy(() => import("../pages/admin/AdminDepots"));
+const AdminDepotReview = lazy(() => import("../pages/admin/AdminDepotReview"));
+const AdminArticles = lazy(() => import("../pages/admin/articles/AdminArticles"));
+const AdminSite = lazy(() => import("../pages/admin/site/AdminSite"));
+const AdminGallery = lazy(() => import("../pages/admin/AdminGallery"));
+const NotFound = lazy(() => import("@/pages/common/NotFound"));
 
 export default function AdminRoutes() {
   return (

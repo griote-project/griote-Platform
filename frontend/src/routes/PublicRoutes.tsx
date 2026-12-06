@@ -1,4 +1,5 @@
 // src/routes/PublicRoutes.tsx
+import { lazy } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
 import { useAuth } from "@/auth/useAuth"
 import { EDIT_MODE } from "@/lib/site/content"
@@ -6,13 +7,21 @@ import MainLayout from "@/components/layout/PublicLayout"
 import AuthLayout from "@/components/layout/AuthLayout"
 
 import Home from "@/pages/home"
-import { ExploreDepots, DepotDetail } from "@/pages/depots"
-import { Annonces } from "@/pages/annonces"
-import { Connexion, Inscription, VerifyEmail } from "@/pages/auth"
-import { APropos, ExecutiveBoard } from "@/pages/a-propos"
-import AnnouncementDetail from "@/pages/annonces/AnnouncementDetail"
-import { Articles, ArticleDetail } from "@/pages/articles"
-import NotFound from "@/pages/common/NotFound"
+
+// The landing page is what most visitors open first, so it ships with the shell; every other
+// page is fetched when someone goes there.
+const ExploreDepots = lazy(() => import("@/pages/depots/ExploreDepots"))
+const DepotDetail = lazy(() => import("@/pages/depots/DepotDetail"))
+const Annonces = lazy(() => import("@/pages/annonces/Annonces"))
+const AnnouncementDetail = lazy(() => import("@/pages/annonces/AnnouncementDetail"))
+const Articles = lazy(() => import("@/pages/articles/Articles"))
+const ArticleDetail = lazy(() => import("@/pages/articles/ArticleDetail"))
+const Connexion = lazy(() => import("@/pages/auth/Connexion"))
+const Inscription = lazy(() => import("@/pages/auth/Inscription"))
+const VerifyEmail = lazy(() => import("@/pages/auth/VerifyEmail"))
+const APropos = lazy(() => import("@/pages/a-propos/APropos"))
+const ExecutiveBoard = lazy(() => import("@/pages/a-propos/ExecutiveBoard"))
+const NotFound = lazy(() => import("@/pages/common/NotFound"))
 
 export default function PublicRoutes() {
   const { isAuthenticated, isLoading, user } = useAuth()
