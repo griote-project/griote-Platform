@@ -13,6 +13,18 @@ import java.util.UUID;
 public class InMemoryStorage implements StorageService, PrivateStorage {
 
     private final Map<String, byte[]> files = new LinkedHashMap<>();
+    private String lastName;
+    private String lastType;
+
+    /** The file name the most recent store call was given. */
+    public String lastName() {
+        return lastName;
+    }
+
+    /** The content type the most recent store call was given. */
+    public String lastType() {
+        return lastType;
+    }
 
     public int count() {
         return files.size();
@@ -25,6 +37,8 @@ public class InMemoryStorage implements StorageService, PrivateStorage {
     @Override
     public String store(String originalName, byte[] content, String contentType) {
         String key = UUID.randomUUID().toString();
+        lastName = originalName;
+        lastType = contentType;
         files.put(key, content.clone());
         return key;
     }
