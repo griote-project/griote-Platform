@@ -21,7 +21,7 @@ import com.grioteproject.platform.account.domain.port.AccessTokens;
 import com.grioteproject.platform.account.domain.port.AccountEvents;
 import com.grioteproject.platform.account.domain.port.AccountStore;
 import com.grioteproject.platform.account.domain.port.AccountTokenStore;
-import com.grioteproject.platform.account.domain.port.LoginThrottle;
+import com.grioteproject.platform.account.domain.port.AttemptThrottle;
 import com.grioteproject.platform.account.domain.port.PasswordHasher;
 import com.grioteproject.platform.account.domain.port.RefreshTokenStore;
 import com.grioteproject.platform.mail.domain.Mailer;
@@ -64,7 +64,7 @@ public class AccountServices {
 
     @Bean
     SignInService signInService(AccountStore accounts, PasswordHasher passwords, RefreshTokenStore sessions,
-                                OneTimeTokens oneTimeTokens, AccessTokens accessTokens, LoginThrottle throttle,
+                                OneTimeTokens oneTimeTokens, AccessTokens accessTokens, AttemptThrottle throttle,
                                 Clock clock, @Value("${app.jwt.refresh-ttl:P7D}") Duration refreshTtl) {
         return transactional.wrap(SignInService.class,
                 new SignInServiceImpl(accounts, passwords, sessions, oneTimeTokens, accessTokens, throttle, refreshTtl, clock));

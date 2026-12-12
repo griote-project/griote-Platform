@@ -5,7 +5,7 @@ import com.grioteproject.platform.account.domain.model.OneTimeTokens;
 import com.grioteproject.platform.account.domain.model.RefreshSession;
 import com.grioteproject.platform.account.domain.port.AccessTokens;
 import com.grioteproject.platform.account.domain.port.AccountStore;
-import com.grioteproject.platform.account.domain.port.LoginThrottle;
+import com.grioteproject.platform.account.domain.port.AttemptThrottle;
 import com.grioteproject.platform.account.domain.port.PasswordHasher;
 import com.grioteproject.platform.account.domain.port.RefreshTokenStore;
 import com.grioteproject.platform.shared.exception.BadRequestException;
@@ -23,12 +23,12 @@ public class SignInServiceImpl implements SignInService {
     private final RefreshTokenStore sessions;
     private final OneTimeTokens secrets;
     private final AccessTokens accessTokens;
-    private final LoginThrottle throttle;
+    private final AttemptThrottle throttle;
     private final Duration refreshTtl;
     private final Clock clock;
 
     public SignInServiceImpl(AccountStore accounts, PasswordHasher passwords, RefreshTokenStore sessions,
-                             OneTimeTokens secrets, AccessTokens accessTokens, LoginThrottle throttle, Duration refreshTtl,
+                             OneTimeTokens secrets, AccessTokens accessTokens, AttemptThrottle throttle, Duration refreshTtl,
                              Clock clock) {
         this.accounts = accounts;
         this.passwords = passwords;
@@ -50,10 +50,10 @@ public class SignInServiceImpl implements SignInService {
         Account account = accounts.findByEmail(email)
                 .filter(candidate -> passwords.matches(credentials.password(), candidate.getPasswordHash()))
                 .orElseThrow(() -> {
-                    throttle.failed(key, clock.instant());
+                    throttle.record(key, clock.instant());
                     return new BadRequestException("Email ou mot de passe incorrect.");
                 });
-        throttle.succeeded(key);
+        throttle.forgive(key);
         // Only once the password is right, so the message never confirms an address to a stranger.
         if (!account.isEmailVerified()) {
             throw new EmailNotVerifiedException("Votre email n'est pas encore vérifié.");
