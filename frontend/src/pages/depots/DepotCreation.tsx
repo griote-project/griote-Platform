@@ -249,7 +249,7 @@ export default function DepotCreation() {
     setBusy(true)
     try {
       await submitDepotForReview(depotId)
-      toast.success("Votre mémoire est envoyé à la relecture.")
+      toast.success("Votre mémoire est envoyé, nous le vérifions.")
       navigate("/mon-compte?onglet=memoires")
     } catch (err) {
       setError(apiMessage(err, "L'envoi a échoué. Réessayez."))
@@ -394,7 +394,7 @@ export default function DepotCreation() {
             {step === 3 && (
               <>
                 <p className="text-muted-foreground">
-                  Ces pièces ne sont vues que par vous et l'équipe de relecture. Elles ne sont jamais publiques et sont effacées 30 jours après la décision.
+                  Ces pièces ne sont vues que par vous et notre équipe. Elles ne sont jamais publiques et sont effacées 30 jours après la décision.
                 </p>
                 <input ref={proofInput} type="file" accept="application/pdf,image/*" hidden onChange={addProof} />
                 <ul className="flex flex-col gap-3">
@@ -454,7 +454,7 @@ export default function DepotCreation() {
                     ))}
                   </ul>
                 )}
-                {readiness.data?.ready && <p className="text-muted-foreground">Un relecteur va contrôler votre identité, votre inscription et l'authenticité du travail. Vous serez prévenu par e-mail.</p>}
+                {readiness.data?.ready && <p className="text-muted-foreground">Nous vérifions votre identité, votre inscription et l'authenticité du travail avant de le valider. Vous serez prévenu par e-mail.</p>}
               </>
             )}
           </m.div>
@@ -473,7 +473,7 @@ export default function DepotCreation() {
           </Button>
         ) : (
           <Button size="lg" variant="accent" className="flex-1" onClick={submit} disabled={busy || !readiness.data?.ready}>
-            Envoyer à la relecture
+            Envoyer pour vérification
           </Button>
         )}
       </div>

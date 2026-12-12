@@ -68,7 +68,7 @@ const SLIDES = "hero\ngraduation\nresearcher\nlab"
 const steps = [
   ["Créez votre compte", "Un e-mail suffit."],
   ["Déposez votre travail", "Le texte intégral et trois justificatifs, que vous seul et l'équipe voyez."],
-  ["Un relecteur vérifie", "Identité, inscription, authenticité : trois contrôles, à la main."],
+  ["Nous vérifions", "Identité, inscription et authenticité, puis nous validons."],
   ["Vous êtes publié", "Votre mémoire est en ligne et vous devenez auteur vérifié."],
 ]
 
@@ -120,7 +120,7 @@ export const SITE_FIELDS: SiteField[] = [
   long("home", "Recherche", "home.read.text", "Texte", "Par domaine, technologie ou année. Le résumé est ouvert à tous, le texte intégral aux membres.", { max: 220 }),
   text("home", "Recherche", "home.read.cta", "Bouton", "Parcourir les mémoires", { max: 30 }),
   image("home", "Recherche", "home.read.photo", "Image de fond", "library"),
-  text("home", "Parcours de dépôt", "home.story.title", "Titre", "De votre travail à ses lecteurs.", { max: 50 }),
+  text("home", "Parcours de dépôt", "home.story.title", "Titre", "Déposez. Nous vérifions.", { max: 50 }),
   ...steps.flatMap(([name, detail], index) => [
     text("home", "Parcours de dépôt", `home.story.${index + 1}.title`, `Étape ${index + 1}`, name, { max: 40 }),
     long("home", "Parcours de dépôt", `home.story.${index + 1}.text`, `Détail de l'étape ${index + 1}`, detail, { max: 140 }),
@@ -154,7 +154,7 @@ export const SITE_FIELDS: SiteField[] = [
     text("about", "Les trois piliers", `about.pillar.${index + 1}.title`, `Pilier ${index + 1}`, name, { max: 40 }),
     long("about", "Les trois piliers", `about.pillar.${index + 1}.text`, `Texte du pilier ${index + 1}`, detail),
   ]),
-  text("about", "L'équipe", "about.team.title", "Titre", "Une équipe qui relit chaque travail.", { max: 70 }),
+  text("about", "L'équipe", "about.team.title", "Titre", "Une équipe qui vérifie chaque travail.", { max: 70 }),
   text("about", "L'équipe", "about.team.cta", "Bouton", "Le bureau exécutif", { max: 30 }),
   image("about", "L'équipe", "about.team.photo", "Image", "discussion"),
   text("about", "Dernier appel", "about.closing.title", "Titre", "Votre recherche a sa place ici.", { max: 80 }),

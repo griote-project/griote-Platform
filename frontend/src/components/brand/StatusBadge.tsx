@@ -5,7 +5,7 @@ type Tone = "gold" | "blue" | "success" | "secondary" | "destructive"
 
 const statuses: Record<string, { label: string; tone: Tone }> = {
   DRAFT: { label: "Brouillon", tone: "secondary" },
-  PENDING: { label: "En relecture", tone: "gold" },
+  PENDING: { label: "En vérification", tone: "gold" },
   CHANGES_REQUESTED: { label: "À compléter", tone: "gold" },
   PUBLISHED: { label: "Publié", tone: "success" },
   REJECTED: { label: "Refusé", tone: "destructive" },

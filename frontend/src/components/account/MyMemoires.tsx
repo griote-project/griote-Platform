@@ -23,7 +23,7 @@ export function MyMemoires() {
   const submit = useMutation({
     mutationFn: (id: string) => submitDepotForReview(id),
     onSuccess: () => {
-      toast.success("Envoyé à la relecture.")
+      toast.success("Envoyé, nous le vérifions.")
       refresh()
     },
     onError: (err: unknown) => toast.error(apiMessage(err, "Il manque encore des éléments : ouvrez le mémoire pour les voir.")),
@@ -52,7 +52,7 @@ export function MyMemoires() {
       {!isLoading && depots.length === 0 && (
         <EmptyState
           title="Vous n'avez rien déposé pour l'instant"
-          text="Déposez votre mémoire de master : nous le relisons et le publions."
+          text="Déposez votre mémoire de master : nous le vérifions et le validons."
           action={
             <Button asChild>
               <Link to="/mon-compte/depot-creation">Déposer mon premier mémoire</Link>
@@ -78,7 +78,7 @@ export function MyMemoires() {
 
               {depot.rejection_reason && (depot.status === "REJECTED" || depot.status === "CHANGES_REQUESTED") && (
                 <p className="mt-4 rounded-lg bg-gold-soft p-3 text-sm text-ink">
-                  <span className="font-semibold">Message du relecteur : </span>
+                  <span className="font-semibold">Message de l'équipe : </span>
                   {depot.rejection_reason}
                 </p>
               )}
@@ -90,7 +90,7 @@ export function MyMemoires() {
                       <Link to={`/mon-compte/depot-creation?id=${depot.depot_id}`}>Compléter</Link>
                     </Button>
                     <Button size="sm" onClick={() => submit.mutate(depot.depot_id)} disabled={submit.isPending}>
-                      Envoyer à la relecture
+                      Envoyer pour vérification
                     </Button>
                   </>
                 )}
@@ -105,7 +105,7 @@ export function MyMemoires() {
                   </Button>
                 )}
               </div>
-              {depot.status === "PUBLISHED" && <p className="mt-3 text-xs text-muted-foreground">Une modification repasse le mémoire en relecture.</p>}
+              {depot.status === "PUBLISHED" && <p className="mt-3 text-xs text-muted-foreground">Une modification repasse le mémoire en vérification.</p>}
             </StaggerItem>
           )
         })}

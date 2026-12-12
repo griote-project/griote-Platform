@@ -94,7 +94,7 @@ const articleSeeds: Array<[string, string, string, string, number]> = [
   ["Comment rédiger un résumé de mémoire qui donne envie d'être lu", "Cinq gestes simples pour passer de 80 pages à 250 mots.", "education", "1", 6],
   ["Publier son code avec son mémoire", "Licences, dépôt et ce qu'un lecteur doit pouvoir refaire.", "information", "1", 8],
   ["Atelier : publier son premier article scientifique", "Notre session en ligne de novembre, en replay.", "training", "4", 5],
-  ["Pourquoi nous vérifions chaque mémoire à la main", "Dans les coulisses de la relecture chez Griote Project.", "other", "1", 4],
+  ["Pourquoi nous vérifions chaque mémoire", "Dans les coulisses de la vérification chez Griote Project.", "other", "1", 4],
 ]
 
 const articles: Row[] = articleSeeds.map(([title, subtitle, kind, category, read], i) => ({
