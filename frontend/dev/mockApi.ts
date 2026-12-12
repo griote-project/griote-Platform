@@ -95,18 +95,22 @@ const articleSeeds: Array<[string, string, string, string, number]> = [
   ["Publier son code avec son mémoire", "Licences, dépôt et ce qu'un lecteur doit pouvoir refaire.", "information", "1", 8],
   ["Atelier : publier son premier article scientifique", "Notre session en ligne de novembre, en replay.", "training", "4", 5],
   ["Pourquoi nous vérifions chaque mémoire", "Dans les coulisses de la vérification chez Griote Project.", "other", "1", 4],
+  ["Déployer un petit modèle de langue sur un serveur modeste", "Quantification, mémoire et latence : ce qui compte vraiment.", "training", "3", 9],
+  ["Sécuriser les comptes d'une application universitaire", "Mots de passe, jetons et journal des connexions.", "information", "5", 7],
+  ["Mesurer la couverture mobile avec un téléphone", "Une méthode reproductible pour un quartier entier.", "education", "6", 6],
+  ["De la maquette à la production en une semaine", "Intégration continue pour une petite équipe.", "training", "7", 5],
 ]
 
 const articles: Row[] = articleSeeds.map(([title, subtitle, kind, category, read], i) => ({
   article_id: i + 1, author_id: 6, category_id: Number(category), title, slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 50), subtitle, kind,
   content: `<p>${subtitle}</p><h2>Pourquoi c'est important</h2><p>Un bon travail académique ne vaut que s'il est trouvé, compris et réutilisé. Voici ce que nous avons appris en accompagnant des dizaines d'auteurs.</p><h2>Ce que nous recommandons</h2><ul><li>Commencer par la question, pas par la méthode.</li><li>Écrire pour quelqu'un qui n'est pas de votre discipline.</li><li>Relire à voix haute.</li></ul><blockquote>Un mémoire publié est un mémoire qui continue de travailler.</blockquote><p>Vous avez une question ? Écrivez-nous depuis votre espace.</p>`,
-  cover_image_url: null, status: i === 3 ? "DRAFT" : "PUBLISHED", read_time_minutes: read, view_count: 300 + i * 80, published_at: iso(40 - i * 9), created_at: iso(45 - i * 9), updated_at: iso(40 - i * 9),
+  cover_image_url: null, status: i === 3 ? "DRAFT" : "PUBLISHED", read_time_minutes: read, view_count: 300 + i * 80, published_at: iso(3 + i * 11), created_at: iso(8 + i * 11), updated_at: iso(3 + i * 11),
   author: { user_id: 6, first_name: "Brandon", last_name: "Kamga", email: people[5].email }, category: { category_id: Number(category), name: categories[Number(category) - 1].name },
   tags: [{ tag_id: 2, name: "Open source" }],
 }))
 
 articles.push({
-  ...articles[0], article_id: 5, title: "Préparer sa soutenance à distance", slug: "preparer-sa-soutenance-a-distance",
+  ...articles[0], article_id: 90, title: "Préparer sa soutenance à distance", slug: "preparer-sa-soutenance-a-distance",
   subtitle: "Matériel, rythme et questions du jury.", status: "DRAFT", view_count: 0, published_at: null, scheduled_at: iso(-4), created_at: iso(1), updated_at: iso(1),
 })
 
@@ -120,13 +124,17 @@ const announcements: Row[] = [
   ["Nouvelle page publique pour les auteurs vérifiés", "Chaque auteur dont le mémoire est accepté dispose désormais d'une page à son nom.", false, "PUBLISHED"],
   ["Webinaire : bien choisir sa revue", "Rendez-vous le 14 décembre à 17 h (GMT) avec trois rédacteurs en chef.", false, "PUBLISHED"],
   ["Maintenance programmée", "La plateforme sera indisponible dimanche entre 2 h et 4 h.", false, "DRAFT"],
+  ["Atelier Git et revue de code", "Deux heures en ligne pour préparer le dépôt public de son projet.", false, "PUBLISHED"],
+  ["Ouverture des domaines Cloud et IoT", "Deux nouveaux domaines sont proposés pour classer les travaux.", false, "PUBLISHED"],
+  ["Rencontre à Yaoundé", "L'équipe échange avec les étudiants en informatique de Ngoa-Ekellé.", false, "PUBLISHED"],
+  ["Nouveau : les annonces par e-mail", "Les membres peuvent recevoir les appels à dépôts dès leur parution.", false, "PUBLISHED"],
 ].map(([title, content, is_featured, status], i) => ({
   announcement_id: i + 1, author_id: 6, title, content: `<p>${content}</p>`, cover_image_url: null, status, is_featured, priority: is_featured ? 10 : 0,
-  published_at: status === "PUBLISHED" ? iso(12 - i * 3) : null, archived_at: null, created_at: iso(14 - i * 3), updated_at: iso(12 - i * 3),
+  published_at: status === "PUBLISHED" ? iso(2 + i * 9) : null, archived_at: null, created_at: iso(4 + i * 9), updated_at: iso(2 + i * 9),
   author: { user_id: 6, first_name: "Brandon", last_name: "Kamga" },
 }))
 announcements.push({
-  announcement_id: 5, author_id: 6, title: "Résultats de la session de décembre", content: "<p>La liste des mémoires publiés sera annoncée ici.</p>",
+  announcement_id: 90, author_id: 6, title: "Résultats de la session de décembre", content: "<p>La liste des mémoires publiés sera annoncée ici.</p>",
   cover_image_url: null, status: "DRAFT", is_featured: false, priority: 0, published_at: null, scheduled_at: iso(-12), archived_at: null,
   created_at: iso(2), updated_at: iso(2), author: { user_id: 6, first_name: "Brandon", last_name: "Kamga" },
 })
