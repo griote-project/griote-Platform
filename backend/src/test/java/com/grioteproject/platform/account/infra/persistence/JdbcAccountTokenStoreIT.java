@@ -60,6 +60,19 @@ class JdbcAccountTokenStoreIT extends PostgresIT {
     }
 
     @Test
+    @DisplayName("revoking uses up the waiting links of one kind only")
+    void revokeAll() {
+        Long id = account();
+        token(id, TokenPurpose.PASSWORD_RESET, "h1", Instant.now());
+        token(id, TokenPurpose.EMAIL_VERIFICATION, "h2", Instant.now());
+
+        tokens.revokeAll(id, TokenPurpose.PASSWORD_RESET);
+
+        assertThat(tokens.findByHash(TokenPurpose.PASSWORD_RESET, "h1").orElseThrow().isValid()).isFalse();
+        assertThat(tokens.findByHash(TokenPurpose.EMAIL_VERIFICATION, "h2").orElseThrow().isValid()).isTrue();
+    }
+
+    @Test
     @DisplayName("the latest token of a kind is the most recently created one")
     void findLatest() {
         Long id = account();
