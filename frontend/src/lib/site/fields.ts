@@ -42,6 +42,7 @@ export const SITE_PAGES: SitePage[] = [
   { id: "articles", label: "Blog", path: "/articles" },
   { id: "news", label: "Annonces", path: "/annonces" },
   { id: "auth", label: "Connexion", path: "/connexion" },
+  { id: "legal", label: "Mentions légales", path: "/mentions-legales" },
   { id: "member", label: "Espace membre" },
 ]
 
@@ -146,6 +147,15 @@ export const SITE_FIELDS: SiteField[] = [
     }),
   ),
   images("general", "Contenus sans image", "content.fallback.photos", "Images de remplacement", "library\nwriting\ndiscussion\nresearcher\ncampus\ngraduation", { hint: "Utilisées pour les articles et annonces publiés sans image." }),
+
+  // Legal notice; an empty line is not shown
+  text("legal", "Éditeur", "legal.publisher.name", "Nom de l'éditeur", "Griote Project", { max: 80 }),
+  text("legal", "Éditeur", "legal.publisher.status", "Forme juridique et immatriculation", "", { optional: true, max: 120, hint: "Par exemple : association et son numéro d'enregistrement." }),
+  text("legal", "Éditeur", "legal.publisher.address", "Adresse postale", "", { optional: true, max: 120 }),
+  text("legal", "Éditeur", "legal.publisher.director", "Responsable de la publication", "", { optional: true, max: 80 }),
+  text("legal", "Droit applicable", "legal.law", "Pays dont le droit s'applique", "", { optional: true, max: 60, hint: "Ajoute une phrase aux conditions d'utilisation." }),
+  text("legal", "Hébergeur", "legal.host.name", "Nom", "Contabo GmbH", { max: 80 }),
+  text("legal", "Hébergeur", "legal.host.address", "Adresse", "Welfenstrasse 22, 81541 Munich, Allemagne", { optional: true, max: 140 }),
 
   // About
   text("about", "En-tête", "about.hero.title", "Titre de la page", "Le savoir africain mérite sa propre *mémoire.*", { ...title, max: 80 }),
