@@ -23,6 +23,9 @@ const MotDePasseOublie = lazy(() => import("@/pages/auth/MotDePasseOublie"))
 const NouveauMotDePasse = lazy(() => import("@/pages/auth/NouveauMotDePasse"))
 const APropos = lazy(() => import("@/pages/a-propos/APropos"))
 const ExecutiveBoard = lazy(() => import("@/pages/a-propos/ExecutiveBoard"))
+const Cgu = lazy(() => import("@/pages/legal/Cgu"))
+const Confidentialite = lazy(() => import("@/pages/legal/Confidentialite"))
+const MentionsLegales = lazy(() => import("@/pages/legal/MentionsLegales"))
 const NotFound = lazy(() => import("@/pages/common/NotFound"))
 
 export default function PublicRoutes() {
@@ -74,6 +77,9 @@ export default function PublicRoutes() {
         <Route path="/a-propos"                   element={<APropos />} />
         <Route path="/a-propos/bureau-executif"   element={<ExecutiveBoard />} />
         <Route path="/a-propos/contributeurs"     element={<Navigate to="/a-propos/bureau-executif" replace />} />
+        <Route path="/cgu"                        element={<Cgu />} />
+        <Route path="/confidentialite"            element={<Confidentialite />} />
+        <Route path="/mentions-legales"           element={<MentionsLegales />} />
         <Route path="*" element={<NotFound />} />
 
       </Route>
