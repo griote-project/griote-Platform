@@ -2,6 +2,12 @@ const date = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", y
 const monthYear = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" })
 const short = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short" })
 
+const dayNumber = new Intl.DateTimeFormat("fr-FR", { day: "numeric" })
+const monthName = new Intl.DateTimeFormat("fr-FR", { month: "short" })
+
+export const dayOfMonth = (value: string) => dayNumber.format(new Date(value))
+export const shortMonth = (value: string) => monthName.format(new Date(value))
+
 export const formatDate = (value?: string | null) => (value ? date.format(new Date(value)) : "")
 export const formatMonthYear = (value?: string | null) => (value ? monthYear.format(new Date(value)) : "")
 export const formatShortDate = (value?: string | null) => (value ? short.format(new Date(value)) : "")
