@@ -57,7 +57,7 @@ export function SearchDemo() {
     <div ref={ref}>
       <BrowserFrame url="griote-project.lescracks.com/depots">
         <div className="@container flex flex-col gap-[2.4cqw] p-[4cqw]">
-          <div className="flex h-[8.6cqw] items-center gap-[2cqw] rounded-full border border-input px-[3cqw] text-[3.1cqw]">
+          <div className="flex h-[8.6cqw] items-center gap-[2cqw] rounded-full border border-input px-[3cqw] text-[max(3.1cqw,0.8125rem)]">
             <Search className="size-[3.8cqw] text-muted-foreground" />
             <span>
               {query.slice(0, typed)}
@@ -70,7 +70,7 @@ export function SearchDemo() {
                 key={label}
                 animate={{ backgroundColor: index === chip ? "#111318" : "#f4f3f0", color: index === chip ? "#ffffff" : "#111318", scale: index === chip ? [1, 1.08, 1] : 1 }}
                 transition={{ duration: 0.4, ease: EASE }}
-                className="rounded-full px-[2.6cqw] py-[1cqw] text-[2.5cqw] font-medium"
+                className="rounded-full px-[2.6cqw] py-[1cqw] text-[max(2.5cqw,0.75rem)] font-medium"
               >
                 {label}
               </m.span>
@@ -92,8 +92,8 @@ export function SearchDemo() {
                     <ThesisCover title={item.title} year={item.year} seed={item.seed} className="shadow-none" />
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-[3.1cqw] font-semibold">{item.title}</p>
-                    <p className="text-[2.6cqw] text-muted-foreground">{item.meta}</p>
+                    <p className="truncate text-[max(3.1cqw,0.8125rem)] font-semibold">{item.title}</p>
+                    <p className="text-[max(2.6cqw,0.75rem)] text-muted-foreground">{item.meta}</p>
                   </div>
                 </m.div>
               ))}
