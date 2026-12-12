@@ -111,7 +111,7 @@ export const SOCIAL_NETWORKS = [
 
 export const SITE_FIELDS: SiteField[] = [
   // Home
-  text("home", "Bandeau d'accueil", "home.hero.title", "Titre principal", "Valorisons la recherche *africaine.*", { ...title, max: 70 }),
+  text("home", "Bandeau d'accueil", "home.hero.title", "Titre principal", "Valorisons la recherche *tech africaine.*", { ...title, max: 70 }),
   long("home", "Bandeau d'accueil", "home.hero.text", "Phrase sous le titre", "Mémoires de master en informatique et technologies, vérifiés à la main avant publication.", { max: 200 }),
   text("home", "Bandeau d'accueil", "home.hero.search", "Texte du champ de recherche", "Explorer les travaux de recherche", { max: 60 }),
   text("home", "Bandeau d'accueil", "home.hero.cta", "Bouton de dépôt", "Déposer", { max: 24 }),
