@@ -23,6 +23,11 @@ spring:
           # Access tokens are signed by this API (HS256) with app.jwt.secret.
           jws-algorithms: HS256
 
+  # Messages a member reads are French whatever the browser asks for, validation's own included.
+  web:
+    locale: fr
+    locale-resolver: fixed
+
   servlet:
     multipart:
       max-file-size: ${MAX_UPLOAD_SIZE:50MB}
