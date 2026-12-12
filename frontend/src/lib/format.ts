@@ -12,7 +12,7 @@ export function formatSize(bytes?: number | null): string {
   return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} Mo`
 }
 
-export const levelLabel = (level?: string | null) => (level === "DOCTORATE" ? "Doctorat" : level === "MASTER" ? "Master" : "")
+export const levelLabel = (level?: string | null) => (level === "MASTER" ? "Master" : "")
 export const institutionTypeLabel = (type?: string | null) =>
   type === "PUBLIC" ? "Établissement public" : type === "PRIVATE" ? "Établissement privé" : ""
 

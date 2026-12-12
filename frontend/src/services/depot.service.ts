@@ -4,7 +4,7 @@ import type { Proof, ProofKind } from '@/types/proof';
 
 /** The academic fields of a thesis, all optional: a draft may be incomplete. */
 export interface AcademicFields {
-  level?: 'MASTER' | 'DOCTORATE';
+  level?: 'MASTER';
   institution_type?: 'PUBLIC' | 'PRIVATE';
   institution?: string;
   discipline?: string;

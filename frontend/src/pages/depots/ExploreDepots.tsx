@@ -14,11 +14,6 @@ import { usePageMeta } from "@/hooks/usePageMeta"
 import { cn } from "@/lib/utils"
 import { CardSkeleton } from "@/components/skeletons/PageSkeleton"
 
-const levels = [
-  { value: "MASTER", label: "Master" },
-  { value: "DOCTORATE", label: "Doctorat" },
-]
-
 interface ChipProps {
   active: boolean
   onClick: () => void
@@ -52,16 +47,6 @@ function Filters({ params, set, categories, years }: FiltersProps) {
   const toggle = (key: string, value: string) => set(key, params.get(key) === value ? null : value)
   return (
     <div className="flex flex-col gap-7">
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase">Niveau</legend>
-        <div className="flex flex-wrap gap-2">
-          {levels.map((level) => (
-            <Chip key={level.value} active={params.get("niveau") === level.value} onClick={() => toggle("niveau", level.value)}>
-              {level.label}
-            </Chip>
-          ))}
-        </div>
-      </fieldset>
       <fieldset>
         <legend className="mb-3 text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase">Domaine</legend>
         <div className="flex flex-wrap gap-2">
@@ -113,7 +98,6 @@ export default function ExploreDepots() {
   const results = useMemo(
     () =>
       depots.filter((depot) => {
-        if (params.get("niveau") && depot.level !== params.get("niveau")) return false
         if (params.get("categorie") && String(depot.category_id) !== params.get("categorie")) return false
         if (params.get("annee") && String(depot.defense_year) !== params.get("annee")) return false
         if (!query) return true
@@ -125,7 +109,7 @@ export default function ExploreDepots() {
     [depots, params, query],
   )
 
-  const activeFilters = ["niveau", "categorie", "annee"].filter((key) => params.get(key)).length
+  const activeFilters = ["categorie", "annee"].filter((key) => params.get(key)).length
 
   return (
     <>
