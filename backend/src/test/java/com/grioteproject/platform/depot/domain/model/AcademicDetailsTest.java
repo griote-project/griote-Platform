@@ -37,7 +37,7 @@ class AcademicDetailsTest {
     @Test
     @DisplayName("blank text counts as missing and given text is trimmed")
     void textIsNormalised() {
-        AcademicDetails details = new AcademicDetails(AcademicLevel.DOCTORATE, InstitutionType.PRIVATE, "  ISTDI  ",
+        AcademicDetails details = new AcademicDetails(AcademicLevel.MASTER, InstitutionType.PRIVATE, "  ISTDI  ",
                 "   ", 2020, "Français", "");
 
         assertThat(details.institution()).isEqualTo("ISTDI");
