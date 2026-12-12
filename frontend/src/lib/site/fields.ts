@@ -73,7 +73,7 @@ const steps = [
 ]
 
 const pillars = [
-  ["Préserver", "Trop de mémoires et de thèses soutenus sur le continent restent sur une étagère de faculté, sans jamais être lus au-delà du jury. Griote Project leur donne une archive durable : chaque travail est relu à la main, vérifié sur justificatifs, puis publié avec un résumé ouvert à tous et un texte intégral réservé aux membres."],
+  ["Préserver", "Trop de mémoires de master en informatique et technologies soutenus sur le continent restent sur une étagère de faculté, sans jamais être lus au-delà du jury. Griote Project leur donne une archive durable : chaque travail est relu à la main, vérifié sur justificatifs, puis publié avec un résumé ouvert à tous et un texte intégral réservé aux membres."],
   ["Innover", "Le griot transmettait la mémoire par la parole ; nous la transmettons aussi par les outils. À partir des travaux déposés, nous construisons Griote AI et des services ouverts, pensés pour nos langues, nos disciplines et nos réalités, afin que la recherche africaine nourrisse les technologies qui en parlent."],
   ["Valoriser", "Valoriser une recherche, c'est lui donner un public, un auteur reconnu et des interlocuteurs. Dès que son premier travail est accepté, un membre devient auteur vérifié : il a sa page publique et peut être contacté par la plateforme. Griote Project tisse aussi des liens entre universités du continent et du monde, pour encourager l'excellence."],
 ]
@@ -112,13 +112,13 @@ export const SOCIAL_NETWORKS = [
 export const SITE_FIELDS: SiteField[] = [
   // Home
   text("home", "Bandeau d'accueil", "home.hero.title", "Titre principal", "Valorisons la recherche *africaine.*", { ...title, max: 70 }),
-  long("home", "Bandeau d'accueil", "home.hero.text", "Phrase sous le titre", "Mémoires de master et thèses de doctorat, vérifiés à la main avant publication.", { max: 200 }),
+  long("home", "Bandeau d'accueil", "home.hero.text", "Phrase sous le titre", "Mémoires de master en informatique et technologies, vérifiés à la main avant publication.", { max: 200 }),
   text("home", "Bandeau d'accueil", "home.hero.search", "Texte du champ de recherche", "Explorer les travaux de recherche", { max: 60 }),
   text("home", "Bandeau d'accueil", "home.hero.cta", "Bouton de dépôt", "Déposer", { max: 24 }),
   images("home", "Bandeau d'accueil", "home.hero.photos", "Images qui défilent", SLIDES, { hint: "Elles se succèdent dans cet ordre. Préférez des photos en paysage." }),
   text("home", "Derniers mémoires", "home.shelf.title", "Titre", "Derniers mémoires publiés", { max: 60 }),
   text("home", "Recherche", "home.read.title", "Titre", "Explorer les travaux de recherche.", { max: 70 }),
-  long("home", "Recherche", "home.read.text", "Texte", "Par domaine, niveau ou année. Le résumé est ouvert à tous, le texte intégral aux membres.", { max: 220 }),
+  long("home", "Recherche", "home.read.text", "Texte", "Par domaine, technologie ou année. Le résumé est ouvert à tous, le texte intégral aux membres.", { max: 220 }),
   text("home", "Recherche", "home.read.cta", "Bouton", "Parcourir les mémoires", { max: 30 }),
   image("home", "Recherche", "home.read.photo", "Image de fond", "library"),
   text("home", "Parcours de dépôt", "home.story.title", "Titre", "Déposez. Nous vérifions.", { max: 50 }),
@@ -137,7 +137,7 @@ export const SITE_FIELDS: SiteField[] = [
   long("general", "Message d'information", "notice.text", "Message affiché sur le site", "", { optional: true, max: 200, hint: "Laissez vide pour n'afficher aucun message." }),
   text("general", "Message d'information", "notice.link.label", "Texte du lien", "", { optional: true, max: 40 }),
   link("general", "Message d'information", "notice.link.url", "Adresse du lien", "", optional),
-  long("general", "Pied de page", "footer.tagline", "Phrase sous le logo", "Encourager et valoriser les travaux de recherche africains.", { max: 160 }),
+  long("general", "Pied de page", "footer.tagline", "Phrase sous le logo", "Encourager et valoriser la recherche africaine en technologies.", { max: 160 }),
   text("general", "Pied de page", "footer.motto", "Signature en bas de page", "Fait en Afrique, pour le savoir africain.", { optional: true, max: 80 }),
   email("general", "Contact et réseaux", "footer.contact.email", "Adresse e-mail de l'équipe", "contact@lescracks.com", optional),
   ...SOCIAL_NETWORKS.map(({ id, label }) =>
@@ -158,7 +158,7 @@ export const SITE_FIELDS: SiteField[] = [
   text("about", "L'équipe", "about.team.title", "Titre", "Une équipe qui relit chaque travail.", { max: 70 }),
   text("about", "L'équipe", "about.team.cta", "Bouton", "Le bureau exécutif", { max: 30 }),
   image("about", "L'équipe", "about.team.photo", "Image", "discussion"),
-  text("about", "Dernier appel", "about.closing.title", "Titre", "Vous avez soutenu un mémoire ou une thèse ?", { max: 80 }),
+  text("about", "Dernier appel", "about.closing.title", "Titre", "Vous avez soutenu un mémoire de master en tech ?", { max: 80 }),
   text("about", "Dernier appel", "about.closing.cta", "Bouton", "Rejoindre Griote Project", { max: 30 }),
   image("about", "Dernier appel", "about.closing.photo", "Image de fond", "graduation"),
 
@@ -169,12 +169,12 @@ export const SITE_FIELDS: SiteField[] = [
   ...seats,
 
   // Listings
-  text("depots", "En-tête", "depots.title", "Titre de la page", "Mémoires et thèses", { max: 60 }),
-  long("depots", "En-tête", "depots.description", "Description", "Des travaux soutenus, relus et vérifiés un par un.", { max: 200 }),
+  text("depots", "En-tête", "depots.title", "Titre de la page", "Les mémoires", { max: 60 }),
+  long("depots", "En-tête", "depots.description", "Description", "Des mémoires de master en informatique et technologies, relus et vérifiés un par un.", { max: 200 }),
   image("depots", "En-tête", "depots.photo", "Image de fond", "campus"),
   image("depots", "Page d'un mémoire", "depots.detail.photo", "Image de fond", "campus"),
   text("articles", "En-tête", "articles.title", "Titre de la page", "Le blog", { max: 60 }),
-  long("articles", "En-tête", "articles.description", "Description", "Écrit par l'équipe de Griote Project pour celles et ceux qui préparent un mémoire ou une thèse.", { max: 200 }),
+  long("articles", "En-tête", "articles.description", "Description", "Écrit par l'équipe de Griote Project pour celles et ceux qui préparent un mémoire de master dans la tech.", { max: 200 }),
   image("articles", "En-tête", "articles.photo", "Image de fond", "writing"),
   text("news", "En-tête", "news.title", "Titre de la page", "Annonces", { max: 60 }),
   long("news", "En-tête", "news.description", "Description", "Appels à dépôts, événements, changements sur la plateforme.", { max: 200 }),

@@ -200,7 +200,7 @@ function Closing() {
 }
 
 export default function Home() {
-  usePageMeta("Griote Project — mémoires et thèses d'Afrique", "Lisez, recherchez et déposez des mémoires de master et des thèses de doctorat vérifiés à la main.")
+  usePageMeta("Griote Project — mémoires de master tech d'Afrique", "Lisez, recherchez et déposez des mémoires de master en informatique et technologies vérifiés à la main.")
   return (
     <>
       <Hero />

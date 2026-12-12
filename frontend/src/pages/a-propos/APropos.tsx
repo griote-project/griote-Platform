@@ -15,7 +15,7 @@ export default function APropos() {
   const t = useSite()
   const title = readAccent(t("about.hero.title"))
   const pillars = [1, 2, 3].map((n) => ({ field: `about.pillar.${n}`, title: t(`about.pillar.${n}.title`), text: t(`about.pillar.${n}.text`) }))
-  usePageMeta("Le projet — Griote Project", "Griote Project préserve et diffuse le savoir académique africain.")
+  usePageMeta("Le projet — Griote Project", "Griote Project préserve et diffuse la recherche africaine en technologies.")
   return (
     <>
       <section className="relative isolate flex min-h-[26rem] items-end overflow-hidden bg-ink text-white lg:min-h-[30rem]">
