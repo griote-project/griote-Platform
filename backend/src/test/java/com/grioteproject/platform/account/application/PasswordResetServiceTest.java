@@ -103,6 +103,21 @@ class PasswordResetServiceTest {
     }
 
     @Test
+    @DisplayName("a newer link replaces the earlier ones")
+    void onlyTheNewestLinkWorks() {
+        Account account = member();
+        OneTimeTokens.Issued earlier = new OneTimeTokens().issue();
+        tokens.save(AccountToken.builder().accountId(account.getId()).purpose(TokenPurpose.PASSWORD_RESET)
+                .tokenHash(earlier.hash()).expiresAt(Instant.now().plusSeconds(600))
+                .createdAt(Instant.now().minusSeconds(180)).build());
+
+        reset.request("awa@example.com");
+
+        assertThatThrownBy(() -> reset.reset(earlier.raw(), "New1pass!x")).isInstanceOf(BadRequestException.class);
+        reset.reset(sentToken(), "New1pass!x");
+    }
+
+    @Test
     @DisplayName("an unknown link is refused")
     void refusesAnUnknownLink() {
         assertThatThrownBy(() -> reset.reset("nope", "New1pass!x")).isInstanceOf(BadRequestException.class);

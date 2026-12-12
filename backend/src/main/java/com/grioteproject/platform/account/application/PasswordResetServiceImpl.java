@@ -44,6 +44,8 @@ public class PasswordResetServiceImpl implements PasswordResetService {
             // Silent, like an unknown address: nobody can fill a member's inbox from the form.
             if (justSent(account)) return;
             OneTimeTokens.Issued token = oneTimeTokens.issue();
+            // Only the newest email opens the account.
+            tokens.revokeAll(account.getId(), TokenPurpose.PASSWORD_RESET);
             tokens.save(AccountToken.builder()
                     .accountId(account.getId())
                     .purpose(TokenPurpose.PASSWORD_RESET)
