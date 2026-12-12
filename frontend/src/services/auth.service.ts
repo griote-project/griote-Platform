@@ -30,6 +30,7 @@ export interface RegisterData {
   password: string;
   passwordConfirm: string;
   country?: string;
+  acceptsTerms: boolean;
 }
 
 // LOGIN
