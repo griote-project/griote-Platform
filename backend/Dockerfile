@@ -3,7 +3,7 @@
 # ── Stage 1: build ────────────────────────────────────────────────────────────
 # The cache mount keeps /root/.m2 across builds through BuildKit, so a pom.xml
 # change only downloads the new dependencies.
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /app
 
 # Copying pom.xml alone keeps the dependency layer cached when only sources change.
