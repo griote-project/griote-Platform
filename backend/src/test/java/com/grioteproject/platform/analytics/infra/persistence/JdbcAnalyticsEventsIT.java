@@ -72,6 +72,20 @@ class JdbcAnalyticsEventsIT extends PostgresIT {
     }
 
     @Test
+    @DisplayName("old events lose their address and browser and stay counted")
+    void eraseAddresses() {
+        event(simple(EventType.VIEW, null, origin("10.0.0.1", "FR")), NOW.minus(Duration.ofDays(91)));
+        event(simple(EventType.VIEW, null, origin("10.0.0.2", "SN")), NOW.minus(Duration.ofDays(1)));
+
+        int erased = store.eraseAddressesBefore(NOW.minus(Duration.ofDays(90)));
+
+        assertThat(erased).isEqualTo(1);
+        assertThat(jdbc.sql("SELECT coalesce(ip_address, '-') || ' ' || coalesce(user_agent, '-') || ' ' || country_code "
+                + "FROM analytics_events ORDER BY created_at").query(String.class).list())
+                .containsExactly("- - FR", "10.0.0.2 agent SN");
+    }
+
+    @Test
     @DisplayName("an event is stored with every field, its metadata as JSON, and values too long for their column cut")
     void append() {
         Long awa = account("awa@example.com");
