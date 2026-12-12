@@ -65,7 +65,7 @@
 		<dependency>
 			<groupId>io.minio</groupId>
 			<artifactId>minio</artifactId>
-			<version>9.0.3</version>
+			<version>9.0.4</version>
 		</dependency>
 		<!-- MinIO 9 uses OkHttp 5, whose "okhttp" artifact only redirects Gradle builds to the real
 		     jar; Maven needs okhttp-jvm named, or the client fails to compile (okhttp3.HttpUrl). -->
@@ -214,7 +214,7 @@
 			<plugin>
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
-				<version>0.8.15</version>
+				<version>0.8.16</version>
 				<configuration>
 					<excludes>
 						<exclude>**/dto/**</exclude>
