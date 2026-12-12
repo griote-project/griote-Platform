@@ -50,6 +50,13 @@ class JdbcAccountTokenStore implements AccountTokenStore {
     }
 
     @Override
+    public void revokeAll(Long accountId, TokenPurpose purpose) {
+        jdbc.sql("UPDATE account_tokens SET used_at = now() "
+                        + "WHERE account_id = :account AND purpose = :purpose AND used_at IS NULL")
+                .param("account", accountId).param("purpose", purpose.name()).update();
+    }
+
+    @Override
     public AccountToken save(AccountToken token) {
         if (token.getId() == null) {
             Long id = jdbc.sql("""

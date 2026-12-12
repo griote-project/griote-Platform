@@ -112,20 +112,11 @@ class DepotServiceTest {
     }
 
     @Test
-    @DisplayName("the list can be narrowed to master's theses or to doctoral dissertations")
+    @DisplayName("the list can be narrowed by level")
     void listsByLevel() {
         Long master = f.published(f.owner, "Mémoire").depot().getId();
-        DepotView doctorate = f.service.create(f.owner.getId(), new DepotDraft("Thèse", "desc", null, null,
-                new AcademicDetails(AcademicLevel.DOCTORATE, InstitutionType.PUBLIC, "UY1", "Droit", 2020, "Français", null), null),
-                null, List.of(DepotFixture.pdf("these.pdf")));
-        for (var kind : com.grioteproject.platform.depot.domain.model.ProofKind.values()) f.proof(doctorate.depot().getId(), kind);
-        f.review.submit(f.owner.getId(), doctorate.depot().getId());
-        f.review.approve(f.admin.getId(), doctorate.depot().getId(), DepotFixture.ALL_CHECKED);
 
         assertThat(ids(f.service.list(f.viewer(f.other), new DepotFilter(null, null, null, AcademicLevel.MASTER)))).containsExactly(master);
-        assertThat(ids(f.service.list(f.viewer(f.other), new DepotFilter(null, null, null, AcademicLevel.DOCTORATE))))
-                .containsExactly(doctorate.depot().getId());
-        assertThat(f.service.list(f.viewer(f.other), DepotFilter.none())).hasSize(2);
     }
 
     @Test
@@ -138,7 +129,7 @@ class DepotServiceTest {
         assertThat(edited.depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
         assertThat(f.depots.stored(id).getReview().status()).isEqualTo(ReviewStatus.PENDING);
         assertThatThrownBy(() -> f.service.update(f.viewer(f.owner), id, new DepotChanges("Encore", null, null, null, null), null, null))
-                .isInstanceOf(BadRequestException.class).hasMessageContaining("relecture");
+                .isInstanceOf(BadRequestException.class).hasMessageContaining("vérification");
 
         Long archived = f.published(f.owner, "Archivé").depot().getId();
         f.review.archive(archived);

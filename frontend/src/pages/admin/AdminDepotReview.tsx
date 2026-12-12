@@ -236,8 +236,8 @@ export default function AdminDepotReview() {
               </div>
             ) : (
               <div className="space-y-3 text-sm">
-                {depot.status === 'DRAFT' && <p className="text-muted-foreground">Ce mémoire est encore un brouillon : son auteur ne l'a pas envoyé en relecture.</p>}
-                {depot.status === 'CHANGES_REQUESTED' && <p className="text-muted-foreground">Des compléments ont été demandés à l'auteur. Le mémoire reviendra en relecture quand il aura répondu.</p>}
+                {depot.status === 'DRAFT' && <p className="text-muted-foreground">Ce mémoire est encore un brouillon : son auteur ne l'a pas envoyé pour vérification.</p>}
+                {depot.status === 'CHANGES_REQUESTED' && <p className="text-muted-foreground">Des compléments ont été demandés à l'auteur. Le mémoire reviendra en vérification quand il aura répondu.</p>}
                 {depot.status === 'REJECTED' && <p className="text-muted-foreground">Ce mémoire a été refusé.</p>}
                 {depot.status === 'PUBLISHED' && (
                   <>

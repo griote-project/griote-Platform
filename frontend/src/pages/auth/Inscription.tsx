@@ -6,6 +6,7 @@ import { authControl, Field, FormNotice, IconInput, PasswordInput, PasswordStren
 import { ArrowRight, Globe, Mail, User } from "@/components/icons"
 import { Reveal } from "@/components/motion/primitives"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { cn } from "@/lib/utils"
 import { usePageMeta } from "@/hooks/usePageMeta"
 import { apiDetails, apiMessage } from "@/lib/errors"
@@ -22,6 +23,7 @@ const fieldLabels: Record<string, string> = {
   password: "Mot de passe",
   passwordConfirm: "Confirmation",
   country: "Pays",
+  acceptsTerms: "Conditions",
 }
 
 export default function Inscription() {
@@ -30,6 +32,7 @@ export default function Inscription() {
   const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "", confirm: "", country: "" })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [notice, setNotice] = useState("")
+  const [accepted, setAccepted] = useState(false)
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
 
@@ -41,6 +44,7 @@ export default function Inscription() {
     const weak = passwordProblem(form.password)
     if (weak) next.password = weak
     if (form.password !== form.confirm) next.confirm = "Les mots de passe ne correspondent pas."
+    if (!accepted) next.acceptsTerms = "Acceptez les conditions pour créer votre compte."
     setErrors(next)
     setNotice("")
     if (Object.keys(next).length) return
@@ -54,6 +58,7 @@ export default function Inscription() {
         password: form.password,
         passwordConfirm: form.confirm,
         country: form.country || undefined,
+        acceptsTerms: accepted,
       })
       setDone(true)
     } catch (err) {
@@ -141,6 +146,19 @@ export default function Inscription() {
         <div>
           <PasswordStrength value={form.password} />
           <p className="mt-1.5 text-xs text-muted-foreground">{PASSWORD_HINT}</p>
+        </div>
+        <div>
+          <label className="flex items-start gap-3 text-sm text-muted-foreground">
+            <Checkbox checked={accepted} onCheckedChange={(value) => setAccepted(value === true)} aria-invalid={Boolean(errors.acceptsTerms)} className="mt-0.5 size-[1.15rem] rounded-[5px]" />
+            {/* The pages open in a new tab so what is already typed stays here. */}
+            <span>
+              J'accepte les{" "}
+              <Link to="/cgu" target="_blank" className="font-semibold text-primary underline underline-offset-4">conditions d'utilisation</Link>{" "}
+              et j'ai lu la page{" "}
+              <Link to="/confidentialite" target="_blank" className="font-semibold text-primary underline underline-offset-4">confidentialité</Link>.
+            </span>
+          </label>
+          {errors.acceptsTerms && <p className="mt-1.5 text-sm text-destructive" role="alert">{errors.acceptsTerms}</p>}
         </div>
         <Button type="submit" size="lg" disabled={busy} className="h-12 rounded-full">
           {busy ? "Création…" : <>Créer mon compte <ArrowRight /></>}

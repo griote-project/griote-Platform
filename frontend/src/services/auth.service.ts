@@ -30,6 +30,7 @@ export interface RegisterData {
   password: string;
   passwordConfirm: string;
   country?: string;
+  acceptsTerms: boolean;
 }
 
 // LOGIN
@@ -59,6 +60,17 @@ export async function logout(): Promise<void> {
 // RESEND VERIFICATION EMAIL
 export async function resendVerificationEmail(email: string): Promise<{ message: string }> {
   const res = await api.post('/auth/resend-verification', { email });
+  return res.data;
+}
+
+// PASSWORD RESET
+export async function requestPasswordReset(email: string): Promise<{ message: string }> {
+  const res = await api.post('/auth/request-password-reset', { email });
+  return res.data;
+}
+
+export async function resetPassword(token: string, newPassword: string): Promise<{ message: string }> {
+  const res = await api.post('/auth/reset-password', { token, newPassword });
   return res.data;
 }
 

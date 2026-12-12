@@ -101,7 +101,7 @@ function Screens({ p }: { p: Progress }) {
       <Scene p={p} index={1}>
         <p className="text-[4.2cqw] font-semibold tracking-tight">Déposer un mémoire</p>
         <Field label="Titre">
-          <Typed p={p} text="Mobile money et inclusion financière" from={0.265} to={0.325} />
+          <Typed p={p} text="Détection de la fraude au mobile money" from={0.265} to={0.325} />
         </Field>
         <div className="flex items-center gap-[2.4cqw] rounded-[1.8cqw] border border-border p-[2cqw]">
           <span className="grid size-[7cqw] place-items-center rounded-[1.4cqw] bg-secondary"><Page className="size-[3.6cqw]" /></span>
@@ -128,10 +128,10 @@ function Screens({ p }: { p: Progress }) {
 
       <Scene p={p} index={2}>
         <div className="flex items-center justify-between">
-          <p className="text-[4.2cqw] font-semibold tracking-tight">Relecture</p>
+          <p className="text-[4.2cqw] font-semibold tracking-tight">Vérification</p>
           <span className="flex items-center gap-[1.4cqw] text-[2.5cqw] text-muted-foreground">
             <span className="grid size-[5cqw] place-items-center rounded-full bg-ink text-[2.2cqw] font-semibold text-white">R</span>
-            Relecteur
+            Équipe
           </span>
         </div>
         <span className="block h-[1cqw] overflow-hidden rounded-full bg-secondary">
@@ -148,14 +148,14 @@ function Screens({ p }: { p: Progress }) {
           </div>
         ))}
         <At p={p} at={0.705} className="mt-[0.6cqw] rounded-[1.6cqw] bg-success/10 px-[2.4cqw] py-[2cqw] text-[3cqw] font-semibold text-success">
-          Mémoire accepté
+          Mémoire validé
         </At>
       </Scene>
 
       <Scene p={p} index={3}>
         <div className="grid h-full grid-cols-[28cqw_1fr] items-center gap-[5cqw]">
           <At p={p} at={0.765}>
-            <ThesisCover title="Mobile money et inclusion financière des femmes rurales" year={2024} level="Master" institution="Université Cheikh Anta Diop" seed="3" />
+            <ThesisCover title="Détection de la fraude au mobile money par apprentissage automatique" year={2024} level="Master" institution="Université Cheikh Anta Diop" seed="3" />
           </At>
           <div className="flex flex-col gap-[2cqw]">
             <At p={p} at={0.8}>

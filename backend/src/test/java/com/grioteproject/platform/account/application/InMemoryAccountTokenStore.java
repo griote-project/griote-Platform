@@ -34,6 +34,12 @@ public class InMemoryAccountTokenStore implements AccountTokenStore {
     }
 
     @Override
+    public void revokeAll(Long accountId, TokenPurpose purpose) {
+        rows.stream().filter(token -> token.getAccountId().equals(accountId) && token.getPurpose() == purpose
+                && token.getUsedAt() == null).forEach(AccountToken::markUsed);
+    }
+
+    @Override
     public AccountToken save(AccountToken token) {
         AccountToken row = token.toBuilder().build();
         if (row.getId() == null) {

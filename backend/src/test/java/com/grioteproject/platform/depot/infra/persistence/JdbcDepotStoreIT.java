@@ -71,7 +71,7 @@ class JdbcDepotStoreIT extends PostgresIT {
         Depot plain = depot(owner, "Sans details", ReviewStatus.DRAFT);
         assertThat(depots.findById(plain.getId()).orElseThrow().getDetails()).isEqualTo(AcademicDetails.none());
 
-        AcademicDetails details = new AcademicDetails(AcademicLevel.DOCTORATE, InstitutionType.PRIVATE,
+        AcademicDetails details = new AcademicDetails(AcademicLevel.MASTER, InstitutionType.PRIVATE,
                 "Institut Supérieur", "Droit public", 2021, "Français", "Pr. Ngono");
         plain.setDetails(details);
         depots.save(plain);
@@ -113,16 +113,11 @@ class JdbcDepotStoreIT extends PostgresIT {
         Depot master = depot(owner, "Un master", ReviewStatus.PUBLISHED);
         master.setDetails(new AcademicDetails(AcademicLevel.MASTER, null, null, null, null, null, null));
         depots.save(master);
-        Depot doctorate = depot(owner, "Un doctorat", ReviewStatus.PUBLISHED);
-        doctorate.setDetails(new AcademicDetails(AcademicLevel.DOCTORATE, null, null, null, null, null, null));
-        depots.save(doctorate);
         depot(owner, "Sans niveau", ReviewStatus.PUBLISHED);
 
         assertThat(ids(depots.search(new DepotSearch(null, null, null, AcademicLevel.MASTER, false, null))))
                 .containsExactly(master.getId());
-        assertThat(ids(depots.search(new DepotSearch(null, null, null, AcademicLevel.DOCTORATE, false, null))))
-                .containsExactly(doctorate.getId());
-        assertThat(depots.search(new DepotSearch(null, null, null, null, false, null))).hasSize(3);
+        assertThat(depots.search(new DepotSearch(null, null, null, null, false, null))).hasSize(2);
     }
 
     @Test

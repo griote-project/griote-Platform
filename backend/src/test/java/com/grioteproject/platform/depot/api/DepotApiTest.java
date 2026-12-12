@@ -129,12 +129,12 @@ class DepotApiTest {
     @Test
     @DisplayName("the response shows the academic details")
     void responseShowsTheDetails() throws Exception {
-        when(depots.read(any(), eq(5L))).thenReturn(view(new AcademicDetails(AcademicLevel.DOCTORATE, null, "UY1", null,
+        when(depots.read(any(), eq(5L))).thenReturn(view(new AcademicDetails(AcademicLevel.MASTER, null, "UY1", null,
                 2019, "Français", null)));
 
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/depots/5").with(member(3)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.level").value("DOCTORATE"))
+                .andExpect(jsonPath("$.level").value("MASTER"))
                 .andExpect(jsonPath("$.institution").value("UY1"))
                 .andExpect(jsonPath("$.defense_year").value(2019))
                 .andExpect(jsonPath("$.institution_type").isEmpty())

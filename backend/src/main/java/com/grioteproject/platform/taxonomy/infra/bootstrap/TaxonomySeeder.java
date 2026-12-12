@@ -24,19 +24,21 @@ import java.util.List;
 class TaxonomySeeder implements CommandLineRunner {
     private static final Logger log = LoggerFactory.getLogger(TaxonomySeeder.class);
 
-    /** Thematic domains shared by theses and blog posts: a thesis adds its level and discipline, a post its kind. */
+    /** Fields of technology shared by theses and blog posts: a thesis adds its discipline, a post its kind. */
     private static final List<Category> CATEGORIES = List.of(
-            category("Droit et sciences politiques", "Droit, institutions, relations internationales"),
-            category("Économie et gestion", "Économie, finance, management, entrepreneuriat"),
-            category("Sciences humaines et sociales", "Sociologie, anthropologie, psychologie, géographie"),
-            category("Lettres, langues et arts", "Littérature, linguistique, arts et communication"),
-            category("Histoire et patrimoine", "Histoire, archéologie, cultures et traditions"),
-            category("Sciences et technologies", "Mathématiques, physique, informatique, ingénierie"),
-            category("Santé et sciences de la vie", "Médecine, biologie, agronomie, environnement"),
-            category("Éducation et formation", "Pédagogie, sciences de l'éducation, formation professionnelle"));
+            category("Génie logiciel", "Conception, architecture, qualité et maintenance des logiciels"),
+            category("Web et mobile", "Applications web, applications mobiles, interfaces"),
+            category("Intelligence artificielle", "Apprentissage automatique, vision, traitement du langage"),
+            category("Science des données", "Bases de données, analyse, visualisation, big data"),
+            category("Cybersécurité", "Sécurité des systèmes et des réseaux, cryptographie"),
+            category("Réseaux et télécommunications", "Protocoles, réseaux mobiles, transmission"),
+            category("Cloud et DevOps", "Virtualisation, systèmes distribués, déploiement, exploitation"),
+            category("Systèmes embarqués et IoT", "Objets connectés, électronique programmable, robotique"),
+            category("Systèmes d'information", "Urbanisation, gouvernance, progiciels, transformation numérique"));
 
-    private static final List<Tag> TAGS = List.of("Afrique", "Tradition", "Moderne", "Éducation", "Culture",
-            "Innovation", "Jeunesse").stream().map(name -> Tag.builder().name(name).slug(Slugs.from(name)).build()).toList();
+    private static final List<Tag> TAGS = List.of("Afrique", "Open source", "Machine learning", "Python", "Java",
+            "JavaScript", "API", "Android", "Linux", "Blockchain", "Fintech", "E-santé", "Agritech", "Innovation")
+            .stream().map(name -> Tag.builder().name(name).slug(Slugs.from(name)).build()).toList();
 
     private final TaxonomyService taxonomy;
 

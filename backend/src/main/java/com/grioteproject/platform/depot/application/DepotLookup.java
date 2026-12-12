@@ -44,7 +44,7 @@ final class DepotLookup {
         if (viewer.admin()) return depot;
         ReviewStatus status = depot.getReview().status();
         if (status == ReviewStatus.PENDING) {
-            throw new BadRequestException("Ce mémoire est en cours de relecture : attendez la décision de l'équipe avant de le modifier.");
+            throw new BadRequestException("Ce mémoire est en cours de vérification : attendez la décision de l'équipe avant de le modifier.");
         }
         if (status == ReviewStatus.ARCHIVED) {
             throw new BadRequestException("Ce mémoire est archivé : contactez l'équipe pour le modifier.");

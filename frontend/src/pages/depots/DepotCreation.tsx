@@ -44,7 +44,6 @@ interface FormState {
   description: string
   category_id: string
   tags: string[]
-  level: "" | "MASTER" | "DOCTORATE"
   institution_type: "" | "PUBLIC" | "PRIVATE"
   institution: string
   discipline: string
@@ -58,7 +57,6 @@ const empty: FormState = {
   description: "",
   category_id: "",
   tags: [],
-  level: "",
   institution_type: "",
   institution: "",
   discipline: "",
@@ -73,7 +71,6 @@ function fromDepot(depot: Depot): FormState {
     description: depot.description ?? "",
     category_id: depot.category_id ? String(depot.category_id) : "",
     tags: depot.tags?.map((tag) => String(tag.tag_id)) ?? [],
-    level: depot.level ?? "",
     institution_type: depot.institution_type ?? "",
     institution: depot.institution ?? "",
     discipline: depot.discipline ?? "",
@@ -166,7 +163,7 @@ export default function DepotCreation() {
 
   const academic = useMemo<AcademicFields>(
     () => ({
-      level: form.level || undefined,
+      level: "MASTER",
       institution_type: form.institution_type || undefined,
       institution: form.institution.trim() || undefined,
       discipline: form.discipline.trim() || undefined,
@@ -252,7 +249,7 @@ export default function DepotCreation() {
     setBusy(true)
     try {
       await submitDepotForReview(depotId)
-      toast.success("Votre mémoire est envoyé à la relecture.")
+      toast.success("Votre mémoire est envoyé, nous le vérifions.")
       navigate("/mon-compte?onglet=memoires")
     } catch (err) {
       setError(apiMessage(err, "L'envoi a échoué. Réessayez."))
@@ -334,9 +331,6 @@ export default function DepotCreation() {
 
             {step === 1 && (
               <>
-                <Field label="Niveau">
-                  {() => <Choice label="Niveau" value={form.level} onChange={(v) => set("level", v as FormState["level"])} options={[{ value: "MASTER", label: "Master" }, { value: "DOCTORATE", label: "Doctorat" }]} />}
-                </Field>
                 <Field label="Type d'établissement">
                   {() => <Choice label="Type d'établissement" value={form.institution_type} onChange={(v) => set("institution_type", v as FormState["institution_type"])} options={[{ value: "PUBLIC", label: "Public" }, { value: "PRIVATE", label: "Privé" }]} />}
                 </Field>
@@ -344,7 +338,7 @@ export default function DepotCreation() {
                   {(id) => <Input id={id} value={form.institution} onChange={input("institution")} />}
                 </Field>
                 <Field label="Discipline">
-                  {(id) => <Input id={id} value={form.discipline} onChange={input("discipline")} />}
+                  {(id) => <Input id={id} value={form.discipline} onChange={input("discipline")} placeholder="Génie logiciel, réseaux, science des données…" />}
                 </Field>
                 <div className="grid gap-6 sm:grid-cols-2">
                   <Field label="Année de soutenance" hint="Seuls les travaux soutenus sont acceptés.">
@@ -400,7 +394,7 @@ export default function DepotCreation() {
             {step === 3 && (
               <>
                 <p className="text-muted-foreground">
-                  Ces pièces ne sont vues que par vous et l'équipe de relecture. Elles ne sont jamais publiques et sont effacées 30 jours après la décision.
+                  Ces pièces ne sont vues que par vous et notre équipe. Elles ne sont jamais publiques et sont effacées 30 jours après la décision.
                 </p>
                 <input ref={proofInput} type="file" accept="application/pdf,image/*" hidden onChange={addProof} />
                 <ul className="flex flex-col gap-3">
@@ -460,7 +454,7 @@ export default function DepotCreation() {
                     ))}
                   </ul>
                 )}
-                {readiness.data?.ready && <p className="text-muted-foreground">Un relecteur va contrôler votre identité, votre inscription et l'authenticité du travail. Vous serez prévenu par e-mail.</p>}
+                {readiness.data?.ready && <p className="text-muted-foreground">Nous vérifions votre identité, votre inscription et l'authenticité du travail avant de le valider. Vous serez prévenu par e-mail.</p>}
               </>
             )}
           </m.div>
@@ -479,7 +473,7 @@ export default function DepotCreation() {
           </Button>
         ) : (
           <Button size="lg" variant="accent" className="flex-1" onClick={submit} disabled={busy || !readiness.data?.ready}>
-            Envoyer à la relecture
+            Envoyer pour vérification
           </Button>
         )}
       </div>

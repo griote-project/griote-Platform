@@ -1,6 +1,6 @@
 # Griote Platform
 
-Platform of Griote Project: members submit their master's and doctoral theses (mémoires)
+Platform of Griote Project, about technology only: members submit their master's theses (mémoires)
 as deposits (depots), checked by hand by an admin against proofs; the platform's team writes
 the blog (articles) and announcements; admins follow the activity of the platform from a back
 office.
@@ -77,8 +77,8 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
 ## Vocabulary
 
 - **Depot**: a deposit by a member, in practice a thesis (title, category, tags, files, plus
-  level, institution, discipline, defence year, language, supervisor). Master and doctorate only,
-  defended works only. It goes through review: `DRAFT` → `PENDING` → `PUBLISHED`, `REJECTED` or
+  level, institution, discipline, defence year, language, supervisor). Master's theses in technology
+  only, defended works only. It goes through review: `DRAFT` → `PENDING` → `PUBLISHED`, `REJECTED` or
   `CHANGES_REQUESTED` (the reviewer asks to complete it), then `ARCHIVED`. A published or pending
   one that its author changes goes back to review
 - **Proof**: an identity paper, a proof of enrolment or a proof of the work, attached to a depot.
@@ -99,7 +99,7 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
 - **Scheduled publication**: an unpublished article (draft or pending) or a draft announcement
   with a date ahead (`scheduled_at`); it keeps its status until a job puts it online, every
   minute. Publishing, rejecting or archiving it by hand drops the date
-- **Category**: one thematic domain per depot or article, admin-managed and shared; **tag**: free
+- **Category**: one field of technology per depot or article, admin-managed and shared; **tag**: free
   words on either
 - **Site entry**: one text, link or picture of the public site that an admin changed from the
   back office; the web app owns the keys and their original values, and a key without an entry
@@ -107,7 +107,7 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
 - **Library**: the pictures admins keep to use again, on the site or as a cover (a cover gets
   its own copy). A picture the site shows cannot be deleted
 - **Analytics event**: one append-only row (view, download, signup, login, upload, API request)
-  that the admin dashboards aggregate
+  that the admin dashboards aggregate; its network address and browser are erased after 90 days
 
 ## Where to look
 

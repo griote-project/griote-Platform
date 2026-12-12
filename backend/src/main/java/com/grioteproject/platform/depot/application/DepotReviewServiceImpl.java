@@ -112,7 +112,7 @@ public class DepotReviewServiceImpl implements DepotReviewService {
             throw new ForbiddenException("Vous ne pouvez pas décider du sort de votre propre mémoire.");
         }
         if (depot.getReview().status() != ReviewStatus.PENDING) {
-            throw new BadRequestException("Ce mémoire n'est pas en attente de relecture.");
+            throw new BadRequestException("Ce mémoire n'est pas en attente de vérification.");
         }
         return depot;
     }

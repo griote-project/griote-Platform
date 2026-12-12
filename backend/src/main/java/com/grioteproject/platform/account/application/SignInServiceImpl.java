@@ -5,7 +5,7 @@ import com.grioteproject.platform.account.domain.model.OneTimeTokens;
 import com.grioteproject.platform.account.domain.model.RefreshSession;
 import com.grioteproject.platform.account.domain.port.AccessTokens;
 import com.grioteproject.platform.account.domain.port.AccountStore;
-import com.grioteproject.platform.account.domain.port.LoginThrottle;
+import com.grioteproject.platform.account.domain.port.AttemptThrottle;
 import com.grioteproject.platform.account.domain.port.PasswordHasher;
 import com.grioteproject.platform.account.domain.port.RefreshTokenStore;
 import com.grioteproject.platform.shared.exception.BadRequestException;
@@ -23,12 +23,13 @@ public class SignInServiceImpl implements SignInService {
     private final RefreshTokenStore sessions;
     private final OneTimeTokens secrets;
     private final AccessTokens accessTokens;
-    private final LoginThrottle throttle;
+    private final AttemptThrottle throttle;
     private final Duration refreshTtl;
     private final Clock clock;
+    private final String nobodysHash;
 
     public SignInServiceImpl(AccountStore accounts, PasswordHasher passwords, RefreshTokenStore sessions,
-                             OneTimeTokens secrets, AccessTokens accessTokens, LoginThrottle throttle, Duration refreshTtl,
+                             OneTimeTokens secrets, AccessTokens accessTokens, AttemptThrottle throttle, Duration refreshTtl,
                              Clock clock) {
         this.accounts = accounts;
         this.passwords = passwords;
@@ -38,6 +39,7 @@ public class SignInServiceImpl implements SignInService {
         this.throttle = throttle;
         this.refreshTtl = refreshTtl;
         this.clock = clock;
+        this.nobodysHash = passwords.hash(secrets.issue().raw());
     }
 
     @Override
@@ -47,13 +49,15 @@ public class SignInServiceImpl implements SignInService {
         if (throttle.blocked(key, clock.instant())) {
             throw new TooManyRequestsException("Trop de tentatives de connexion : réessayez dans quelques minutes.");
         }
-        Account account = accounts.findByEmail(email)
-                .filter(candidate -> passwords.matches(credentials.password(), candidate.getPasswordHash()))
-                .orElseThrow(() -> {
-                    throttle.failed(key, clock.instant());
-                    return new BadRequestException("Email ou mot de passe incorrect.");
-                });
-        throttle.succeeded(key);
+        Account account = accounts.findByEmail(email).orElse(null);
+        // An unknown address costs a comparison too, so the response time does not tell which addresses exist.
+        boolean matches = passwords.matches(credentials.password(),
+                account == null ? nobodysHash : account.getPasswordHash());
+        if (account == null || !matches) {
+            throttle.record(key, clock.instant());
+            throw new BadRequestException("Email ou mot de passe incorrect.");
+        }
+        throttle.forgive(key);
         // Only once the password is right, so the message never confirms an address to a stranger.
         if (!account.isEmailVerified()) {
             throw new EmailNotVerifiedException("Votre email n'est pas encore vérifié.");

@@ -42,6 +42,7 @@ export const SITE_PAGES: SitePage[] = [
   { id: "articles", label: "Blog", path: "/articles" },
   { id: "news", label: "Annonces", path: "/annonces" },
   { id: "auth", label: "Connexion", path: "/connexion" },
+  { id: "legal", label: "Mentions légales", path: "/mentions-legales" },
   { id: "member", label: "Espace membre" },
 ]
 
@@ -68,12 +69,12 @@ const SLIDES = "hero\ngraduation\nresearcher\nlab"
 const steps = [
   ["Créez votre compte", "Un e-mail suffit."],
   ["Déposez votre travail", "Le texte intégral et trois justificatifs, que vous seul et l'équipe voyez."],
-  ["Un relecteur vérifie", "Identité, inscription, authenticité : trois contrôles, à la main."],
+  ["Nous vérifions", "Identité, inscription et authenticité, puis nous validons."],
   ["Vous êtes publié", "Votre mémoire est en ligne et vous devenez auteur vérifié."],
 ]
 
 const pillars = [
-  ["Préserver", "Trop de mémoires et de thèses soutenus sur le continent restent sur une étagère de faculté, sans jamais être lus au-delà du jury. Griote Project leur donne une archive durable : chaque travail est relu à la main, vérifié sur justificatifs, puis publié avec un résumé ouvert à tous et un texte intégral réservé aux membres."],
+  ["Préserver", "Trop de recherches en technologies menées sur le continent restent sur une étagère de faculté, sans jamais être lues au-delà du jury. Griote Project leur donne une archive durable et des lecteurs, avec un résumé ouvert à tous et un texte intégral réservé aux membres."],
   ["Innover", "Le griot transmettait la mémoire par la parole ; nous la transmettons aussi par les outils. À partir des travaux déposés, nous construisons Griote AI et des services ouverts, pensés pour nos langues, nos disciplines et nos réalités, afin que la recherche africaine nourrisse les technologies qui en parlent."],
   ["Valoriser", "Valoriser une recherche, c'est lui donner un public, un auteur reconnu et des interlocuteurs. Dès que son premier travail est accepté, un membre devient auteur vérifié : il a sa page publique et peut être contacté par la plateforme. Griote Project tisse aussi des liens entre universités du continent et du monde, pour encourager l'excellence."],
 ]
@@ -111,14 +112,13 @@ export const SOCIAL_NETWORKS = [
 
 export const SITE_FIELDS: SiteField[] = [
   // Home
-  text("home", "Bandeau d'accueil", "home.hero.title", "Titre principal", "Valorisons la recherche *africaine.*", { ...title, max: 70 }),
-  long("home", "Bandeau d'accueil", "home.hero.text", "Phrase sous le titre", "Mémoires de master et thèses de doctorat, vérifiés à la main avant publication.", { max: 200 }),
+  text("home", "Bandeau d'accueil", "home.hero.title", "Titre principal", "Valorisons la recherche *tech africaine.*", { ...title, max: 70 }),
   text("home", "Bandeau d'accueil", "home.hero.search", "Texte du champ de recherche", "Explorer les travaux de recherche", { max: 60 }),
   text("home", "Bandeau d'accueil", "home.hero.cta", "Bouton de dépôt", "Déposer", { max: 24 }),
   images("home", "Bandeau d'accueil", "home.hero.photos", "Images qui défilent", SLIDES, { hint: "Elles se succèdent dans cet ordre. Préférez des photos en paysage." }),
   text("home", "Derniers mémoires", "home.shelf.title", "Titre", "Derniers mémoires publiés", { max: 60 }),
   text("home", "Recherche", "home.read.title", "Titre", "Explorer les travaux de recherche.", { max: 70 }),
-  long("home", "Recherche", "home.read.text", "Texte", "Par domaine, niveau ou année. Le résumé est ouvert à tous, le texte intégral aux membres.", { max: 220 }),
+  long("home", "Recherche", "home.read.text", "Texte", "Par domaine, technologie ou année. Le résumé est ouvert à tous, le texte intégral aux membres.", { max: 220 }),
   text("home", "Recherche", "home.read.cta", "Bouton", "Parcourir les mémoires", { max: 30 }),
   image("home", "Recherche", "home.read.photo", "Image de fond", "library"),
   text("home", "Parcours de dépôt", "home.story.title", "Titre", "Déposez. Nous vérifions.", { max: 50 }),
@@ -137,7 +137,7 @@ export const SITE_FIELDS: SiteField[] = [
   long("general", "Message d'information", "notice.text", "Message affiché sur le site", "", { optional: true, max: 200, hint: "Laissez vide pour n'afficher aucun message." }),
   text("general", "Message d'information", "notice.link.label", "Texte du lien", "", { optional: true, max: 40 }),
   link("general", "Message d'information", "notice.link.url", "Adresse du lien", "", optional),
-  long("general", "Pied de page", "footer.tagline", "Phrase sous le logo", "Encourager et valoriser les travaux de recherche africains.", { max: 160 }),
+  long("general", "Pied de page", "footer.tagline", "Phrase sous le logo", "Encourager et valoriser la recherche africaine en technologies.", { max: 160 }),
   text("general", "Pied de page", "footer.motto", "Signature en bas de page", "Fait en Afrique, pour le savoir africain.", { optional: true, max: 80 }),
   email("general", "Contact et réseaux", "footer.contact.email", "Adresse e-mail de l'équipe", "contact@lescracks.com", optional),
   ...SOCIAL_NETWORKS.map(({ id, label }) =>
@@ -148,6 +148,15 @@ export const SITE_FIELDS: SiteField[] = [
   ),
   images("general", "Contenus sans image", "content.fallback.photos", "Images de remplacement", "library\nwriting\ndiscussion\nresearcher\ncampus\ngraduation", { hint: "Utilisées pour les articles et annonces publiés sans image." }),
 
+  // Legal notice; an empty line is not shown
+  text("legal", "Éditeur", "legal.publisher.name", "Nom de l'éditeur", "Griote Project", { max: 80 }),
+  text("legal", "Éditeur", "legal.publisher.status", "Forme juridique et immatriculation", "", { optional: true, max: 120, hint: "Par exemple : association et son numéro d'enregistrement." }),
+  text("legal", "Éditeur", "legal.publisher.address", "Adresse postale", "", { optional: true, max: 120 }),
+  text("legal", "Éditeur", "legal.publisher.director", "Responsable de la publication", "", { optional: true, max: 80 }),
+  text("legal", "Droit applicable", "legal.law", "Pays dont le droit s'applique", "", { optional: true, max: 60, hint: "Ajoute une phrase aux conditions d'utilisation." }),
+  text("legal", "Hébergeur", "legal.host.name", "Nom", "Contabo GmbH", { max: 80 }),
+  text("legal", "Hébergeur", "legal.host.address", "Adresse", "Welfenstrasse 22, 81541 Munich, Allemagne", { optional: true, max: 140 }),
+
   // About
   text("about", "En-tête", "about.hero.title", "Titre de la page", "Le savoir africain mérite sa propre *mémoire.*", { ...title, max: 80 }),
   image("about", "En-tête", "about.hero.photo", "Image de fond", "campus"),
@@ -155,10 +164,10 @@ export const SITE_FIELDS: SiteField[] = [
     text("about", "Les trois piliers", `about.pillar.${index + 1}.title`, `Pilier ${index + 1}`, name, { max: 40 }),
     long("about", "Les trois piliers", `about.pillar.${index + 1}.text`, `Texte du pilier ${index + 1}`, detail),
   ]),
-  text("about", "L'équipe", "about.team.title", "Titre", "Une équipe qui relit chaque travail.", { max: 70 }),
+  text("about", "L'équipe", "about.team.title", "Titre", "Une équipe qui vérifie chaque travail.", { max: 70 }),
   text("about", "L'équipe", "about.team.cta", "Bouton", "Le bureau exécutif", { max: 30 }),
   image("about", "L'équipe", "about.team.photo", "Image", "discussion"),
-  text("about", "Dernier appel", "about.closing.title", "Titre", "Vous avez soutenu un mémoire ou une thèse ?", { max: 80 }),
+  text("about", "Dernier appel", "about.closing.title", "Titre", "Votre recherche a sa place ici.", { max: 80 }),
   text("about", "Dernier appel", "about.closing.cta", "Bouton", "Rejoindre Griote Project", { max: 30 }),
   image("about", "Dernier appel", "about.closing.photo", "Image de fond", "graduation"),
 
@@ -169,12 +178,12 @@ export const SITE_FIELDS: SiteField[] = [
   ...seats,
 
   // Listings
-  text("depots", "En-tête", "depots.title", "Titre de la page", "Mémoires et thèses", { max: 60 }),
-  long("depots", "En-tête", "depots.description", "Description", "Des travaux soutenus, relus et vérifiés un par un.", { max: 200 }),
+  text("depots", "En-tête", "depots.title", "Titre de la page", "Les mémoires", { max: 60 }),
+  long("depots", "En-tête", "depots.description", "Description", "La recherche africaine en technologies, à lire et à faire connaître.", { max: 200 }),
   image("depots", "En-tête", "depots.photo", "Image de fond", "campus"),
   image("depots", "Page d'un mémoire", "depots.detail.photo", "Image de fond", "campus"),
   text("articles", "En-tête", "articles.title", "Titre de la page", "Le blog", { max: 60 }),
-  long("articles", "En-tête", "articles.description", "Description", "Écrit par l'équipe de Griote Project pour celles et ceux qui préparent un mémoire ou une thèse.", { max: 200 }),
+  long("articles", "En-tête", "articles.description", "Description", "Écrit par l'équipe de Griote Project pour celles et ceux qui font de la recherche en technologies.", { max: 200 }),
   image("articles", "En-tête", "articles.photo", "Image de fond", "writing"),
   text("news", "En-tête", "news.title", "Titre de la page", "Annonces", { max: 60 }),
   long("news", "En-tête", "news.description", "Description", "Appels à dépôts, événements, changements sur la plateforme.", { max: 200 }),

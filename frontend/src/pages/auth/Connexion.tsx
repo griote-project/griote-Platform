@@ -72,6 +72,9 @@ export default function Connexion() {
         <Field label="Mot de passe">
           {(id) => <PasswordInput id={id} autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />}
         </Field>
+        <Link to="/mot-de-passe-oublie" className="-mt-2 self-end text-sm font-medium text-primary underline-offset-4 hover:underline">
+          Mot de passe oublié ?
+        </Link>
         <Button type="submit" size="lg" disabled={busy} className="mt-1 h-12 rounded-full">
           {busy ? "Connexion…" : <>Se connecter <ArrowRight /></>}
         </Button>

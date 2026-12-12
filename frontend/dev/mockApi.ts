@@ -15,10 +15,10 @@ const day = 86_400_000
 const iso = (offset: number) => new Date(now - offset * day).toISOString()
 
 const categories: Row[] = [
-  "Sciences sociales", "Santé publique", "Agronomie", "Droit et politique", "Économie et gestion", "Sciences de l'ingénieur", "Lettres et langues", "Environnement",
+  "Génie logiciel", "Web et mobile", "Intelligence artificielle", "Science des données", "Cybersécurité", "Réseaux et télécommunications", "Cloud et DevOps", "Systèmes embarqués et IoT", "Systèmes d'information",
 ].map((name, i) => ({ category_id: String(i + 1), name, description: "", created_at: iso(300), updated_at: iso(300) }))
 
-const tags: Row[] = ["Afrique de l'Ouest", "Numérique", "Éducation", "Climat", "Microfinance", "Oralité", "Santé maternelle", "Gouvernance"].map(
+const tags: Row[] = ["Afrique", "Open source", "Machine learning", "Python", "Fintech", "Android", "E-santé", "Agritech"].map(
   (name, i) => ({ tag_id: String(i + 1), name, created_at: iso(200), updated_at: iso(200) }),
 )
 
@@ -31,16 +31,16 @@ const people: Row[] = [
 }))
 
 const depotSeeds: Array<[string, number, string, string, string, string, number, string, string[]]> = [
-  ["Mobile money et inclusion financière des femmes rurales au Sénégal", 2, "MASTER", "Université Cheikh Anta Diop", "Économie du développement", "5", 2024, "Pr. Ousmane Sarr", ["1", "5"]],
-  ["Gouvernance numérique et services publics : le cas de la Côte d'Ivoire", 3, "DOCTORATE", "Université Félix Houphouët-Boigny", "Sciences politiques", "4", 2023, "Pr. Marie Koné", ["2", "8"]],
-  ["Variabilité climatique et rendements du mil dans le bassin arachidier", 4, "DOCTORATE", "Université de Thiès", "Agronomie", "3", 2024, "Pr. Ibrahima Faye", ["4"]],
-  ["Transmission orale des épopées mandingues à l'ère des réseaux sociaux", 5, "MASTER", "Université des Lettres de Bamako", "Linguistique", "7", 2022, "Pr. Seydou Keïta", ["6"]],
-  ["Accès aux soins prénatals dans les districts sanitaires du nord Togo", 4, "MASTER", "Université de Lomé", "Santé publique", "2", 2024, "Dr. Afi Mensah", ["7"]],
-  ["Réseaux électriques décentralisés et électrification rurale au Ghana", 2, "DOCTORATE", "KNUST Kumasi", "Génie électrique", "6", 2023, "Prof. K. Boateng", ["4", "2"]],
-  ["Droit foncier coutumier et sécurisation des terres au Cameroun", 3, "MASTER", "Université de Yaoundé II", "Droit privé", "4", 2021, "Pr. Jean-Paul Essomba", ["8"]],
-  ["Enseignement hybride dans les universités publiques marocaines", 8, "MASTER", "Université Mohammed V", "Sciences de l'éducation", "1", 2024, "Pr. Leïla Alaoui", ["3", "2"]],
-  ["Gestion des déchets plastiques en zone côtière : Dakar et Abidjan", 3, "DOCTORATE", "Université Gaston Berger", "Sciences de l'environnement", "8", 2022, "Pr. Mamadou Ba", ["4"]],
-  ["Microcrédit communautaire et résilience des petits commerces", 5, "MASTER", "Université Catholique d'Afrique centrale", "Gestion", "5", 2023, "Dr. Paul Nkoulou", ["5"]],
+  ["Détection de la fraude au mobile money par apprentissage automatique", 2, "MASTER", "Université Cheikh Anta Diop", "Intelligence artificielle", "3", 2024, "Pr. Ousmane Sarr", ["3", "5"]],
+  ["Architecture en microservices d'un guichet administratif en ligne", 3, "MASTER", "Université Félix Houphouët-Boigny", "Génie logiciel", "1", 2023, "Pr. Marie Koné", ["2", "1"]],
+  ["Capteurs connectés pour l'irrigation du mil dans le bassin arachidier", 4, "MASTER", "Université de Thiès", "Systèmes embarqués", "8", 2024, "Pr. Ibrahima Faye", ["8"]],
+  ["Reconnaissance vocale du bambara à partir de petits corpus", 5, "MASTER", "Université des Sciences de Bamako", "Traitement du langage", "3", 2022, "Pr. Seydou Keïta", ["3", "1"]],
+  ["Application Android hors ligne pour le suivi des soins prénatals", 4, "MASTER", "Université de Lomé", "Développement mobile", "2", 2024, "Dr. Afi Mensah", ["6", "7"]],
+  ["Prévision de la charge des mini-réseaux électriques ruraux", 2, "MASTER", "KNUST Kumasi", "Science des données", "4", 2023, "Prof. K. Boateng", ["3", "4"]],
+  ["Détection d'intrusions dans le réseau d'une université", 3, "MASTER", "Université de Yaoundé I", "Cybersécurité", "5", 2021, "Pr. Jean-Paul Essomba", ["4", "2"]],
+  ["Déploiement continu d'un système d'information universitaire", 8, "MASTER", "Université Mohammed V", "Cloud et DevOps", "7", 2024, "Pr. Leïla Alaoui", ["2"]],
+  ["Couverture mobile des zones côtières : mesures et optimisation", 3, "MASTER", "Université Gaston Berger", "Télécommunications", "6", 2022, "Pr. Mamadou Ba", ["1"]],
+  ["Gouvernance des données dans les mutuelles de santé", 5, "MASTER", "Université Catholique d'Afrique centrale", "Systèmes d'information", "9", 2023, "Dr. Paul Nkoulou", ["7"]],
 ]
 
 /** A small but valid PDF, so the reviewer's viewer has something real to open. */
@@ -91,28 +91,32 @@ proofs["9"] = [
 ]
 
 const articleSeeds: Array<[string, string, string, string, number]> = [
-  ["Comment rédiger un résumé de thèse qui donne envie d'être lu", "Cinq gestes simples pour passer de 300 pages à 250 mots.", "education", "1", 6],
-  ["Les bourses de doctorat à connaître en 2026", "Une sélection vérifiée, avec les dates limites.", "information", "5", 8],
-  ["Atelier : publier son premier article scientifique", "Notre session en ligne de novembre, en replay.", "training", "7", 5],
-  ["Pourquoi nous vérifions chaque mémoire à la main", "Dans les coulisses de la relecture chez Griote Project.", "other", "1", 4],
+  ["Comment rédiger un résumé de mémoire qui donne envie d'être lu", "Cinq gestes simples pour passer de 80 pages à 250 mots.", "education", "1", 6],
+  ["Publier son code avec son mémoire", "Licences, dépôt et ce qu'un lecteur doit pouvoir refaire.", "information", "1", 8],
+  ["Atelier : publier son premier article scientifique", "Notre session en ligne de novembre, en replay.", "training", "4", 5],
+  ["Pourquoi nous vérifions chaque mémoire", "Dans les coulisses de la vérification chez Griote Project.", "other", "1", 4],
+  ["Déployer un petit modèle de langue sur un serveur modeste", "Quantification, mémoire et latence : ce qui compte vraiment.", "training", "3", 9],
+  ["Sécuriser les comptes d'une application universitaire", "Mots de passe, jetons et journal des connexions.", "information", "5", 7],
+  ["Mesurer la couverture mobile avec un téléphone", "Une méthode reproductible pour un quartier entier.", "education", "6", 6],
+  ["De la maquette à la production en une semaine", "Intégration continue pour une petite équipe.", "training", "7", 5],
 ]
 
 const articles: Row[] = articleSeeds.map(([title, subtitle, kind, category, read], i) => ({
   article_id: i + 1, author_id: 6, category_id: Number(category), title, slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 50), subtitle, kind,
   content: `<p>${subtitle}</p><h2>Pourquoi c'est important</h2><p>Un bon travail académique ne vaut que s'il est trouvé, compris et réutilisé. Voici ce que nous avons appris en accompagnant des dizaines d'auteurs.</p><h2>Ce que nous recommandons</h2><ul><li>Commencer par la question, pas par la méthode.</li><li>Écrire pour quelqu'un qui n'est pas de votre discipline.</li><li>Relire à voix haute.</li></ul><blockquote>Un mémoire publié est un mémoire qui continue de travailler.</blockquote><p>Vous avez une question ? Écrivez-nous depuis votre espace.</p>`,
-  cover_image_url: null, status: i === 3 ? "DRAFT" : "PUBLISHED", read_time_minutes: read, view_count: 300 + i * 80, published_at: iso(40 - i * 9), created_at: iso(45 - i * 9), updated_at: iso(40 - i * 9),
+  cover_image_url: null, status: i === 3 ? "DRAFT" : "PUBLISHED", read_time_minutes: read, view_count: 300 + i * 80, published_at: iso(3 + i * 11), created_at: iso(8 + i * 11), updated_at: iso(3 + i * 11),
   author: { user_id: 6, first_name: "Brandon", last_name: "Kamga", email: people[5].email }, category: { category_id: Number(category), name: categories[Number(category) - 1].name },
-  tags: [{ tag_id: 3, name: "Éducation" }],
+  tags: [{ tag_id: 2, name: "Open source" }],
 }))
 
 articles.push({
-  ...articles[0], article_id: 5, title: "Préparer sa soutenance à distance", slug: "preparer-sa-soutenance-a-distance",
+  ...articles[0], article_id: 90, title: "Préparer sa soutenance à distance", slug: "preparer-sa-soutenance-a-distance",
   subtitle: "Matériel, rythme et questions du jury.", status: "DRAFT", view_count: 0, published_at: null, scheduled_at: iso(-4), created_at: iso(1), updated_at: iso(1),
 })
 
 const comments: Row[] = [
   { comment_id: 1, article_id: 1, content: "Très utile, merci. La règle des 250 mots m'a sauvé.", created_at: iso(5), author: { user_id: 2, first_name: "Kwame", last_name: "Mensah" }, reported: false },
-  { comment_id: 2, article_id: 1, content: "Pourriez-vous faire le même article pour les thèses en arabe ?", created_at: iso(3), author: { user_id: 8, first_name: "Nadia", last_name: "Benali" }, reported: false },
+  { comment_id: 2, article_id: 1, content: "Pourriez-vous faire le même article pour les mémoires rédigés en arabe ?", created_at: iso(3), author: { user_id: 8, first_name: "Nadia", last_name: "Benali" }, reported: false },
 ]
 
 const announcements: Row[] = [
@@ -120,13 +124,17 @@ const announcements: Row[] = [
   ["Nouvelle page publique pour les auteurs vérifiés", "Chaque auteur dont le mémoire est accepté dispose désormais d'une page à son nom.", false, "PUBLISHED"],
   ["Webinaire : bien choisir sa revue", "Rendez-vous le 14 décembre à 17 h (GMT) avec trois rédacteurs en chef.", false, "PUBLISHED"],
   ["Maintenance programmée", "La plateforme sera indisponible dimanche entre 2 h et 4 h.", false, "DRAFT"],
+  ["Atelier Git et revue de code", "Deux heures en ligne pour préparer le dépôt public de son projet.", false, "PUBLISHED"],
+  ["Ouverture des domaines Cloud et IoT", "Deux nouveaux domaines sont proposés pour classer les travaux.", false, "PUBLISHED"],
+  ["Rencontre à Yaoundé", "L'équipe échange avec les étudiants en informatique de Ngoa-Ekellé.", false, "PUBLISHED"],
+  ["Nouveau : les annonces par e-mail", "Les membres peuvent recevoir les appels à dépôts dès leur parution.", false, "PUBLISHED"],
 ].map(([title, content, is_featured, status], i) => ({
   announcement_id: i + 1, author_id: 6, title, content: `<p>${content}</p>`, cover_image_url: null, status, is_featured, priority: is_featured ? 10 : 0,
-  published_at: status === "PUBLISHED" ? iso(12 - i * 3) : null, archived_at: null, created_at: iso(14 - i * 3), updated_at: iso(12 - i * 3),
+  published_at: status === "PUBLISHED" ? iso(2 + i * 9) : null, archived_at: null, created_at: iso(4 + i * 9), updated_at: iso(2 + i * 9),
   author: { user_id: 6, first_name: "Brandon", last_name: "Kamga" },
 }))
 announcements.push({
-  announcement_id: 5, author_id: 6, title: "Résultats de la session de décembre", content: "<p>La liste des mémoires publiés sera annoncée ici.</p>",
+  announcement_id: 90, author_id: 6, title: "Résultats de la session de décembre", content: "<p>La liste des mémoires publiés sera annoncée ici.</p>",
   cover_image_url: null, status: "DRAFT", is_featured: false, priority: 0, published_at: null, scheduled_at: iso(-12), archived_at: null,
   created_at: iso(2), updated_at: iso(2), author: { user_id: 6, first_name: "Brandon", last_name: "Kamga" },
 })
@@ -175,6 +183,7 @@ function route(method: string, path: string, query: URLSearchParams, body: Row, 
       return ok({ accessToken: admin ? "mock-admin" : "mock-user", user: found, requiresInterfaceSelection: admin })
     }
     if (a === "register") return ok({ message: "Compte créé" })
+    if (a === "request-password-reset" || a === "reset-password") return ok({ message: "ok" })
     if (a === "refresh") return user ? ok({ accessToken: user.role === "ADMIN" ? "mock-admin" : "mock-user", user }) : [401, { message: "Non connecté" }]
     return ok({ message: "ok" })
   }

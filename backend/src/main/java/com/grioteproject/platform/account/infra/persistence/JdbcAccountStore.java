@@ -27,7 +27,7 @@ import static com.grioteproject.platform.shared.persistence.JdbcValues.name;
 class JdbcAccountStore implements AccountStore {
 
     private static final String COLUMNS =
-            "id, email, password_hash, first_name, last_name, role, email_verified, created_at, updated_at";
+            "id, email, password_hash, first_name, last_name, role, email_verified, terms_accepted_at, created_at, updated_at";
 
     private static final RowMapper<Account> ROW = (row, number) -> Account.builder()
             .id(row.getLong("id"))
@@ -37,6 +37,7 @@ class JdbcAccountStore implements AccountStore {
             .lastName(row.getString("last_name"))
             .role(enumOf(row, "role", Role.class))
             .emailVerified(row.getBoolean("email_verified"))
+            .termsAcceptedAt(instant(row, "terms_accepted_at"))
             .createdAt(instant(row, "created_at"))
             .updatedAt(instant(row, "updated_at"))
             .build();
@@ -101,9 +102,12 @@ class JdbcAccountStore implements AccountStore {
         params.put("updatedAt", at(account.getUpdatedAt()));
         if (account.getId() == null) {
             params.put("createdAt", at(account.getCreatedAt()));
+            params.put("termsAcceptedAt", at(account.getTermsAcceptedAt()));
             Long id = jdbc.sql("""
-                    INSERT INTO accounts (email, password_hash, first_name, last_name, role, email_verified, created_at, updated_at)
-                    VALUES (:email, :passwordHash, :firstName, :lastName, :role, :emailVerified, :createdAt, :updatedAt)
+                    INSERT INTO accounts (email, password_hash, first_name, last_name, role, email_verified,
+                                          terms_accepted_at, created_at, updated_at)
+                    VALUES (:email, :passwordHash, :firstName, :lastName, :role, :emailVerified,
+                            :termsAcceptedAt, :createdAt, :updatedAt)
                     RETURNING id""").params(params).query(Long.class).single();
             return account.toBuilder().id(id).build();
         }

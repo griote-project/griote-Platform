@@ -15,14 +15,14 @@ export default function APropos() {
   const t = useSite()
   const title = readAccent(t("about.hero.title"))
   const pillars = [1, 2, 3].map((n) => ({ field: `about.pillar.${n}`, title: t(`about.pillar.${n}.title`), text: t(`about.pillar.${n}.text`) }))
-  usePageMeta("Le projet — Griote Project", "Griote Project préserve et diffuse le savoir académique africain.")
+  usePageMeta("Le projet — Griote Project", "Griote Project préserve et diffuse la recherche africaine en technologies.")
   return (
     <>
-      <section className="relative isolate flex min-h-[26rem] items-end overflow-hidden bg-ink text-white lg:min-h-[30rem]">
+      <section className="relative isolate overflow-hidden bg-ink text-white">
         <SitePhoto field="about.hero.photo" dark className="absolute inset-0 -z-10 opacity-70" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/90 via-ink/40 to-ink/30" />
         <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-ink/75 to-transparent" />
-        <div className="mx-auto w-full max-w-7xl px-5 pt-28 pb-16 sm:px-8 sm:pb-24 lg:pb-28">
+        <div className="mx-auto w-full max-w-7xl px-5 pt-24 pb-8 sm:px-8 sm:pt-32 sm:pb-10">
           <div {...editable("about.hero.title")}>
             <SplitWords text={title.text} emphasis={title.emphasis} className="max-w-4xl text-[2.4rem] leading-[0.98] text-white sm:text-[4.2rem]" />
           </div>
@@ -30,7 +30,7 @@ export default function APropos() {
         <EditBadge field="about.hero.photo" className="top-[4.25rem] bottom-auto sm:top-24" />
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
+      <section className="mx-auto max-w-7xl px-5 pt-8 pb-12 sm:px-8 sm:pt-10 sm:pb-16">
         <Stagger className="grid gap-10 md:grid-cols-3 md:gap-0">
           {pillars.map(({ field, title, text }) => (
             <StaggerItem key={field} className="flex flex-col gap-4 border-l-[3px] border-[#edc546] pl-6 md:pr-8">

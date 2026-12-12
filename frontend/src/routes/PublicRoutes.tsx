@@ -19,8 +19,13 @@ const ArticleDetail = lazy(() => import("@/pages/articles/ArticleDetail"))
 const Connexion = lazy(() => import("@/pages/auth/Connexion"))
 const Inscription = lazy(() => import("@/pages/auth/Inscription"))
 const VerifyEmail = lazy(() => import("@/pages/auth/VerifyEmail"))
+const MotDePasseOublie = lazy(() => import("@/pages/auth/MotDePasseOublie"))
+const NouveauMotDePasse = lazy(() => import("@/pages/auth/NouveauMotDePasse"))
 const APropos = lazy(() => import("@/pages/a-propos/APropos"))
 const ExecutiveBoard = lazy(() => import("@/pages/a-propos/ExecutiveBoard"))
+const Cgu = lazy(() => import("@/pages/legal/Cgu"))
+const Confidentialite = lazy(() => import("@/pages/legal/Confidentialite"))
+const MentionsLegales = lazy(() => import("@/pages/legal/MentionsLegales"))
 const NotFound = lazy(() => import("@/pages/common/NotFound"))
 
 export default function PublicRoutes() {
@@ -43,6 +48,12 @@ export default function PublicRoutes() {
           path="/inscription"
           element={signedIn ? <Navigate to={home} replace /> : <Inscription />}
         />
+        <Route
+          path="/mot-de-passe-oublie"
+          element={signedIn ? <Navigate to={home} replace /> : <MotDePasseOublie />}
+        />
+        {/* The path is the one written in the reset email, signed in or not. */}
+        <Route path="/reset-password" element={<NouveauMotDePasse />} />
       </Route>
 
       {/* ── Public pages (with header/footer) ── */}
@@ -66,6 +77,9 @@ export default function PublicRoutes() {
         <Route path="/a-propos"                   element={<APropos />} />
         <Route path="/a-propos/bureau-executif"   element={<ExecutiveBoard />} />
         <Route path="/a-propos/contributeurs"     element={<Navigate to="/a-propos/bureau-executif" replace />} />
+        <Route path="/cgu"                        element={<Cgu />} />
+        <Route path="/confidentialite"            element={<Confidentialite />} />
+        <Route path="/mentions-legales"           element={<MentionsLegales />} />
         <Route path="*" element={<NotFound />} />
 
       </Route>

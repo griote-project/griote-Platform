@@ -65,6 +65,10 @@ app:
   proofs:
     retention-days: ${PROOFS_RETENTION_DAYS:30}
 
+  # The privacy page states this figure: change both together.
+  analytics:
+    address-retention-days: 90
+
   swagger:
     title: Griote API
     version: 1.0.0
