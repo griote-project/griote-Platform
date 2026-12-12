@@ -5,6 +5,7 @@ import { Facebook, Instagram, Linkedin, Mail, Tiktok, Whatsapp, XSocial, Youtube
 import { editable } from "@/lib/site/editable"
 import { useSite } from "@/lib/site/content"
 import { SOCIAL_NETWORKS } from "@/lib/site/fields"
+import { legalPages } from "@/pages/legal/pages"
 
 const columns = [
   {
@@ -85,6 +86,15 @@ export function SiteFooter() {
 
         <div className="mt-14 flex flex-col gap-2 border-t border-white/10 pt-6 text-sm text-white/50 sm:flex-row sm:justify-between">
           <p>© {new Date().getFullYear()} Griote Project</p>
+          <ul className="flex flex-wrap gap-x-5 gap-y-1">
+            {legalPages.map((page) => (
+              <li key={page.to}>
+                <Link to={page.to} className="transition-colors hover:text-white">
+                  {page.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
           <p {...editable("footer.motto")}>{t("footer.motto")}</p>
         </div>
       </div>
