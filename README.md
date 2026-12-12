@@ -1,6 +1,6 @@
 # Griote Platform
 
-The platform of Griote Project: members submit their master's and doctoral theses
+The platform of Griote Project, about technology only: members submit their master's theses
 (mémoires), which an admin checks by hand against proofs of identity, enrolment and defence; the
 platform's team writes a blog readers can comment on and publishes announcements. A member whose
 first thesis is accepted becomes a verified author with a public page. Admins review what is
