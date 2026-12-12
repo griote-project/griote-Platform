@@ -34,7 +34,8 @@ class JdbcAccountStoreIT extends PostgresIT {
     @DisplayName("an account round-trips through every column")
     void roundTrip() {
         Account saved = accounts.save(Account.builder().email("awa@example.com").passwordHash("hash")
-                .firstName("Awa").lastName("Diallo").role(Role.ADMIN).emailVerified(true).build());
+                .firstName("Awa").lastName("Diallo").role(Role.ADMIN).emailVerified(true)
+                .termsAcceptedAt(java.time.Instant.parse("2026-12-01T10:00:00Z")).build());
 
         Account read = accounts.findById(saved.getId()).orElseThrow();
 
@@ -44,6 +45,7 @@ class JdbcAccountStoreIT extends PostgresIT {
         assertThat(read.getLastName()).isEqualTo("Diallo");
         assertThat(read.getRole()).isEqualTo(Role.ADMIN);
         assertThat(read.isEmailVerified()).isTrue();
+        assertThat(read.getTermsAcceptedAt()).isEqualTo("2026-12-01T10:00:00Z");
         assertThat(read.getCreatedAt()).isCloseTo(saved.getCreatedAt(), org.assertj.core.api.Assertions.within(1, java.time.temporal.ChronoUnit.MILLIS));
     }
 
