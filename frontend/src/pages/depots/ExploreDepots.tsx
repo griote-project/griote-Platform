@@ -74,7 +74,7 @@ function Filters({ params, set, categories, years }: FiltersProps) {
 }
 
 export default function ExploreDepots() {
-  usePageMeta("Mémoires et thèses — Griote Project", "Recherchez parmi les mémoires de master et les thèses de doctorat vérifiés par Griote Project.")
+  usePageMeta("Mémoires de master en tech — Griote Project", "Recherchez parmi les mémoires de master en informatique et technologies vérifiés par Griote Project.")
   const [params, setParams] = useSearchParams()
   const [open, setOpen] = useState(false)
   const { data: depots = [], isLoading } = usePublishedDepots()

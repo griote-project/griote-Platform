@@ -21,7 +21,7 @@ const kinds = [
 ]
 
 export default function Articles() {
-  usePageMeta("Blog — Griote Project", "Articles de l'équipe de Griote Project : éducation, information et formation pour les chercheurs africains.")
+  usePageMeta("Blog — Griote Project", "Articles de l'équipe de Griote Project : éducation, information et formation pour les étudiants et chercheurs africains en technologies.")
   const [params, setParams] = useSearchParams()
   const { data: articles = [], isLoading } = usePublishedArticles()
   const kind = params.get("type")

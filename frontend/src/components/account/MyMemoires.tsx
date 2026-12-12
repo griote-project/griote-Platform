@@ -52,7 +52,7 @@ export function MyMemoires() {
       {!isLoading && depots.length === 0 && (
         <EmptyState
           title="Vous n'avez rien déposé pour l'instant"
-          text="Déposez votre mémoire de master ou votre thèse : nous le relisons et le publions."
+          text="Déposez votre mémoire de master : nous le relisons et le publions."
           action={
             <Button asChild>
               <Link to="/mon-compte/depot-creation">Déposer mon premier mémoire</Link>
