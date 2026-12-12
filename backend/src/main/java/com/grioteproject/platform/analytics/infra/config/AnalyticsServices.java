@@ -1,6 +1,8 @@
 package com.grioteproject.platform.analytics.infra.config;
 
 import com.grioteproject.platform.account.application.AccountStatistics;
+import com.grioteproject.platform.analytics.application.AddressRetention;
+import com.grioteproject.platform.analytics.application.AddressRetentionImpl;
 import com.grioteproject.platform.analytics.application.AnalyticsRecorder;
 import com.grioteproject.platform.analytics.application.AnalyticsRecorderImpl;
 import com.grioteproject.platform.analytics.application.AnalyticsService;
@@ -49,6 +51,11 @@ public class AnalyticsServices {
     AnalyticsService analyticsService(AnalyticsReport report, AnalyticsCache cache, DepotStatistics depots,
                                       ContentStatistics articles, Clock clock) {
         return transactional.wrap(AnalyticsService.class, new AnalyticsServiceImpl(report, cache, depots, articles, clock));
+    }
+
+    @Bean
+    AddressRetention addressRetention(AnalyticsEventStore events, Clock clock) {
+        return transactional.wrap(AddressRetention.class, new AddressRetentionImpl(events, clock));
     }
 
     @Bean
