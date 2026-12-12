@@ -18,38 +18,49 @@ export function ArticleGridSkeleton({ count = 6 }: { count?: number }) {
   )
 }
 
-/** The lead article of the blog: a wide picture and its text. */
+/** The lead article of the blog: a wide picture, then its words. */
 export function LeadArticleSkeleton() {
   return (
-    <div className="mb-10 grid overflow-hidden rounded-3xl bg-secondary lg:grid-cols-[1.35fr_1fr]">
-      <Skeleton className="aspect-[16/9] rounded-none bg-border lg:aspect-auto lg:min-h-[19rem]" />
-      <div className="flex flex-col justify-center gap-3 p-6 sm:p-8">
-        <Skeleton className="h-5 w-24 rounded-full bg-border" />
-        <Skeleton className="h-8 w-11/12 bg-border" />
-        <Skeleton className="h-8 w-2/3 bg-border" />
-        <Skeleton className="h-4 w-1/3 bg-border" />
-      </div>
+    <div className="flex flex-col gap-4">
+      <Skeleton className="aspect-[16/9] rounded-3xl lg:aspect-[2/1]" />
+      <Skeleton className="h-4 w-24" />
+      <Skeleton className="h-9 w-11/12" />
+      <Skeleton className="h-4 w-2/3" />
     </div>
   )
 }
 
-/** The announcements: one wide card, then the rows. */
+/** The lines of the blog: words on the left, a small picture on the right. */
+export function ArticleRowsSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <div role="status" aria-label="Chargement des articles" className="mt-6 divide-y divide-border border-t border-border">
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="flex gap-4 py-5 sm:gap-7">
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <Skeleton className="h-3.5 w-24" />
+            <Skeleton className="h-6 w-11/12" />
+            <Skeleton className="h-4 w-2/5" />
+          </div>
+          <Skeleton className="size-24 shrink-0 rounded-xl sm:h-32 sm:w-48" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** The notice board: a date and two lines, repeated. */
 export function AnnouncementListSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <div role="status" aria-label="Chargement des annonces">
-      <Skeleton className="mb-6 h-56 rounded-3xl" />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {Array.from({ length: count }, (_, index) => (
-          <div key={index} className="flex gap-5 rounded-2xl border border-border p-3">
-            <Skeleton className="size-28 shrink-0 rounded-xl sm:size-32" />
-            <div className="flex min-w-0 flex-1 flex-col justify-center gap-2.5">
-              <Skeleton className="h-3.5 w-24" />
-              <Skeleton className="h-5 w-11/12" />
-              <Skeleton className="h-4 w-3/4" />
-            </div>
+    <div role="status" aria-label="Chargement des annonces" className="flex flex-col gap-3">
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="flex gap-4 rounded-2xl border border-border p-4 sm:gap-5 sm:p-5">
+          <Skeleton className="h-16 w-14 shrink-0 rounded-xl sm:w-16" />
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-2.5">
+            <Skeleton className="h-5 w-3/5" />
+            <Skeleton className="h-4 w-11/12" />
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </div>
   )
 }
