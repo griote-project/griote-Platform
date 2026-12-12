@@ -13,13 +13,6 @@ import { usePageMeta } from "@/hooks/usePageMeta"
 import { cn } from "@/lib/utils"
 import type { Article } from "@/types/article"
 
-const kinds = [
-  { value: "education", label: "Éducation" },
-  { value: "information", label: "Information" },
-  { value: "training", label: "Formation" },
-  { value: "other", label: "Autres" },
-]
-
 const dateOf = (article: Article) => article.published_at ?? article.created_at
 
 interface DomainsProps {
@@ -73,29 +66,19 @@ function Lead({ article }: { article: Article }) {
 }
 
 export default function Articles() {
-  usePageMeta("Blog — Griote Project", "Articles de l'équipe de Griote Project : éducation, information et formation pour les étudiants et chercheurs africains en technologies.")
+  usePageMeta("Blog — Griote Project", "Les articles de l'équipe de Griote Project sur la recherche et les technologies en Afrique.")
   const [params, setParams] = useSearchParams()
   const { data: articles = [], isLoading } = usePublishedArticles()
-  const kind = params.get("type")
   const domain = params.get("domaine")
 
-  const filter = (key: string, value: string | null) =>
-    setParams(
-      (previous) => {
-        const next = new URLSearchParams(previous)
-        if (value) next.set(key, value)
-        else next.delete(key)
-        return next
-      },
-      { replace: true },
-    )
+  const select = (id: string | null) => setParams(id ? { domaine: id } : {}, { replace: true })
 
   const list = useMemo(
     () =>
       articles
-        .filter((article) => (!kind || article.kind === kind) && (!domain || String(article.category_id) === domain))
+        .filter((article) => !domain || String(article.category_id) === domain)
         .sort((a, b) => dateOf(b).localeCompare(dateOf(a))),
-    [articles, kind, domain],
+    [articles, domain],
   )
   const domains = useMemo(
     () => [...new Map(articles.flatMap((article) => (article.category ? [[String(article.category_id), article.category.name] as const] : [])))].map(([id, name]) => ({ id, name })),
@@ -106,30 +89,10 @@ export default function Articles() {
 
   return (
     <>
-      <PageHeader site="articles">
-        <div className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0" role="tablist" aria-label="Type d'article">
-          {[{ value: "", label: "Tous" }, ...kinds].map((item) => {
-            const active = (kind ?? "") === item.value
-            return (
-              <button
-                key={item.value}
-                role="tab"
-                aria-selected={active}
-                onClick={() => filter("type", item.value || null)}
-                className={cn(
-                  "shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-[background-color,color,border-color,transform] duration-200 active:scale-95",
-                  active ? "border-white bg-white text-ink" : "border-white/30 text-white/85 hover:border-white/70",
-                )}
-              >
-                {item.label}
-              </button>
-            )
-          })}
-        </div>
-      </PageHeader>
+      <PageHeader site="articles" />
       <div className="mx-auto grid max-w-7xl items-start gap-12 px-5 py-6 sm:px-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-16">
         <div className="min-w-0">
-          <Domains domains={domains} selected={domain} onSelect={(id) => filter("domaine", id)} className="scrollbar-none -mx-5 mb-5 overflow-x-auto px-5 lg:hidden" />
+          <Domains domains={domains} selected={domain} onSelect={select} className="scrollbar-none -mx-5 mb-5 overflow-x-auto px-5 lg:hidden" />
 
           {isLoading && (
             <>
@@ -161,7 +124,7 @@ export default function Articles() {
           <aside className="flex flex-col gap-10 lg:sticky lg:top-24">
             <div className="hidden lg:block">
               <h2 className="mb-3 font-sans text-sm font-semibold tracking-[0.14em] text-muted-foreground uppercase">Domaines</h2>
-              <Domains domains={domains} selected={domain} onSelect={(id) => filter("domaine", id)} className="flex-wrap" />
+              <Domains domains={domains} selected={domain} onSelect={select} className="flex-wrap" />
             </div>
             <div>
               <h2 className="mb-1 font-sans text-sm font-semibold tracking-[0.14em] text-muted-foreground uppercase">Les plus lus</h2>
