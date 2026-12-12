@@ -37,7 +37,7 @@ public record Reviewed(ReviewStatus status, String rejectionReason, Instant publ
     /** Only the author sends a draft or a rejected piece back to review. */
     public Reviewed submit(Long ownerId, Long requesterId) {
         if (!ownerId.equals(requesterId)) {
-            throw new ForbiddenException("Seul l'auteur peut soumettre ce contenu à la relecture.");
+            throw new ForbiddenException("Seul l'auteur peut soumettre ce contenu à vérification.");
         }
         if (!awaitsAuthor()) {
             throw new BadRequestException("Seul un brouillon, un contenu refusé ou à compléter peut être soumis.");
@@ -66,7 +66,7 @@ public record Reviewed(ReviewStatus status, String rejectionReason, Instant publ
     /** A published piece the author changed goes back to review, keeping the date it was first published. */
     public Reviewed reopen() {
         if (status != ReviewStatus.PUBLISHED) {
-            throw new BadRequestException("Seul un contenu publié peut être remis en relecture.");
+            throw new BadRequestException("Seul un contenu publié peut être remis en vérification.");
         }
         return new Reviewed(ReviewStatus.PENDING, null, publishedAt);
     }

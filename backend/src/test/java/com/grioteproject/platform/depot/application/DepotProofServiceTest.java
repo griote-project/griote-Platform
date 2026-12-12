@@ -89,7 +89,7 @@ class DepotProofServiceTest {
         f.review.submit(f.owner.getId(), id);
 
         assertThatThrownBy(() -> f.proofService.add(f.viewer(f.owner), id, ProofKind.WORK, file("a.pdf", "application/pdf"), true))
-                .isInstanceOf(BadRequestException.class).hasMessageContaining("relecture");
+                .isInstanceOf(BadRequestException.class).hasMessageContaining("vérification");
         assertThatThrownBy(() -> f.proofService.remove(f.viewer(f.owner), id, f.proofs.findByDepot(id).get(0).getId()))
                 .isInstanceOf(BadRequestException.class);
     }

@@ -141,7 +141,7 @@ class DepotDocumentServiceTest {
         f.review.submit(f.owner.getId(), id);
 
         assertThatThrownBy(() -> f.documents.add(f.viewer(f.owner), id, DepotFixture.pdf("a.pdf")))
-                .isInstanceOf(BadRequestException.class).hasMessageContaining("relecture");
+                .isInstanceOf(BadRequestException.class).hasMessageContaining("vérification");
         assertThat(f.documents.add(f.viewer(f.admin), id, DepotFixture.pdf("correction.pdf")).getFilename()).isEqualTo("correction.pdf");
         assertThat(f.depots.stored(id).getReview().status()).isEqualTo(ReviewStatus.PENDING);
     }
