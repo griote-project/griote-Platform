@@ -1,8 +1,10 @@
 package com.grioteproject.platform.account.application;
 
 import com.grioteproject.platform.account.domain.model.Account;
+import com.grioteproject.platform.account.domain.model.AccountToken;
 import com.grioteproject.platform.account.domain.model.OneTimeTokens;
 import com.grioteproject.platform.account.domain.model.RefreshSession;
+import com.grioteproject.platform.account.domain.model.TokenPurpose;
 import com.grioteproject.platform.mail.domain.Mailer;
 import com.grioteproject.platform.mail.domain.PasswordResetEmail;
 import com.grioteproject.platform.shared.exception.BadRequestException;
@@ -73,6 +75,31 @@ class PasswordResetServiceTest {
         reset.request("nobody@example.com");
 
         verify(mail, never()).send(any());
+    }
+
+    @Test
+    @DisplayName("asking again right away sends no second email")
+    void doesNotFloodTheInbox() {
+        member();
+
+        reset.request("awa@example.com");
+        reset.request("awa@example.com");
+
+        verify(mail).send(any());
+        assertThat(tokens.all()).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("a few minutes later a new link is sent")
+    void sendsAgainAfterTheCooldown() {
+        Account account = member();
+        tokens.save(AccountToken.builder().accountId(account.getId()).purpose(TokenPurpose.PASSWORD_RESET)
+                .tokenHash("earlier").expiresAt(Instant.now().plusSeconds(600))
+                .createdAt(Instant.now().minusSeconds(180)).build());
+
+        reset.request("awa@example.com");
+
+        verify(mail).send(any());
     }
 
     @Test

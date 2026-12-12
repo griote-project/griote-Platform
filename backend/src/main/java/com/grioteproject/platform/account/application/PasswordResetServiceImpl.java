@@ -18,6 +18,7 @@ import java.time.Instant;
 
 public class PasswordResetServiceImpl implements PasswordResetService {
     private static final Duration VALIDITY = Duration.ofMinutes(30);
+    private static final Duration COOLDOWN = Duration.ofMinutes(2);
     private static final String INVALID = "Le lien de réinitialisation est invalide ou expiré.";
 
     private final AccountStore accounts;
@@ -40,6 +41,8 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     @Override
     public void request(String email) {
         accounts.findByEmail(email.trim()).ifPresent(account -> {
+            // Silent, like an unknown address: nobody can fill a member's inbox from the form.
+            if (justSent(account)) return;
             OneTimeTokens.Issued token = oneTimeTokens.issue();
             tokens.save(AccountToken.builder()
                     .accountId(account.getId())
@@ -49,6 +52,12 @@ public class PasswordResetServiceImpl implements PasswordResetService {
                     .build());
             mail.send(new PasswordResetEmail(account.getEmail(), token.raw()));
         });
+    }
+
+    private boolean justSent(Account account) {
+        return tokens.findLatest(account.getId(), TokenPurpose.PASSWORD_RESET)
+                .filter(latest -> latest.getCreatedAt().isAfter(Instant.now().minus(COOLDOWN)))
+                .isPresent();
     }
 
     @Override
