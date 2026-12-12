@@ -107,7 +107,7 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
 - **Library**: the pictures admins keep to use again, on the site or as a cover (a cover gets
   its own copy). A picture the site shows cannot be deleted
 - **Analytics event**: one append-only row (view, download, signup, login, upload, API request)
-  that the admin dashboards aggregate
+  that the admin dashboards aggregate; its network address and browser are erased after 90 days
 
 ## Where to look
 
