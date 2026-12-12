@@ -52,9 +52,6 @@ function Hero() {
             delay={0.1}
           />
         </div>
-        <m.p {...editable("home.hero.text")} className="max-w-2xl text-lg text-white/85 sm:text-2xl" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.6 }}>
-          {t("home.hero.text")}
-        </m.p>
         <m.div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.75 }}>
           <form
             onSubmit={submit}
@@ -200,7 +197,7 @@ function Closing() {
 }
 
 export default function Home() {
-  usePageMeta("Griote Project — mémoires de master tech d'Afrique", "Lisez, recherchez et déposez des mémoires de master en informatique et technologies vérifiés à la main.")
+  usePageMeta("Griote Project — la recherche tech africaine", "Griote Project met en avant la recherche africaine en technologies.")
   return (
     <>
       <Hero />
