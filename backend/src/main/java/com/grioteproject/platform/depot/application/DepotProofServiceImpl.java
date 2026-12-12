@@ -107,7 +107,7 @@ public class DepotProofServiceImpl implements DepotProofService {
         Depot depot = ownerOrAdmin(viewer, depotId);
         if (!viewer.isOwner(depot.getOwnerId())) throw new ForbiddenException("Seul l'auteur peut joindre ou retirer ses justificatifs.");
         if (!depot.getReview().awaitsAuthor()) {
-            throw new BadRequestException("Les justificatifs ne peuvent plus être modifiés : ce mémoire est en cours de relecture ou publié.");
+            throw new BadRequestException("Les justificatifs ne peuvent plus être modifiés : ce mémoire est en cours de vérification ou publié.");
         }
         return depot;
     }

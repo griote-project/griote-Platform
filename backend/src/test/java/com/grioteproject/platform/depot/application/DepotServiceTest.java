@@ -129,7 +129,7 @@ class DepotServiceTest {
         assertThat(edited.depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
         assertThat(f.depots.stored(id).getReview().status()).isEqualTo(ReviewStatus.PENDING);
         assertThatThrownBy(() -> f.service.update(f.viewer(f.owner), id, new DepotChanges("Encore", null, null, null, null), null, null))
-                .isInstanceOf(BadRequestException.class).hasMessageContaining("relecture");
+                .isInstanceOf(BadRequestException.class).hasMessageContaining("vérification");
 
         Long archived = f.published(f.owner, "Archivé").depot().getId();
         f.review.archive(archived);

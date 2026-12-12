@@ -51,7 +51,7 @@ public class DepotServiceImpl implements DepotService {
         // Review needs proofs, which can only be added to a depot that exists: it always starts as a draft.
         if (draft.status() != null && draft.status() != ReviewStatus.DRAFT) {
             throw new BadRequestException("Un mémoire commence comme brouillon : ajoutez vos pièces justificatives, "
-                    + "puis soumettez-le à la relecture.");
+                    + "puis envoyez-le pour vérification.");
         }
         checkClassification(draft.categoryId(), draft.tagIds());
         List<Upload> uploads = files.checked(documents);
