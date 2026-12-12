@@ -19,7 +19,7 @@ type Period = keyof typeof PERIODS
 
 const STATUSES: Record<string, { label: string; color: string }> = {
   PUBLISHED: { label: 'Publiés', color: C.ink },
-  PENDING: { label: 'En relecture', color: C.accent },
+  PENDING: { label: 'En vérification', color: C.accent },
   CHANGES_REQUESTED: { label: 'À compléter', color: C.soft },
   DRAFT: { label: 'Brouillons', color: C.muted },
   REJECTED: { label: 'Refusés', color: '#d8d5ce' },
@@ -174,7 +174,7 @@ export default function AdminDashboard() {
             {topCountry ? <><strong>{africaShare} %</strong> de l'audience vient d'Afrique, {topCountry.name} en tête.</> : "L'origine des lecteurs apparaîtra avec les premières visites."}
           </Insight>
           <Insight icon={<Lightbulb />}>
-            {waiting > 0 ? <><strong>{waiting} mémoire{waiting > 1 ? 's' : ''}</strong> attend{waiting > 1 ? 'ent' : ''} une relecture. <Link to="/admin/depots" className="font-medium text-accent hover:underline">Ouvrir</Link></> : 'Aucun mémoire n’attend de relecture.'}
+            {waiting > 0 ? <><strong>{waiting} mémoire{waiting > 1 ? 's' : ''}</strong> attend{waiting > 1 ? 'ent' : ''} une vérification. <Link to="/admin/depots" className="font-medium text-accent hover:underline">Ouvrir</Link></> : 'Aucun mémoire n’attend de relecture.'}
           </Insight>
         </ul>
       </section>
@@ -211,7 +211,7 @@ export default function AdminDashboard() {
               <Split parts={Object.entries(STATUSES).map(([key, value]) => ({ key, ...value, count: status(key) }))} />
               {waiting > 0 && (
                 <Link to="/admin/depots" className="group flex items-center justify-between rounded-xl bg-gold-soft px-4 py-3 text-sm font-medium text-gold-deep transition-colors hover:bg-accent hover:text-white">
-                  {waiting} en attente de relecture
+                  {waiting} en attente de vérification
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               )}

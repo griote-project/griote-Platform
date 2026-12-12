@@ -128,10 +128,10 @@ function Screens({ p }: { p: Progress }) {
 
       <Scene p={p} index={2}>
         <div className="flex items-center justify-between">
-          <p className="text-[4.2cqw] font-semibold tracking-tight">Relecture</p>
+          <p className="text-[4.2cqw] font-semibold tracking-tight">Vérification</p>
           <span className="flex items-center gap-[1.4cqw] text-[2.5cqw] text-muted-foreground">
             <span className="grid size-[5cqw] place-items-center rounded-full bg-ink text-[2.2cqw] font-semibold text-white">R</span>
-            Relecteur
+            Équipe
           </span>
         </div>
         <span className="block h-[1cqw] overflow-hidden rounded-full bg-secondary">
@@ -148,7 +148,7 @@ function Screens({ p }: { p: Progress }) {
           </div>
         ))}
         <At p={p} at={0.705} className="mt-[0.6cqw] rounded-[1.6cqw] bg-success/10 px-[2.4cqw] py-[2cqw] text-[3cqw] font-semibold text-success">
-          Mémoire accepté
+          Mémoire validé
         </At>
       </Scene>
 

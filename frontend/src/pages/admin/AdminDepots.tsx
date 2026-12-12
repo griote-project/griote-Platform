@@ -84,14 +84,14 @@ export default function AdminDepots() {
     <div>
       <AdminPageHeader
         title="Mémoires"
-        description="Relecture, publication et archivage des dépôts"
+        description="Vérification, publication et archivage des dépôts"
         photo="library"
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <AdminStatsCard title="Dépôts" value={depots.length} icon={<Package />} onClick={() => setStatusTab('all')} active={statusTab === 'all'} />
         <AdminStatsCard title="Publiés" value={count('PUBLISHED')} icon={<CheckCircle />} onClick={() => setStatusTab('PUBLISHED')} active={statusTab === 'PUBLISHED'} />
-        <AdminStatsCard title="En relecture" value={count('PENDING')} icon={<FileText />} onClick={() => setStatusTab('PENDING')} active={statusTab === 'PENDING'} />
+        <AdminStatsCard title="En vérification" value={count('PENDING')} icon={<FileText />} onClick={() => setStatusTab('PENDING')} active={statusTab === 'PENDING'} />
         <AdminStatsCard title="Documents" value={depots.reduce((t, d) => t + (d.documents?.length || 0), 0)} icon={<FileText />} />
       </div>
 

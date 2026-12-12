@@ -31,7 +31,7 @@ export function AccountOverview({ user }: { user: User }) {
           </>
         ) : (
           <p className="mt-3 text-white/80">
-            {published} mémoire{published > 1 ? "s" : ""} publié{published > 1 ? "s" : ""}, {pending} en relecture.
+            {published} mémoire{published > 1 ? "s" : ""} publié{published > 1 ? "s" : ""}, {pending} en vérification.
           </p>
         )}
       </StaggerItem>
