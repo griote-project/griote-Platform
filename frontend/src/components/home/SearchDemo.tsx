@@ -9,11 +9,11 @@ import { cn } from "@/lib/utils"
 
 const query = "mobile money"
 const results = [
-  { title: "Mobile money et inclusion financière des femmes rurales", meta: "Master · 2024 · UCAD", seed: "5", year: 2024 },
-  { title: "Microcrédit communautaire et résilience des petits commerces", meta: "Master · 2023 · UCAC", seed: "5", year: 2023 },
-  { title: "Paiements mobiles et économie informelle à Abidjan", meta: "Doctorat · 2022 · UFHB", seed: "2", year: 2022 },
+  { title: "Détection de la fraude au mobile money par apprentissage automatique", meta: "IA · 2024 · UCAD", seed: "5", year: 2024 },
+  { title: "Application hors ligne de mobile money pour les zones rurales", meta: "Mobile · 2023 · UCAC", seed: "5", year: 2023 },
+  { title: "Sécurité des paiements mobiles par USSD à Abidjan", meta: "Cybersécurité · 2022 · UFHB", seed: "2", year: 2022 },
 ]
-const chips = ["Master", "Doctorat", "Économie"]
+const chips = ["Web et mobile", "IA", "Cybersécurité"]
 
 /** The search as a reader lives it: a query is typed, the filters answer, the theses arrive. Plays while it is on screen. */
 export function SearchDemo() {
