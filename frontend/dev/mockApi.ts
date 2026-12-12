@@ -183,6 +183,7 @@ function route(method: string, path: string, query: URLSearchParams, body: Row, 
       return ok({ accessToken: admin ? "mock-admin" : "mock-user", user: found, requiresInterfaceSelection: admin })
     }
     if (a === "register") return ok({ message: "Compte créé" })
+    if (a === "request-password-reset" || a === "reset-password") return ok({ message: "ok" })
     if (a === "refresh") return user ? ok({ accessToken: user.role === "ADMIN" ? "mock-admin" : "mock-user", user }) : [401, { message: "Non connecté" }]
     return ok({ message: "ok" })
   }
