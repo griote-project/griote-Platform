@@ -66,6 +66,14 @@ class JdbcAnalyticsEvents implements AnalyticsEventStore, AnalyticsReport {
                 .update();
     }
 
+    @Override
+    public int eraseAddressesBefore(Instant cutoff) {
+        // Served by analytics_events_address_idx.
+        return jdbc.sql("UPDATE analytics_events SET ip_address = NULL, user_agent = NULL "
+                        + "WHERE created_at < :cutoff AND (ip_address IS NOT NULL OR user_agent IS NOT NULL)")
+                .param("cutoff", at(cutoff)).update();
+    }
+
     private String metadata(AnalyticsEvent event) {
         try {
             return json.writeValueAsString(event.metadata());
