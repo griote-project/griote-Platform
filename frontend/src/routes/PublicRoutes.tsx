@@ -19,6 +19,7 @@ const ArticleDetail = lazy(() => import("@/pages/articles/ArticleDetail"))
 const Connexion = lazy(() => import("@/pages/auth/Connexion"))
 const Inscription = lazy(() => import("@/pages/auth/Inscription"))
 const VerifyEmail = lazy(() => import("@/pages/auth/VerifyEmail"))
+const MotDePasseOublie = lazy(() => import("@/pages/auth/MotDePasseOublie"))
 const APropos = lazy(() => import("@/pages/a-propos/APropos"))
 const ExecutiveBoard = lazy(() => import("@/pages/a-propos/ExecutiveBoard"))
 const NotFound = lazy(() => import("@/pages/common/NotFound"))
@@ -42,6 +43,10 @@ export default function PublicRoutes() {
         <Route
           path="/inscription"
           element={signedIn ? <Navigate to={home} replace /> : <Inscription />}
+        />
+        <Route
+          path="/mot-de-passe-oublie"
+          element={signedIn ? <Navigate to={home} replace /> : <MotDePasseOublie />}
         />
       </Route>
 
