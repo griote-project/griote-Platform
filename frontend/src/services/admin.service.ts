@@ -57,7 +57,7 @@ export interface Depot {
   view_count?: number;
   download_count?: number;
   slug?: string;
-  level?: 'MASTER' | 'DOCTORATE' | null;
+  level?: 'MASTER' | null;
   institution_type?: 'PUBLIC' | 'PRIVATE' | null;
   institution?: string | null;
   discipline?: string | null;
