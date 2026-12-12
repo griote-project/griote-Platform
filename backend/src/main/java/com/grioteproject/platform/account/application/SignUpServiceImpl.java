@@ -10,6 +10,8 @@ import com.grioteproject.platform.account.domain.port.PasswordHasher;
 import com.grioteproject.platform.shared.exception.ConflictException;
 import com.grioteproject.platform.shared.util.PasswordPolicy;
 
+import java.time.Instant;
+
 public class SignUpServiceImpl implements SignUpService {
     private final AccountStore accounts;
     private final PasswordHasher passwords;
@@ -37,6 +39,8 @@ public class SignUpServiceImpl implements SignUpService {
                 .firstName(registration.firstName().trim())
                 .lastName(registration.lastName().trim())
                 .role(Role.USER)
+                // The form cannot be sent without accepting them.
+                .termsAcceptedAt(Instant.now())
                 .build()));
         ProfileSeed profile = registration.profile() == null ? ProfileSeed.empty() : registration.profile();
         // Before the email goes out: a listener refusing the profile undoes the whole sign-up.

@@ -47,6 +47,7 @@ class SignUpServiceTest {
         assertThat(stored.getPasswordHash()).isEqualTo("hashed:Passw0rd!x");
         assertThat(stored.getRole()).isEqualTo(Role.USER);
         assertThat(stored.isEmailVerified()).isFalse();
+        assertThat(stored.getTermsAcceptedAt()).isNotNull();
     }
 
     @Test

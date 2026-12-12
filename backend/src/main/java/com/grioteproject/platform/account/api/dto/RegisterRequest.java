@@ -5,6 +5,7 @@ import com.grioteproject.platform.account.domain.model.ProfileSeed;
 import com.grioteproject.platform.shared.exception.BadRequestException;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -18,6 +19,7 @@ public record RegisterRequest(
         @NotBlank @Email @Size(max = 255) String email,
         @NotBlank @Size(min = 8, max = 128, message = "Le mot de passe doit contenir au moins 8 caractères.") String password,
         String passwordConfirm,
+        @AssertTrue(message = "Vous devez accepter les conditions d'utilisation.") boolean acceptsTerms,
         @Size(max = 100) String country,
         @JsonProperty("date_of_birth") LocalDate dateOfBirth,
         @Size(max = 5000) String bio,
