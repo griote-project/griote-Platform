@@ -20,6 +20,7 @@ const Connexion = lazy(() => import("@/pages/auth/Connexion"))
 const Inscription = lazy(() => import("@/pages/auth/Inscription"))
 const VerifyEmail = lazy(() => import("@/pages/auth/VerifyEmail"))
 const MotDePasseOublie = lazy(() => import("@/pages/auth/MotDePasseOublie"))
+const NouveauMotDePasse = lazy(() => import("@/pages/auth/NouveauMotDePasse"))
 const APropos = lazy(() => import("@/pages/a-propos/APropos"))
 const ExecutiveBoard = lazy(() => import("@/pages/a-propos/ExecutiveBoard"))
 const NotFound = lazy(() => import("@/pages/common/NotFound"))
@@ -48,6 +49,8 @@ export default function PublicRoutes() {
           path="/mot-de-passe-oublie"
           element={signedIn ? <Navigate to={home} replace /> : <MotDePasseOublie />}
         />
+        {/* The path is the one written in the reset email, signed in or not. */}
+        <Route path="/reset-password" element={<NouveauMotDePasse />} />
       </Route>
 
       {/* ── Public pages (with header/footer) ── */}
