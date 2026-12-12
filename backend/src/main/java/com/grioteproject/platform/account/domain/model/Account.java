@@ -32,6 +32,8 @@ public class Account {
 
     private boolean emailVerified;
 
+    private Instant termsAcceptedAt;
+
     @Builder.Default
     private Instant createdAt = Instant.now();
 
