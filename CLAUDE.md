@@ -12,8 +12,8 @@ migrated in a later step, so backend work keeps the routes and JSON field names 
 ## Layout
 
 - `backend/src/main/java/com/grioteproject/platform/<module>/`: one package per business
-  capability (`account`, `member`, `taxonomy`, `depot`, `content`, `analytics`, `site`, plus `mail` and
-  `storage`). `shared/` holds cross-cutting code only
+  capability (`account`, `member`, `taxonomy`, `depot`, `content`, `analytics`, `site`, `seo`, plus `mail`
+  and `storage`). `shared/` holds cross-cutting code only
 - `backend/src/main/resources/db/migration/`: Flyway migrations `V{n}__description.sql`
 - `frontend/src/`: `pages/`, `components/`, `services/` (every API call), `auth/`, `routes/`,
   `lib/`, `hooks/`
