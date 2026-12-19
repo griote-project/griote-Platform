@@ -15,7 +15,7 @@ export function PhoneFrame({ children, className }: { children: ReactNode; class
 }
 
 /** A browser window, with its three dots and address bar. */
-export function BrowserFrame({ children, url = "griote-project.lescracks.com", className }: { children: ReactNode; url?: string; className?: string }) {
+export function BrowserFrame({ children, url = "griote-project.org", className }: { children: ReactNode; url?: string; className?: string }) {
   return (
     <div className={cn("overflow-hidden rounded-2xl border border-border bg-white text-foreground shadow-[0_40px_80px_-40px_rgba(17,19,24,0.45)]", className)}>
       <div className="flex items-center gap-3 border-b border-border bg-secondary/70 px-4 py-3">

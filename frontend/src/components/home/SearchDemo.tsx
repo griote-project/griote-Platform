@@ -55,7 +55,7 @@ export function SearchDemo() {
 
   return (
     <div ref={ref}>
-      <BrowserFrame url="griote-project.lescracks.com/depots">
+      <BrowserFrame url="griote-project.org/depots">
         <div className="@container flex flex-col gap-[2.4cqw] p-[4cqw]">
           <div className="flex h-[8.6cqw] items-center gap-[2cqw] rounded-full border border-input px-[3cqw] text-[max(3.1cqw,0.8125rem)]">
             <Search className="size-[3.8cqw] text-muted-foreground" />
