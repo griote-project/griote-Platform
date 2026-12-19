@@ -69,7 +69,8 @@ services:
 
   # ---------------------------------------------------------------------------
   # Backend API - Spring Boot, profile "prod"
-  # API: https://api-griote.lescracks.com
+  # API: https://api.griote-project.org, still answering on https://api-griote.lescracks.com
+  # for the pages and the stored links that name it.
   #
   # A service name is a DNS alias on the shared traefik-public network, where other
   # projects have their own "backend": the public services carry the griote- prefix.
@@ -117,7 +118,7 @@ services:
       start_period: 60s
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.griote-api.rule=Host(`api-griote.lescracks.com`)"
+      - "traefik.http.routers.griote-api.rule=Host(`api-griote.lescracks.com`) || Host(`api.griote-project.org`)"
       - "traefik.http.routers.griote-api.entrypoints=websecure"
       - "traefik.http.routers.griote-api.tls.certresolver=le"
       - "traefik.http.services.griote-api.loadbalancer.server.port=3000"
@@ -127,7 +128,7 @@ services:
 
   # ---------------------------------------------------------------------------
   # Frontend - React SPA served by Nginx
-  # Site: https://griote-project.lescracks.com
+  # Site: https://griote-project.org, still answering on https://griote-project.lescracks.com
   # ---------------------------------------------------------------------------
   griote-frontend:
     image: brandoniscoding/frontend-griote:${IMAGE_TAG:?IMAGE_TAG must be set}
@@ -138,9 +139,17 @@ services:
         condition: service_healthy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.griote.rule=Host(`griote-project.lescracks.com`)"
+      - "traefik.http.routers.griote.rule=Host(`griote-project.lescracks.com`) || Host(`griote-project.org`)"
       - "traefik.http.routers.griote.entrypoints=websecure"
       - "traefik.http.routers.griote.tls.certresolver=le"
+      # www is only an address people type: it leads to the bare domain.
+      - "traefik.http.routers.griote-www.rule=Host(`www.griote-project.org`)"
+      - "traefik.http.routers.griote-www.entrypoints=websecure"
+      - "traefik.http.routers.griote-www.tls.certresolver=le"
+      - "traefik.http.routers.griote-www.middlewares=griote-www-redirect"
+      - "traefik.http.middlewares.griote-www-redirect.redirectregex.regex=^https://www\\.griote-project\\.org/(.*)"
+      - "traefik.http.middlewares.griote-www-redirect.redirectregex.replacement=https://griote-project.org/$${1}"
+      - "traefik.http.middlewares.griote-www-redirect.redirectregex.permanent=true"
       - "traefik.http.services.griote.loadbalancer.server.port=80"
     networks:
       - griote-internal
