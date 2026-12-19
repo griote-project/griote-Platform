@@ -128,7 +128,7 @@ services:
 
   # ---------------------------------------------------------------------------
   # Frontend - React SPA served by Nginx
-  # Site: https://griote-project.org, still answering on https://griote-project.lescracks.com
+  # Site: https://griote-project.org; the former address sends visitors there
   # ---------------------------------------------------------------------------
   griote-frontend:
     image: brandoniscoding/frontend-griote:${IMAGE_TAG:?IMAGE_TAG must be set}
@@ -139,9 +139,17 @@ services:
         condition: service_healthy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.griote.rule=Host(`griote-project.lescracks.com`) || Host(`griote-project.org`)"
+      - "traefik.http.routers.griote.rule=Host(`griote-project.org`)"
       - "traefik.http.routers.griote.entrypoints=websecure"
       - "traefik.http.routers.griote.tls.certresolver=le"
+      # Links already shared with the former address land on the same page of the new one.
+      - "traefik.http.routers.griote-legacy.rule=Host(`griote-project.lescracks.com`)"
+      - "traefik.http.routers.griote-legacy.entrypoints=websecure"
+      - "traefik.http.routers.griote-legacy.tls.certresolver=le"
+      - "traefik.http.routers.griote-legacy.middlewares=griote-legacy-redirect"
+      - "traefik.http.middlewares.griote-legacy-redirect.redirectregex.regex=^https://griote-project\\.lescracks\\.com/(.*)"
+      - "traefik.http.middlewares.griote-legacy-redirect.redirectregex.replacement=https://griote-project.org/$${1}"
+      - "traefik.http.middlewares.griote-legacy-redirect.redirectregex.permanent=true"
       # www is only an address people type: it leads to the bare domain.
       - "traefik.http.routers.griote-www.rule=Host(`www.griote-project.org`)"
       - "traefik.http.routers.griote-www.entrypoints=websecure"
