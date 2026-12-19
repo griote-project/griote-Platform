@@ -55,10 +55,10 @@ q(){ docker exec griote-postgres psql -U "$U" -d "$D" -At -c "$1"; }
 3. **Startup**: `docker logs --since 1h griote-backend 2>&1 | grep -E "Started Griote|Successfully applied|ERROR|Exception" | tail -20`.
 4. **Actuator**: `docker exec griote-backend wget -qO- http://localhost:<management-port>/actuator/health`.
 5. **Public surface**, from this machine, each expected `200`:
-   `https://griote-project.lescracks.com/`, `https://api-griote.lescracks.com/api/articles`,
-   `https://api-griote.lescracks.com/api/categories`, `https://api-griote.lescracks.com/api/tags`,
-   `https://api-griote.lescracks.com/api/announcements`, and the `index-*.js` asset the home page
-   references. `https://api-griote.lescracks.com/api/depots` answers `401` without a token.
+   `https://griote-project.org/`, `https://api.griote-project.org/api/articles`,
+   `https://api.griote-project.org/api/categories`, `https://api.griote-project.org/api/tags`,
+   `https://api.griote-project.org/api/announcements`, and the `index-*.js` asset the home page
+   references. `https://api.griote-project.org/api/depots` answers `401` without a token.
 6. **Data health**: each query must print `0`.
    - Published content without a publication date: `q "select count(*) from depots where status = 'PUBLISHED' and published_at is null"` (and the same on `articles`)
    - Verified-less admins: `q "select count(*) from users where role = 'ADMIN' and not email_verified"`

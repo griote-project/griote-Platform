@@ -79,8 +79,9 @@ Pushing to `main` runs `.github/workflows/deploy.yml`: it builds the missing ima
 backs the database up, then starts the stack of `docker-compose.prod.yml` behind Traefik.
 A rollback is a manual run of the workflow with an earlier commit.
 
-The site answers on `https://griote-project.lescracks.com` and the API on
-`https://api-griote.lescracks.com`. The storage console and Grafana listen on the server's
+The site answers on `https://griote-project.org` and the API on
+`https://api.griote-project.org`; the former `griote-project.lescracks.com` redirects to the site
+and `api-griote.lescracks.com` still answers for the links stored before the move. The storage console and Grafana listen on the server's
 loopback only (ports 19001 and 13000) and are reached through an SSH tunnel. The Traefik network
 is shared with other projects, so the services published on it keep the `griote-` prefix.
 
