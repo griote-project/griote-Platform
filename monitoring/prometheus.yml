@@ -37,8 +37,8 @@ scrape_configs:
       module: [http_2xx]
     static_configs:
       - targets:
-          - https://griote-project.lescracks.com
-          - https://api-griote.lescracks.com/api/categories
+          - https://griote-project.org
+          - https://api.griote-project.org/api/categories
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
