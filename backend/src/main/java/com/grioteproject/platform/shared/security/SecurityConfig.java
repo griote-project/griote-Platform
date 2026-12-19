@@ -79,6 +79,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/authors/*").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/files/*").permitAll()
                 // Every visitor needs the changed texts and pictures; the library and the writes are the team's.
+                .requestMatchers(HttpMethod.GET, "/api/seo/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/site").permitAll()
                 .requestMatchers("/api/site", "/api/site/**").hasRole("ADMIN")
 
