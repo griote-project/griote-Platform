@@ -29,6 +29,7 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 # Copier la config nginx
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY security-headers.conf /etc/nginx/security-headers.conf
+COPY proxy-backend.conf /etc/nginx/proxy-backend.conf
 
 EXPOSE 80
 
