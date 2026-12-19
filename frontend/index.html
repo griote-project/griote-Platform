@@ -12,7 +12,7 @@
     <meta name="description" content="Griote Project met en avant la recherche africaine en informatique et technologies." />
     <meta name="keywords" content="recherche, mémoire, informatique, génie logiciel, intelligence artificielle, cybersécurité, réseaux, science des données, Afrique, Griote" />
     <meta name="author" content="Griote Project" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href="https://griote-project.lescracks.com/" />
 
     <!-- ── Open Graph (Facebook, LinkedIn, WhatsApp…) ────────── -->
@@ -22,8 +22,9 @@
     <meta property="og:locale"      content="fr_FR" />
     <meta property="og:title"       content="Griote Project — La recherche tech africaine" />
     <meta property="og:description" content="Griote Project met en avant la recherche africaine en technologies." />
-    <meta property="og:image"       content="https://griote-project.lescracks.com/og-image.png" />
-    <meta property="og:image:alt"   content="Griote Project — La recherche tech africaine" />
+    <meta property="og:image"       content="https://griote-project.lescracks.com/og-image.jpg" />
+    <meta property="og:image:type"  content="image/jpeg" />
+    <meta property="og:image:alt"   content="Griote Project — Valorisons la recherche tech africaine" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
@@ -31,8 +32,33 @@
     <meta name="twitter:card"        content="summary_large_image" />
     <meta name="twitter:title"       content="Griote Project — La recherche tech africaine" />
     <meta name="twitter:description" content="Griote Project met en avant la recherche africaine en technologies." />
-    <meta name="twitter:image"       content="https://griote-project.lescracks.com/og-image.png" />
-    <meta name="twitter:image:alt"   content="Griote Project" />
+    <meta name="twitter:image"       content="https://griote-project.lescracks.com/og-image.jpg" />
+    <meta name="twitter:image:alt"   content="Griote Project — Valorisons la recherche tech africaine" />
+
+    <!-- ── Données structurées : qui est derrière le site ────── -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://griote-project.lescracks.com/#organization",
+            "name": "Griote Project",
+            "url": "https://griote-project.lescracks.com/",
+            "logo": "https://griote-project.lescracks.com/favicon.svg",
+            "description": "Griote Project valorise la recherche africaine en technologies : mémoires de master, blog et annonces."
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://griote-project.lescracks.com/#website",
+            "name": "Griote Project",
+            "url": "https://griote-project.lescracks.com/",
+            "inLanguage": "fr",
+            "publisher": { "@id": "https://griote-project.lescracks.com/#organization" }
+          }
+        ]
+      }
+    </script>
 
     <!-- ── Thème couleur (mobile browser bar) ────────────────── -->
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
