@@ -139,7 +139,7 @@ export const SITE_FIELDS: SiteField[] = [
   link("general", "Message d'information", "notice.link.url", "Adresse du lien", "", optional),
   long("general", "Pied de page", "footer.tagline", "Phrase sous le logo", "Encourager et valoriser la recherche africaine en technologies.", { max: 160 }),
   text("general", "Pied de page", "footer.motto", "Signature en bas de page", "Fait en Afrique, pour le savoir africain.", { optional: true, max: 80 }),
-  email("general", "Contact et réseaux", "footer.contact.email", "Adresse e-mail de l'équipe", "contact@lescracks.com", optional),
+  email("general", "Contact et réseaux", "footer.contact.email", "Adresse e-mail de l'équipe", "contact-griote@gmail.com", optional),
   ...SOCIAL_NETWORKS.map(({ id, label }) =>
     link("general", "Contact et réseaux", `social.${id}.url`, `Lien ${label}`, "", {
       optional: true,
