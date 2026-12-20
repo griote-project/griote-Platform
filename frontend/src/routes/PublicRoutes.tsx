@@ -54,6 +54,7 @@ export default function PublicRoutes() {
         />
         {/* The path is the one written in the reset email, signed in or not. */}
         <Route path="/reset-password" element={<NouveauMotDePasse />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
       </Route>
 
       {/* ── Public pages (with header/footer) ── */}
@@ -73,7 +74,6 @@ export default function PublicRoutes() {
         <Route path="/annonces/:id" element={<AnnouncementDetail />} />
 
         {/* Other public routes */}
-        <Route path="/verify-email"               element={<VerifyEmail />} />
         <Route path="/a-propos"                   element={<APropos />} />
         <Route path="/a-propos/bureau-executif"   element={<ExecutiveBoard />} />
         <Route path="/a-propos/contributeurs"     element={<Navigate to="/a-propos/bureau-executif" replace />} />

@@ -4,6 +4,7 @@ import { useLocation } from "react-router-dom"
 import { PageTransition } from "@/components/motion/PageTransition"
 import { cn } from "@/lib/utils"
 import { SmoothScroll } from "@/components/motion/SmoothScroll"
+import { InstallBanner } from "@/components/site/InstallBanner"
 import { SiteNotice } from "@/components/site/SiteNotice"
 
 import { hasDarkTop } from "./navigation"
@@ -25,6 +26,7 @@ export default function PublicLayout() {
         <SiteFooter />
         <TabBar />
         <SiteNotice />
+        <InstallBanner />
       </div>
     </MotionConfig>
   )

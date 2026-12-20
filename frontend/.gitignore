@@ -89,3 +89,7 @@ dist/
 
 # Vite cache
 .vite
+
+# Playwright
+test-results/
+playwright-report/

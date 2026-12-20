@@ -75,7 +75,7 @@ export default function Inscription() {
 
   if (done) {
     return (
-      <Reveal y={16} className="mx-auto flex w-full max-w-md flex-col items-start gap-5">
+      <Reveal y={16} className="flex w-full flex-col items-start gap-5">
         <span className="grid size-14 place-items-center rounded-full bg-gold-soft text-gold-deep">
           <Mail className="size-7" />
         </span>

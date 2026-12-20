@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { Field, IconInput } from "@/components/auth/fields"
 import { Check, Mail, Xmark } from "@/components/icons"
 import { Button } from "@/components/ui/button"
+import { Reveal } from "@/components/motion/primitives"
 import { usePageMeta } from "@/hooks/usePageMeta"
 import { apiMessage } from "@/lib/errors"
 import { resendVerificationEmail, verifyEmail } from "@/services/auth.service"
@@ -46,7 +47,7 @@ export default function VerifyEmail() {
   }
 
   return (
-    <div className="flex flex-col items-start gap-5">
+    <Reveal y={16} className="flex flex-col items-start gap-5">
       {state === "loading" && <h1 className="text-4xl">Vérification en cours…</h1>}
       {state === "success" && (
         <>
@@ -75,6 +76,6 @@ export default function VerifyEmail() {
           </form>
         </>
       )}
-    </div>
+    </Reveal>
   )
 }
