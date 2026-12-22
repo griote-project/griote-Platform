@@ -37,8 +37,19 @@ import { proposeTag } from "@/services/tag.service"
 import type { InstitutionType } from "@/types/institution"
 import type { ProofKind } from "@/types/proof"
 
-const steps = ["Le mémoire", "Le parcours", "Le texte", "Justificatifs", "Envoi"]
-const LAST_STEP = steps.length - 1
+type Kind = "THESIS" | "PUBLICATION"
+type StepId = "work" | "path" | "text" | "proofs" | "send"
+
+/** A thesis also gives its proofs; a publication goes straight from the text to the sending. */
+const FLOWS: Record<Kind, StepId[]> = {
+  THESIS: ["work", "path", "text", "proofs", "send"],
+  PUBLICATION: ["work", "path", "text", "send"],
+}
+
+const STEP_LABELS: Record<Kind, Record<StepId, string>> = {
+  THESIS: { work: "Le mémoire", path: "Le parcours", text: "Le texte", proofs: "Justificatifs", send: "Envoi" },
+  PUBLICATION: { work: "La publication", path: "Les détails", text: "Le texte", proofs: "Justificatifs", send: "Envoi" },
+}
 
 const LANGUAGES = ["Français", "Anglais"]
 const FIRST_YEAR = 1950
@@ -59,6 +70,9 @@ interface FormState {
   defense_year: string
   language: string
   supervisor: string
+  research_unit: string
+  doi: string
+  venue: string
 }
 
 type Errors = Partial<Record<keyof FormState | "document", string>>
@@ -73,6 +87,9 @@ const empty: FormState = {
   defense_year: "",
   language: "Français",
   supervisor: "",
+  research_unit: "",
+  doi: "",
+  venue: "",
 }
 
 function fromDepot(depot: Depot): FormState {
@@ -86,43 +103,49 @@ function fromDepot(depot: Depot): FormState {
     defense_year: depot.defense_year ? String(depot.defense_year) : "",
     language: depot.language ?? "Français",
     supervisor: depot.supervisor ?? "",
+    research_unit: depot.research_unit ?? "",
+    doi: depot.doi ?? "",
+    venue: depot.venue ?? "",
   }
 }
 
 /** What stops a step from being left, by field: the form says so next to the field, not in a corner. */
-function check(step: number, form: FormState, documents: number): Errors {
+function check(id: StepId, kind: Kind, form: FormState, documents: number): Errors {
   const errors: Errors = {}
-  if (step === 0) {
-    if (!form.title.trim()) errors.title = "Donnez un titre à votre mémoire."
+  if (id === "work") {
+    if (!form.title.trim()) errors.title = kind === "PUBLICATION" ? "Donnez un titre à votre publication." : "Donnez un titre à votre mémoire."
     if (!form.description.trim()) errors.description = "Écrivez un court résumé : il est public."
     if (!form.category_id) errors.category_id = "Choisissez un domaine, ou ajoutez le vôtre."
   }
-  if (step === 1) {
-    if (!form.institution) errors.institution = "Choisissez votre établissement, ou ajoutez-le."
+  if (id === "path") {
+    if (kind === "PUBLICATION") {
+      if (!form.research_unit.trim()) errors.research_unit = "Indiquez votre laboratoire, centre ou institut de recherche."
+      if (form.doi.trim() && !/^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*)?10\.\d{4,9}\/\S+$/i.test(form.doi.trim())) errors.doi = "Ce DOI n'est pas valide. Exemple : 10.1000/xyz123"
+    } else if (!form.institution) errors.institution = "Choisissez votre établissement, ou ajoutez-le."
     const year = Number(form.defense_year)
     if (!/^\d{4}$/.test(form.defense_year)) errors.defense_year = "Indiquez l'année sur quatre chiffres."
-    else if (year < FIRST_YEAR || year > new Date().getFullYear()) errors.defense_year = `Entre ${FIRST_YEAR} et ${new Date().getFullYear()} : seuls les travaux soutenus sont acceptés.`
-    if (!form.language) errors.language = "Choisissez la langue du mémoire."
+    else if (year < FIRST_YEAR || year > new Date().getFullYear()) errors.defense_year = kind === "PUBLICATION" ? `Entre ${FIRST_YEAR} et ${new Date().getFullYear()}.` : `Entre ${FIRST_YEAR} et ${new Date().getFullYear()} : seuls les travaux soutenus sont acceptés.`
+    if (!form.language) errors.language = "Choisissez la langue du travail."
   }
-  if (step === 2 && documents === 0) errors.document = "Le texte intégral au format PDF est obligatoire."
+  if (id === "text" && documents === 0) errors.document = "Le texte intégral au format PDF est obligatoire."
   return errors
 }
 
-function Stepper({ current }: { current: number }) {
+function Stepper({ current, labels }: { current: number; labels: string[] }) {
   return (
     <nav aria-label="Étapes du dépôt" className="mb-8">
       <div className="relative h-1 overflow-hidden rounded-full bg-secondary">
         <m.div
           className="absolute inset-y-0 left-0 rounded-full bg-accent"
           initial={false}
-          animate={{ width: `${((current + 1) / steps.length) * 100}%` }}
+          animate={{ width: `${((current + 1) / labels.length) * 100}%` }}
           transition={{ duration: 0.6, ease: EASE }}
         />
       </div>
       <p className="mt-3 flex items-baseline justify-between text-sm">
-        <span className="font-semibold">{steps[current]}</span>
+        <span className="font-semibold">{labels[current]}</span>
         <span className="text-muted-foreground">
-          Étape {current + 1} sur {steps.length}
+          Étape {current + 1} sur {labels.length}
         </span>
       </p>
     </nav>
@@ -133,10 +156,11 @@ const selectClass =
   "h-11 w-full rounded-lg border bg-card px-3 text-base outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/20"
 
 export default function DepotCreation() {
-  usePageMeta("Déposer un mémoire — Griote Project")
   const navigate = useNavigate()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const [depotId, setDepotId] = useState<string | null>(params.get("id"))
+  const typeParam = params.get("type")
+  const [chosen, setChosen] = useState<Kind | null>(typeParam === "publication" ? "PUBLICATION" : typeParam === "memoire" ? "THESIS" : null)
   const [form, setForm] = useState<FormState>(empty)
   const [step, setStep] = useState(0)
   const [direction, setDirection] = useState(1)
@@ -155,8 +179,16 @@ export default function DepotCreation() {
   const institutions = institutionsQuery.data ?? []
 
   const existing = useQuery({ queryKey: ["depot", depotId], queryFn: () => getDepotById(depotId!), enabled: !!depotId })
-  const proofs = useQuery({ queryKey: ["proofs", depotId], queryFn: () => getDepotProofs(depotId!), enabled: !!depotId && step >= 3 })
-  const readiness = useQuery({ queryKey: ["readiness", depotId, step], queryFn: () => getDepotReadiness(depotId!), enabled: !!depotId && step === LAST_STEP })
+  // The kind of a draft that already exists is the one it was created with.
+  const kind: Kind = existing.data?.kind ?? chosen ?? "THESIS"
+  const publication = kind === "PUBLICATION"
+  const flow = FLOWS[kind]
+  const labels = flow.map((id) => STEP_LABELS[kind][id])
+  const stepId = flow[Math.min(step, flow.length - 1)]
+  const lastStep = flow.length - 1
+  usePageMeta(publication ? "Déposer une publication — Griote Project" : "Déposer un mémoire — Griote Project")
+  const proofs = useQuery({ queryKey: ["proofs", depotId], queryFn: () => getDepotProofs(depotId!), enabled: !!depotId && !publication && (stepId === "proofs" || stepId === "send") })
+  const readiness = useQuery({ queryKey: ["readiness", depotId, step], queryFn: () => getDepotReadiness(depotId!), enabled: !!depotId && stepId === "send" })
 
   const loaded = useRef(false)
   useEffect(() => {
@@ -175,14 +207,18 @@ export default function DepotCreation() {
 
   const academic = useMemo<AcademicFields>(
     () => ({
-      level: "MASTER",
-      institution_type: form.institution_type || undefined,
-      institution: form.institution.trim() || undefined,
+      ...(publication
+        ? { research_unit: form.research_unit.trim() || undefined, doi: form.doi.trim() || undefined, venue: form.venue.trim() || undefined }
+        : {
+            level: "MASTER" as const,
+            institution_type: form.institution_type || undefined,
+            institution: form.institution.trim() || undefined,
+            supervisor: form.supervisor.trim() || undefined,
+          }),
       defense_year: form.defense_year ? Number(form.defense_year) : undefined,
       language: form.language.trim() || undefined,
-      supervisor: form.supervisor.trim() || undefined,
     }),
-    [form],
+    [form, publication],
   )
 
   const move = (to: number) => {
@@ -198,7 +234,7 @@ export default function DepotCreation() {
     try {
       const payload = { title: form.title.trim(), description: form.description.trim(), category_id: form.category_id, tags: form.tags, ...academic }
       if (depotId) await updateDepot(depotId, payload)
-      else setDepotId((await createDepot({ ...payload, status: "DRAFT" })).depot_id)
+      else setDepotId((await createDepot({ ...payload, status: "DRAFT", kind })).depot_id)
       return true
     } catch (err) {
       setError(apiMessage(err, "L'enregistrement a échoué. Réessayez."))
@@ -209,14 +245,14 @@ export default function DepotCreation() {
   }
 
   const next = async () => {
-    const found = check(step, form, documents.length)
+    const found = check(stepId, kind, form, documents.length)
     if (Object.keys(found).length > 0) {
       setErrors(found)
       setError("Complétez les champs marqués d'une étoile rouge.")
       return
     }
     // The draft exists from the first step on: leaving the page loses nothing.
-    if (step <= 1 && !(await save())) return
+    if ((stepId === "work" || stepId === "path") && !(await save())) return
     move(step + 1)
   }
 
@@ -272,7 +308,7 @@ export default function DepotCreation() {
     setBusy(true)
     try {
       await submitDepotForReview(depotId)
-      toast.success("Votre mémoire est envoyé, nous le vérifions.")
+      toast.success(publication ? "Votre publication est envoyée, nous la vérifions." : "Votre mémoire est envoyé, nous le vérifions.")
       navigate("/mon-compte?onglet=memoires")
     } catch (err) {
       setError(apiMessage(err, "L'envoi a échoué. Réessayez."))
@@ -306,13 +342,46 @@ export default function DepotCreation() {
   const categoryName = categories.find((category) => String(category.category_id) === form.category_id)?.name
   const proofCount = proofs.data?.length ?? 0
 
+  if (!depotId && !chosen) {
+    const options: { kind: Kind; param: string; title: string; text: string }[] = [
+      { kind: "THESIS", param: "memoire", title: "Un mémoire de master", text: "Votre mémoire soutenu, en technologies. Nous vérifions votre travail avant de le publier." },
+      { kind: "PUBLICATION", param: "publication", title: "Une publication de recherche", text: "Un article ou un papier de recherche, avec ou sans université, rattaché à une unité de recherche." },
+    ]
+    return (
+      <div className="mx-auto max-w-2xl px-5 py-6 sm:px-8 sm:py-8">
+        <Link to="/mon-compte?onglet=memoires" className="text-sm text-muted-foreground transition-colors hover:text-foreground">← Mes dépôts</Link>
+        <h1 className="mt-2 mb-2 text-[1.7rem] sm:text-3xl">Que souhaitez-vous déposer ?</h1>
+        <p className="mb-6 text-muted-foreground">Dans les deux cas, notre équipe relit le travail avant de le publier.</p>
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {options.map((option) => (
+            <li key={option.kind}>
+              <button
+                type="button"
+                onClick={() => {
+                  setChosen(option.kind)
+                  setParams({ type: option.param }, { replace: true })
+                }}
+                className="flex h-full w-full flex-col items-start gap-2 rounded-2xl border border-border bg-card p-5 text-left transition-[border-color,transform] duration-200 hover:border-primary active:scale-[0.98]"
+              >
+                <span className="text-lg font-semibold">{option.title}</span>
+                <span className="text-sm text-muted-foreground">{option.text}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
   return (
     <div className="mx-auto max-w-2xl px-5 py-6 sm:px-8 sm:py-8">
       <Link to="/mon-compte?onglet=memoires" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-        ← Mes mémoires
+        ← Mes dépôts
       </Link>
-      <h1 className="mt-2 mb-5 text-[1.7rem] sm:text-3xl">{params.get("id") ? "Modifier mon mémoire" : "Déposer un mémoire"}</h1>
-      <Stepper current={step} />
+      <h1 className="mt-2 mb-5 text-[1.7rem] sm:text-3xl">
+        {params.get("id") ? (publication ? "Modifier ma publication" : "Modifier mon mémoire") : publication ? "Déposer une publication" : "Déposer un mémoire"}
+      </h1>
+      <Stepper current={step} labels={labels} />
 
       <div className="relative overflow-hidden">
         <AnimatePresence mode="wait" custom={direction} initial={false}>
@@ -327,7 +396,7 @@ export default function DepotCreation() {
           >
             {error && <FormNotice>{error}</FormNotice>}
 
-            {step === 0 && (
+            {stepId === "work" && (
               <>
                 <p className="text-sm text-muted-foreground">
                   Les champs marqués d'une <span className="font-semibold text-destructive">*</span> sont obligatoires.
@@ -359,7 +428,35 @@ export default function DepotCreation() {
               </>
             )}
 
-            {step === 1 && (
+            {stepId === "path" && publication && (
+              <>
+                <Field label="Unité de recherche" required error={errors.research_unit} hint="Votre laboratoire, centre ou institut de recherche. Un rattachement à une université n'est pas obligatoire.">
+                  {(id) => <Input id={id} required value={form.research_unit} onChange={text("research_unit")} maxLength={255} placeholder="Laboratoire de cybersécurité…" aria-invalid={!!errors.research_unit} className="h-11 text-base" />}
+                </Field>
+                <div className="grid gap-6 sm:grid-cols-2">
+                  <Field label="Année de publication" required error={errors.defense_year}>
+                    {(id) => <Input id={id} required inputMode="numeric" maxLength={4} placeholder="2024" value={form.defense_year} onChange={text("defense_year")} aria-invalid={!!errors.defense_year} className="h-11 text-base" />}
+                  </Field>
+                  <Field label="Langue" required error={errors.language}>
+                    {(id) => (
+                      <select id={id} required value={form.language} onChange={(event) => set("language", event.target.value)} className={cn(selectClass, errors.language ? "border-destructive" : "border-input")}>
+                        {[...new Set([...LANGUAGES, form.language].filter(Boolean))].map((language) => (
+                          <option key={language} value={language}>{language}</option>
+                        ))}
+                      </select>
+                    )}
+                  </Field>
+                </div>
+                <Field label="Revue ou conférence" hint="Facultatif. Là où le travail a paru ou sera présenté.">
+                  {(id) => <Input id={id} value={form.venue} onChange={text("venue")} maxLength={255} className="h-11 text-base" />}
+                </Field>
+                <Field label="DOI" error={errors.doi} hint="Facultatif. Par exemple 10.1000/xyz123, ou son lien doi.org.">
+                  {(id) => <Input id={id} value={form.doi} onChange={text("doi")} maxLength={255} placeholder="10.1000/xyz123" aria-invalid={!!errors.doi} className="h-11 text-base" />}
+                </Field>
+              </>
+            )}
+
+            {stepId === "path" && !publication && (
               <>
                 <Field label="Établissement" required error={errors.institution} hint="Le vôtre n'est pas dans la liste ? Tapez son nom dans la recherche, puis « Ajouter ».">
                   {(id) => (
@@ -397,14 +494,14 @@ export default function DepotCreation() {
               </>
             )}
 
-            {step === 2 && (
+            {stepId === "text" && (
               <>
                 <div>
                   <h2 className="text-xl">
                     Le texte intégral <span aria-hidden className="text-destructive">*</span>
                     <span className="sr-only"> (obligatoire)</span>
                   </h2>
-                  <p className="mt-1 text-muted-foreground">Ajoutez votre mémoire au format PDF. Il sera réservé aux membres connectés.</p>
+                  <p className="mt-1 text-muted-foreground">Ajoutez {publication ? "votre publication" : "votre mémoire"} au format PDF. Le texte intégral sera réservé aux membres connectés.</p>
                 </div>
                 <input ref={fileInput} type="file" accept="application/pdf,.pdf" multiple hidden onChange={onPick} />
                 <button
@@ -452,7 +549,7 @@ export default function DepotCreation() {
               </>
             )}
 
-            {step === 3 && (
+            {stepId === "proofs" && (
               <>
                 <div>
                   <h2 className="text-xl">
@@ -507,7 +604,7 @@ export default function DepotCreation() {
               </>
             )}
 
-            {step === LAST_STEP && (
+            {stepId === "send" && (
               <>
                 <h2 className="text-2xl">{readiness.data?.ready ? "Tout est prêt" : readiness.data ? "Il manque encore quelque chose" : "Vérification…"}</h2>
                 {readiness.data && !readiness.data.ready && (
@@ -525,16 +622,20 @@ export default function DepotCreation() {
                   <dd className="font-medium">{form.title}</dd>
                   <dt className="text-muted-foreground">Domaine</dt>
                   <dd className="font-medium">{categoryName ?? "—"}</dd>
-                  <dt className="text-muted-foreground">Établissement</dt>
-                  <dd className="font-medium">{form.institution || "—"}</dd>
-                  <dt className="text-muted-foreground">Soutenance</dt>
-                  <dd className="font-medium">{[form.defense_year, form.language].filter(Boolean).join(" · ")}</dd>
+                  <dt className="text-muted-foreground">{publication ? "Unité de recherche" : "Établissement"}</dt>
+                  <dd className="font-medium">{(publication ? form.research_unit : form.institution) || "—"}</dd>
+                  <dt className="text-muted-foreground">{publication ? "Publication" : "Soutenance"}</dt>
+                  <dd className="font-medium">{[form.defense_year, form.language, publication ? form.venue : ""].filter(Boolean).join(" · ")}</dd>
                   <dt className="text-muted-foreground">Texte intégral</dt>
                   <dd className="font-medium">{documents.length > 0 ? documents.map((doc) => doc.filename).join(", ") : "Aucun fichier"}</dd>
-                  <dt className="text-muted-foreground">Justificatifs</dt>
-                  <dd className="font-medium">{proofCount > 0 ? `${proofCount} ajouté${proofCount > 1 ? "s" : ""}` : "Aucun pour l'instant"}</dd>
+                  {!publication && (
+                    <>
+                      <dt className="text-muted-foreground">Justificatifs</dt>
+                      <dd className="font-medium">{proofCount > 0 ? `${proofCount} ajouté${proofCount > 1 ? "s" : ""}` : "Aucun pour l'instant"}</dd>
+                    </>
+                  )}
                 </dl>
-                {readiness.data?.ready && <p className="text-muted-foreground">Notre équipe relit votre mémoire avant de le publier. Vous serez prévenu par e-mail.</p>}
+                {readiness.data?.ready && <p className="text-muted-foreground">Notre équipe relit {publication ? "votre publication" : "votre mémoire"} avant de la publier. Vous serez prévenu par e-mail.</p>}
               </>
             )}
           </m.div>
@@ -547,9 +648,9 @@ export default function DepotCreation() {
             Retour
           </Button>
         )}
-        {step < LAST_STEP ? (
+        {step < lastStep ? (
           <Button size="lg" className="flex-1" onClick={next} disabled={busy}>
-            {busy ? "…" : step === 3 && proofCount === 0 ? "Passer cette étape" : "Continuer"}
+            {busy ? "…" : stepId === "proofs" && proofCount === 0 ? "Passer cette étape" : "Continuer"}
           </Button>
         ) : (
           <Button size="lg" variant="accent" className="flex-1" onClick={submit} disabled={busy || !readiness.data?.ready}>
