@@ -263,12 +263,24 @@ export default function AdminDepotReview() {
 
           <AdminCard title="La soumission">
             <dl className="grid grid-cols-2 gap-x-4 gap-y-4">
-              <Field label="Niveau">{levelLabel(depot.level)}</Field>
-              <Field label="Année de soutenance">{depot.defense_year}</Field>
+              <Field label="Type">{depot.kind === "PUBLICATION" ? "Publication de recherche" : "Mémoire de master"}</Field>
+              {depot.kind === "PUBLICATION" ? (
+                <>
+                  <Field label="Année">{depot.defense_year}</Field>
+                  <div className="col-span-2"><Field label="Unité de recherche">{depot.research_unit}</Field></div>
+                  <Field label="Revue ou conférence">{depot.venue}</Field>
+                  <Field label="DOI">{depot.doi}</Field>
+                </>
+              ) : (
+                <>
+                  <Field label="Niveau">{levelLabel(depot.level)}</Field>
+                  <Field label="Année de soutenance">{depot.defense_year}</Field>
               <div className="col-span-2"><Field label="Établissement">{depot.institution}{depot.institution_type ? <span className="font-normal text-muted-foreground"> · {institutionTypeLabel(depot.institution_type)}</span> : null}</Field></div>
               {depot.discipline && <Field label="Discipline">{depot.discipline}</Field>}
+                </>
+              )}
               <Field label="Langue">{depot.language}</Field>
-              <div className="col-span-2"><Field label="Direction de recherche">{depot.supervisor}</Field></div>
+              {depot.kind !== "PUBLICATION" && <div className="col-span-2"><Field label="Direction de recherche">{depot.supervisor}</Field></div>}
               <Field label="Domaine">{depot.category?.name}</Field>
               <Field label="Documents">{depot.documents?.length ? `${depot.documents.length} (${formatSize(depot.total_size)})` : 'Aucun'}</Field>
             </dl>
