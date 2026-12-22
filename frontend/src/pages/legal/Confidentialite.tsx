@@ -17,7 +17,7 @@ export default function Confidentialite() {
         <ul>
           <li>Votre compte : prénom, nom, adresse e-mail et mot de passe. Le mot de passe est chiffré : personne ne peut le lire.</li>
           <li>Votre profil, si vous le remplissez : pays, date de naissance, présentation, liens et photo.</li>
-          <li>Vos mémoires : leur description, leurs fichiers, l'établissement, la discipline, l'année et l'encadrement.</li>
+          <li>Vos mémoires : leur description, leurs fichiers, l'établissement, l'année et l'encadrement.</li>
           <li>Vos justificatifs : pièce d'identité, preuve d'inscription et preuve du travail.</li>
           <li>Vos commentaires, vos signalements et les messages que vous envoyez à un auteur.</li>
         </ul>
