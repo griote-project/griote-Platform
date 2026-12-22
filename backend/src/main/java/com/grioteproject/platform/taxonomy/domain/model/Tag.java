@@ -20,6 +20,9 @@ public class Tag {
 
     private String slug;
 
+    /** The member who added it, until an admin reviews it; null for what the team created. */
+    private Long proposedBy;
+
     @Builder.Default
     private Instant createdAt = Instant.now();
 

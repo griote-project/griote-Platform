@@ -7,17 +7,19 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 import static com.grioteproject.platform.shared.persistence.JdbcValues.at;
 import static com.grioteproject.platform.shared.persistence.JdbcValues.instant;
+import static com.grioteproject.platform.shared.persistence.JdbcValues.longOrNull;
 
 @Component
 class JdbcCategoryStore implements CategoryStore {
 
-    private static final String COLUMNS = "id, name, slug, description, color, created_at, updated_at";
+    private static final String COLUMNS = "id, name, slug, description, color, proposed_by, created_at, updated_at";
 
     private static final RowMapper<Category> ROW = (row, number) -> Category.builder()
             .id(row.getLong("id"))
@@ -25,6 +27,7 @@ class JdbcCategoryStore implements CategoryStore {
             .slug(row.getString("slug"))
             .description(row.getString("description"))
             .color(row.getString("color"))
+            .proposedBy(longOrNull(row, "proposed_by"))
             .createdAt(instant(row, "created_at"))
             .updatedAt(instant(row, "updated_at"))
             .build();
@@ -68,21 +71,30 @@ class JdbcCategoryStore implements CategoryStore {
     public Category save(Category category) {
         if (category.getId() == null) {
             Long id = jdbc.sql("""
-                    INSERT INTO categories (name, slug, description, color, created_at, updated_at)
-                    VALUES (:name, :slug, :description, :color, :createdAt, :updatedAt) RETURNING id""")
+                    INSERT INTO categories (name, slug, description, color, proposed_by, created_at, updated_at)
+                    VALUES (:name, :slug, :description, :color, :proposedBy, :createdAt, :updatedAt) RETURNING id""")
                     .param("name", category.getName()).param("slug", category.getSlug())
                     .param("description", category.getDescription()).param("color", category.getColor())
+                    .param("proposedBy", category.getProposedBy())
                     .param("createdAt", at(category.getCreatedAt())).param("updatedAt", at(category.getUpdatedAt()))
                     .query(Long.class).single();
             return category.toBuilder().id(id).build();
         }
         jdbc.sql("""
                 UPDATE categories SET name = :name, slug = :slug, description = :description, color = :color,
-                       updated_at = :updatedAt WHERE id = :id""")
+                       proposed_by = :proposedBy, updated_at = :updatedAt WHERE id = :id""")
                 .param("name", category.getName()).param("slug", category.getSlug())
                 .param("description", category.getDescription()).param("color", category.getColor())
+                .param("proposedBy", category.getProposedBy())
                 .param("updatedAt", at(category.getUpdatedAt())).param("id", category.getId()).update();
         return category.toBuilder().build();
+    }
+
+    @Override
+    public long countProposedSince(Long accountId, Instant since) {
+        // Served by categories_proposed_by_idx.
+        return jdbc.sql("SELECT count(*) FROM categories WHERE proposed_by = :account AND created_at >= :since")
+                .param("account", accountId).param("since", at(since)).query(Long.class).single();
     }
 
     @Override

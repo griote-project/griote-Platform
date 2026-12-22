@@ -58,6 +58,11 @@ public class InMemoryCategoryStore implements CategoryStore {
     }
 
     @Override
+    public long countProposedSince(Long accountId, java.time.Instant since) {
+        return rows.values().stream().filter(row -> accountId.equals(row.getProposedBy()) && !row.getCreatedAt().isBefore(since)).count();
+    }
+
+    @Override
     public void delete(Long id) {
         rows.remove(id);
     }

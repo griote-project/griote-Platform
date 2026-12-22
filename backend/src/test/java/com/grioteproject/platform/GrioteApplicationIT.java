@@ -144,6 +144,23 @@ class GrioteApplicationIT extends PostgresIT {
     }
 
     @Test
+    @DisplayName("a member can propose a field or a keyword but not manage them, and a visitor can do neither")
+    void membersProposeTaxonomy() throws Exception {
+        account("member@example.com", Role.USER);
+        String member = "Bearer " + login("member@example.com");
+        String body = "{\"name\":\"Informatique quantique\"}";
+
+        mvc.perform(post("/api/categories/proposals").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/categories").header("Authorization", member).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/categories/proposals").header("Authorization", member).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.proposed").value(true));
+        mvc.perform(post("/api/tags/proposals").header("Authorization", member).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Rust\"}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.proposed").value(true));
+    }
+
+    @Test
     @DisplayName("a failed sign-in is refused, recorded as a request, and not as a sign-in")
     void failedLogin() throws Exception {
         account("member@example.com", Role.USER);

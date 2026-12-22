@@ -7,9 +7,12 @@ import com.grioteproject.platform.taxonomy.api.dto.TagRequest;
 import com.grioteproject.platform.taxonomy.api.dto.TagResponse;
 import com.grioteproject.platform.taxonomy.application.TaxonomyService;
 
+import com.grioteproject.platform.shared.security.CurrentAccount;
+
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -21,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Reading is public; every write is the back office's. */
+/** Reading is public; every write is the back office's, except that a signed-in member may propose an addition. */
 @RestController
 public class TaxonomyController {
 
@@ -41,6 +44,12 @@ public class TaxonomyController {
     @ResponseStatus(HttpStatus.CREATED)
     public CategoryResponse createCategory(@Valid @RequestBody CategoryRequest request) {
         return CategoryResponse.of(taxonomy.createCategory(request.toChanges()));
+    }
+
+    @PostMapping("/api/categories/proposals")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CategoryResponse proposeCategory(@Valid @RequestBody TagRequest request, Authentication authentication) {
+        return CategoryResponse.of(taxonomy.proposeCategory(CurrentAccount.id(authentication), request.name()));
     }
 
     @PatchMapping("/api/categories/{id}")
@@ -66,6 +75,12 @@ public class TaxonomyController {
     @ResponseStatus(HttpStatus.CREATED)
     public TagResponse createTag(@Valid @RequestBody TagRequest request) {
         return TagResponse.of(taxonomy.createTag(request.name()));
+    }
+
+    @PostMapping("/api/tags/proposals")
+    @ResponseStatus(HttpStatus.CREATED)
+    public TagResponse proposeTag(@Valid @RequestBody TagRequest request, Authentication authentication) {
+        return TagResponse.of(taxonomy.proposeTag(CurrentAccount.id(authentication), request.name()));
     }
 
     @PatchMapping("/api/tags/{id}")

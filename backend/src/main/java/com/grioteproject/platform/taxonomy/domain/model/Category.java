@@ -25,6 +25,9 @@ public class Category {
     /** A hex colour such as #C48B1A, for the badge the interface draws. */
     private String color;
 
+    /** The member who added it, until an admin reviews it; null for what the team created. */
+    private Long proposedBy;
+
     @Builder.Default
     private Instant createdAt = Instant.now();
 

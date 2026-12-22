@@ -33,6 +33,48 @@ class TaxonomyServiceTest {
     }
 
     @Test
+    @DisplayName("a member's new field is created as proposed, an existing one is returned as it is, and an admin edit reviews it")
+    void membersProposeACategory() {
+        Category existing = taxonomy.createCategory(new CategoryChanges("Cybersécurité", null, null));
+
+        assertThat(taxonomy.proposeCategory(7L, " cybersécurité ").getId()).isEqualTo(existing.getId());
+        assertThat(categories.stored(existing.getId()).getProposedBy()).isNull();
+
+        Category proposed = taxonomy.proposeCategory(7L, "Quantique");
+        assertThat(categories.stored(proposed.getId()).getProposedBy()).isEqualTo(7L);
+        assertThat(categories.stored(proposed.getId()).getSlug()).isEqualTo("quantique");
+
+        taxonomy.updateCategory(proposed.getId(), new CategoryChanges("Informatique quantique", null, null));
+        assertThat(categories.stored(proposed.getId()).getProposedBy()).isNull();
+    }
+
+    @Test
+    @DisplayName("a member's new keyword is created as proposed, renaming it reviews it")
+    void membersProposeATag() {
+        Tag proposed = taxonomy.proposeTag(7L, "Rust");
+        assertThat(tags.stored(proposed.getId()).getProposedBy()).isEqualTo(7L);
+        assertThat(taxonomy.proposeTag(8L, "rust").getId()).isEqualTo(proposed.getId());
+
+        taxonomy.renameTag(proposed.getId(), "Rust lang");
+        assertThat(tags.stored(proposed.getId()).getProposedBy()).isNull();
+        assertThatThrownBy(() -> taxonomy.proposeTag(7L, " ")).isInstanceOf(BadRequestException.class);
+    }
+
+    @Test
+    @DisplayName("a member cannot add more than ten new fields and ten new keywords a day")
+    void proposalsAreBounded() {
+        for (int i = 0; i < TaxonomyServiceImpl.PROPOSALS_PER_DAY; i++) {
+            taxonomy.proposeCategory(7L, "Domaine " + i);
+            taxonomy.proposeTag(7L, "mot " + i);
+        }
+
+        assertThatThrownBy(() -> taxonomy.proposeCategory(7L, "Un de trop")).isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> taxonomy.proposeTag(7L, "un de trop")).isInstanceOf(BadRequestException.class);
+        assertThat(taxonomy.proposeCategory(7L, "Domaine 3").getName()).isEqualTo("Domaine 3");
+        assertThat(taxonomy.proposeCategory(8L, "Autre membre").getName()).isEqualTo("Autre membre");
+    }
+
+    @Test
     @DisplayName("a category needs a name and a colour in the #RRGGBB form")
     void validatesACategory() {
         assertThatThrownBy(() -> taxonomy.createCategory(new CategoryChanges(" ", null, null))).isInstanceOf(BadRequestException.class);

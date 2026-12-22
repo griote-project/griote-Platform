@@ -19,6 +19,15 @@ public interface TaxonomyService {
     /** Content that used the category keeps existing, without one. */
     void deleteCategory(Long id);
 
+    /**
+     * What a member adds when their field is not in the list: the category with that name if one exists, else a
+     * new one marked as proposed. A member adds a limited number a day.
+     */
+    Category proposeCategory(Long accountId, String name);
+
+    /** Same as {@link #proposeCategory} for a keyword. */
+    Tag proposeTag(Long accountId, String name);
+
     List<Tag> listTags();
 
     Tag createTag(String name);

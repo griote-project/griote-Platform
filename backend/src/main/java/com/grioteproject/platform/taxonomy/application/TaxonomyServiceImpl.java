@@ -21,6 +21,9 @@ import java.util.stream.Collectors;
 public class TaxonomyServiceImpl implements TaxonomyService {
     private static final Pattern COLOR = Pattern.compile("#[0-9a-fA-F]{6}");
 
+    /** A member who adds a field or a keyword for every thesis cannot flood the lists. */
+    static final int PROPOSALS_PER_DAY = 10;
+
     private final CategoryStore categories;
     private final TagStore tags;
 
@@ -48,6 +51,28 @@ public class TaxonomyServiceImpl implements TaxonomyService {
     }
 
     @Override
+    public Category proposeCategory(Long accountId, String name) {
+        String clean = name(name, 100, "Le nom du domaine est obligatoire.");
+        return categories.findByName(clean).orElseGet(() -> {
+            checkDailyLimit(categories.countProposedSince(accountId, since()));
+            return categories.save(Category.builder().name(clean)
+                    .slug(Slugs.uniqueFrom(clean, slug -> categories.findBySlug(slug).isPresent()))
+                    .proposedBy(accountId).build());
+        });
+    }
+
+    @Override
+    public Tag proposeTag(Long accountId, String name) {
+        String clean = name(name, 50, "Le mot-clé est obligatoire.");
+        return tags.findByName(clean).orElseGet(() -> {
+            checkDailyLimit(tags.countProposedSince(accountId, since()));
+            return tags.save(Tag.builder().name(clean)
+                    .slug(Slugs.uniqueFrom(clean, slug -> tags.findBySlug(slug).isPresent()))
+                    .proposedBy(accountId).build());
+        });
+    }
+
+    @Override
     public Category updateCategory(Long id, CategoryChanges changes) {
         Category category = requireCategory(id);
         if (changes.name() != null) {
@@ -63,6 +88,7 @@ public class TaxonomyServiceImpl implements TaxonomyService {
         }
         if (changes.description() != null) category.setDescription(blankToNull(changes.description()));
         if (changes.color() != null) category.setColor(color(changes.color()));
+        category.setProposedBy(null);
         category.setUpdatedAt(Instant.now());
         return categories.save(category);
     }
@@ -99,6 +125,7 @@ public class TaxonomyServiceImpl implements TaxonomyService {
             tag.setSlug(Slugs.uniqueFrom(clean, slug -> tags.findBySlug(slug).filter(other -> !other.getId().equals(id)).isPresent()));
         }
         tag.setName(clean);
+        tag.setProposedBy(null);
         tag.setUpdatedAt(Instant.now());
         return tags.save(tag);
     }
@@ -149,6 +176,17 @@ public class TaxonomyServiceImpl implements TaxonomyService {
     public Map<Long, Tag> findTags(Collection<Long> ids) {
         if (ids.isEmpty()) return Map.of();
         return tags.findAllById(ids).stream().collect(Collectors.toMap(Tag::getId, Function.identity()));
+    }
+
+    private static Instant since() {
+        return Instant.now().minus(java.time.Duration.ofDays(1));
+    }
+
+    private static void checkDailyLimit(long proposedToday) {
+        if (proposedToday >= PROPOSALS_PER_DAY) {
+            throw new BadRequestException("Vous avez déjà ajouté " + PROPOSALS_PER_DAY
+                    + " éléments aujourd'hui. Choisissez dans la liste ou écrivez-nous.");
+        }
     }
 
     private Tag requireTag(Long id) {

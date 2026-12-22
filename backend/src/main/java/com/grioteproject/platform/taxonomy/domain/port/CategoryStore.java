@@ -24,4 +24,7 @@ public interface CategoryStore {
     Category save(Category category);
 
     void delete(Long id);
+
+    /** How many a member added since this instant: the bound on what one account can propose in a day. */
+    long countProposedSince(Long accountId, java.time.Instant since);
 }

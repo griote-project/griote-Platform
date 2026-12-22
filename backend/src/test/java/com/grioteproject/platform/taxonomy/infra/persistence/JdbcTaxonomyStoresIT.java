@@ -1,5 +1,7 @@
 package com.grioteproject.platform.taxonomy.infra.persistence;
 
+import com.grioteproject.platform.account.domain.model.Account;
+import com.grioteproject.platform.account.domain.port.AccountStore;
 import com.grioteproject.platform.support.PostgresIT;
 import com.grioteproject.platform.taxonomy.domain.model.Category;
 import com.grioteproject.platform.taxonomy.domain.model.Tag;
@@ -12,6 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -24,6 +28,8 @@ class JdbcTaxonomyStoresIT extends PostgresIT {
     private CategoryStore categories;
     @Autowired
     private TagStore tags;
+    @Autowired
+    private AccountStore accounts;
 
     private Category category(String name, String slug) {
         return categories.save(Category.builder().name(name).slug(slug).description("d").color("#112233").build());
@@ -119,5 +125,27 @@ class JdbcTaxonomyStoresIT extends PostgresIT {
 
         tags.delete(saved.getId());
         assertThat(tags.findById(saved.getId())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("who proposed a category or a tag is kept, counted per account over a period, and cleared on review")
+    void proposalsAreCounted() {
+        Long member = accounts.save(Account.builder().email("p@example.com").passwordHash("x").firstName("A").lastName("B").build()).getId();
+        Instant dayAgo = Instant.now().minus(1, ChronoUnit.DAYS);
+
+        categories.save(Category.builder().name("Quantique").slug("quantique").proposedBy(member).build());
+        Category old = categories.save(Category.builder().name("Ancien").slug("ancien").proposedBy(member)
+                .createdAt(Instant.now().minus(3, ChronoUnit.DAYS)).build());
+        categories.save(Category.builder().name("De l'équipe").slug("equipe").build());
+        Tag tag = tags.save(Tag.builder().name("Rust").slug("rust").proposedBy(member).build());
+
+        assertThat(categories.countProposedSince(member, dayAgo)).isEqualTo(1);
+        assertThat(tags.countProposedSince(member, dayAgo)).isEqualTo(1);
+        assertThat(categories.findById(old.getId()).orElseThrow().getProposedBy()).isEqualTo(member);
+
+        tag.setProposedBy(null);
+        tags.save(tag);
+        assertThat(tags.findById(tag.getId()).orElseThrow().getProposedBy()).isNull();
+        assertThat(tags.countProposedSince(member, dayAgo)).isZero();
     }
 }

@@ -7,22 +7,25 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 import static com.grioteproject.platform.shared.persistence.JdbcValues.at;
 import static com.grioteproject.platform.shared.persistence.JdbcValues.instant;
+import static com.grioteproject.platform.shared.persistence.JdbcValues.longOrNull;
 
 @Component
 class JdbcTagStore implements TagStore {
 
-    private static final String COLUMNS = "id, name, slug, created_at, updated_at";
+    private static final String COLUMNS = "id, name, slug, proposed_by, created_at, updated_at";
 
     private static final RowMapper<Tag> ROW = (row, number) -> Tag.builder()
             .id(row.getLong("id"))
             .name(row.getString("name"))
             .slug(row.getString("slug"))
+            .proposedBy(longOrNull(row, "proposed_by"))
             .createdAt(instant(row, "created_at"))
             .updatedAt(instant(row, "updated_at"))
             .build();
@@ -66,17 +69,24 @@ class JdbcTagStore implements TagStore {
     public Tag save(Tag tag) {
         if (tag.getId() == null) {
             Long id = jdbc.sql("""
-                    INSERT INTO tags (name, slug, created_at, updated_at)
-                    VALUES (:name, :slug, :createdAt, :updatedAt) RETURNING id""")
-                    .param("name", tag.getName()).param("slug", tag.getSlug())
+                    INSERT INTO tags (name, slug, proposed_by, created_at, updated_at)
+                    VALUES (:name, :slug, :proposedBy, :createdAt, :updatedAt) RETURNING id""")
+                    .param("name", tag.getName()).param("slug", tag.getSlug()).param("proposedBy", tag.getProposedBy())
                     .param("createdAt", at(tag.getCreatedAt())).param("updatedAt", at(tag.getUpdatedAt()))
                     .query(Long.class).single();
             return tag.toBuilder().id(id).build();
         }
-        jdbc.sql("UPDATE tags SET name = :name, slug = :slug, updated_at = :updatedAt WHERE id = :id")
-                .param("name", tag.getName()).param("slug", tag.getSlug())
+        jdbc.sql("UPDATE tags SET name = :name, slug = :slug, proposed_by = :proposedBy, updated_at = :updatedAt WHERE id = :id")
+                .param("name", tag.getName()).param("slug", tag.getSlug()).param("proposedBy", tag.getProposedBy())
                 .param("updatedAt", at(tag.getUpdatedAt())).param("id", tag.getId()).update();
         return tag.toBuilder().build();
+    }
+
+    @Override
+    public long countProposedSince(Long accountId, Instant since) {
+        // Served by tags_proposed_by_idx.
+        return jdbc.sql("SELECT count(*) FROM tags WHERE proposed_by = :account AND created_at >= :since")
+                .param("account", accountId).param("since", at(since)).query(Long.class).single();
     }
 
     @Override

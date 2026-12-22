@@ -63,6 +63,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/articles/*").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/comments/reported").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/api/comments/*/dismiss-reports").hasRole("ADMIN")
+                // A member who does not find their field or keyword adds it; the back office reviews what was added.
+                .requestMatchers(HttpMethod.POST, "/api/categories/proposals", "/api/tags/proposals").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/categories", "/api/tags").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/api/categories/*", "/api/tags/*").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/categories/*", "/api/tags/*").hasRole("ADMIN")
