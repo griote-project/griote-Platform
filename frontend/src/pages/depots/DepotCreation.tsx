@@ -1,21 +1,25 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react"
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 import { AnimatePresence, m } from "motion/react"
 import { toast } from "sonner"
 
 import { Field, FormNotice } from "@/components/auth/fields"
-import { Check, Page, Trash, Upload } from "@/components/icons"
+import { InstitutionField } from "@/components/depot/InstitutionField"
+import { SearchSelect } from "@/components/depot/SearchSelect"
+import { TagPicker } from "@/components/depot/TagPicker"
+import { Check, Trash, Upload } from "@/components/icons"
 import { EASE } from "@/components/motion/primitives"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { useCategories, useTags } from "@/hooks/useContent"
+import { useCategories, useInstitutions, useTags } from "@/hooks/useContent"
 import { usePageMeta } from "@/hooks/usePageMeta"
 import { apiMessage } from "@/lib/errors"
 import { formatSize } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { Depot } from "@/services/admin.service"
+import { proposeCategory } from "@/services/category.service"
 import {
   addDepotProof,
   createDepot,
@@ -29,9 +33,15 @@ import {
   uploadDepotDocument,
   type AcademicFields,
 } from "@/services/depot.service"
+import { proposeTag } from "@/services/tag.service"
+import type { InstitutionType } from "@/types/institution"
 import type { ProofKind } from "@/types/proof"
 
 const steps = ["Le mémoire", "Le parcours", "Le texte", "Justificatifs", "Envoi"]
+const LAST_STEP = steps.length - 1
+
+const LANGUAGES = ["Français", "Anglais"]
+const FIRST_YEAR = 1950
 
 const proofKinds: { kind: ProofKind; title: string; help: string }[] = [
   { kind: "IDENTITY", title: "Pièce d'identité", help: "Carte d'identité, passeport ou carte consulaire." },
@@ -44,22 +54,22 @@ interface FormState {
   description: string
   category_id: string
   tags: string[]
-  institution_type: "" | "PUBLIC" | "PRIVATE"
   institution: string
-  discipline: string
+  institution_type: "" | InstitutionType
   defense_year: string
   language: string
   supervisor: string
 }
+
+type Errors = Partial<Record<keyof FormState | "document", string>>
 
 const empty: FormState = {
   title: "",
   description: "",
   category_id: "",
   tags: [],
-  institution_type: "",
   institution: "",
-  discipline: "",
+  institution_type: "",
   defense_year: "",
   language: "Français",
   supervisor: "",
@@ -71,42 +81,31 @@ function fromDepot(depot: Depot): FormState {
     description: depot.description ?? "",
     category_id: depot.category_id ? String(depot.category_id) : "",
     tags: depot.tags?.map((tag) => String(tag.tag_id)) ?? [],
-    institution_type: depot.institution_type ?? "",
     institution: depot.institution ?? "",
-    discipline: depot.discipline ?? "",
+    institution_type: depot.institution_type ?? "",
     defense_year: depot.defense_year ? String(depot.defense_year) : "",
     language: depot.language ?? "Français",
     supervisor: depot.supervisor ?? "",
   }
 }
 
-interface ChoiceProps {
-  options: { value: string; label: string }[]
-  value: string
-  onChange: (value: string) => void
-  label: string
-}
-
-function Choice({ options, value, onChange, label }: ChoiceProps) {
-  return (
-    <div role="radiogroup" aria-label={label} className="grid grid-cols-2 gap-2">
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          role="radio"
-          aria-checked={value === option.value}
-          onClick={() => onChange(option.value)}
-          className={cn(
-            "h-12 rounded-lg border text-[0.95rem] font-medium transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.97]",
-            value === option.value ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card hover:border-foreground/40",
-          )}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  )
+/** What stops a step from being left, by field: the form says so next to the field, not in a corner. */
+function check(step: number, form: FormState, documents: number): Errors {
+  const errors: Errors = {}
+  if (step === 0) {
+    if (!form.title.trim()) errors.title = "Donnez un titre à votre mémoire."
+    if (!form.description.trim()) errors.description = "Écrivez un court résumé : il est public."
+    if (!form.category_id) errors.category_id = "Choisissez un domaine, ou ajoutez le vôtre."
+  }
+  if (step === 1) {
+    if (!form.institution) errors.institution = "Choisissez votre établissement, ou ajoutez-le."
+    const year = Number(form.defense_year)
+    if (!/^\d{4}$/.test(form.defense_year)) errors.defense_year = "Indiquez l'année sur quatre chiffres."
+    else if (year < FIRST_YEAR || year > new Date().getFullYear()) errors.defense_year = `Entre ${FIRST_YEAR} et ${new Date().getFullYear()} : seuls les travaux soutenus sont acceptés.`
+    if (!form.language) errors.language = "Choisissez la langue du mémoire."
+  }
+  if (step === 2 && documents === 0) errors.document = "Le texte intégral au format PDF est obligatoire."
+  return errors
 }
 
 function Stepper({ current }: { current: number }) {
@@ -130,6 +129,9 @@ function Stepper({ current }: { current: number }) {
   )
 }
 
+const selectClass =
+  "h-11 w-full rounded-lg border bg-card px-3 text-base outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/20"
+
 export default function DepotCreation() {
   usePageMeta("Déposer un mémoire — Griote Project")
   const navigate = useNavigate()
@@ -139,16 +141,22 @@ export default function DepotCreation() {
   const [step, setStep] = useState(0)
   const [direction, setDirection] = useState(1)
   const [busy, setBusy] = useState(false)
+  const [dragging, setDragging] = useState(false)
   const [error, setError] = useState("")
+  const [errors, setErrors] = useState<Errors>({})
   const fileInput = useRef<HTMLInputElement>(null)
   const proofInput = useRef<HTMLInputElement>(null)
   const pendingProof = useRef<ProofKind | null>(null)
-  const { data: categories = [] } = useCategories()
-  const { data: tags = [] } = useTags()
+  const categoriesQuery = useCategories()
+  const tagsQuery = useTags()
+  const institutionsQuery = useInstitutions()
+  const categories = categoriesQuery.data ?? []
+  const tags = tagsQuery.data ?? []
+  const institutions = institutionsQuery.data ?? []
 
   const existing = useQuery({ queryKey: ["depot", depotId], queryFn: () => getDepotById(depotId!), enabled: !!depotId })
   const proofs = useQuery({ queryKey: ["proofs", depotId], queryFn: () => getDepotProofs(depotId!), enabled: !!depotId && step >= 3 })
-  const readiness = useQuery({ queryKey: ["readiness", depotId, step], queryFn: () => getDepotReadiness(depotId!), enabled: !!depotId && step === 4 })
+  const readiness = useQuery({ queryKey: ["readiness", depotId, step], queryFn: () => getDepotReadiness(depotId!), enabled: !!depotId && step === LAST_STEP })
 
   const loaded = useRef(false)
   useEffect(() => {
@@ -158,15 +166,18 @@ export default function DepotCreation() {
     }
   }, [existing.data])
 
-  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((previous) => ({ ...previous, [key]: value }))
-  const input = (key: keyof FormState) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(key, event.target.value as never)
+  const documents = existing.data?.documents ?? []
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+    setForm((previous) => ({ ...previous, [key]: value }))
+    setErrors((previous) => ({ ...previous, [key]: undefined }))
+  }
+  const text = (key: keyof FormState) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(key, event.target.value as never)
 
   const academic = useMemo<AcademicFields>(
     () => ({
       level: "MASTER",
       institution_type: form.institution_type || undefined,
       institution: form.institution.trim() || undefined,
-      discipline: form.discipline.trim() || undefined,
       defense_year: form.defense_year ? Number(form.defense_year) : undefined,
       language: form.language.trim() || undefined,
       supervisor: form.supervisor.trim() || undefined,
@@ -178,12 +189,11 @@ export default function DepotCreation() {
     setDirection(to > step ? 1 : -1)
     setStep(to)
     setError("")
+    setErrors({})
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
 
   const save = async (): Promise<boolean> => {
-    if (!form.title.trim()) return fail("Donnez un titre à votre mémoire.")
-    if (!form.category_id) return fail("Choisissez un domaine.")
     setBusy(true)
     try {
       const payload = { title: form.title.trim(), description: form.description.trim(), category_id: form.category_id, tags: form.tags, ...academic }
@@ -191,41 +201,54 @@ export default function DepotCreation() {
       else setDepotId((await createDepot({ ...payload, status: "DRAFT" })).depot_id)
       return true
     } catch (err) {
-      return fail(apiMessage(err, "L'enregistrement a échoué. Réessayez."))
+      setError(apiMessage(err, "L'enregistrement a échoué. Réessayez."))
+      return false
     } finally {
       setBusy(false)
     }
   }
 
-  function fail(message: string): false {
-    setError(message)
-    return false
-  }
-
   const next = async () => {
-    if (step === 0) {
-      if (!form.title.trim()) return void fail("Donnez un titre à votre mémoire.")
-      if (!form.category_id) return void fail("Choisissez un domaine.")
+    const found = check(step, form, documents.length)
+    if (Object.keys(found).length > 0) {
+      setErrors(found)
+      setError("Complétez les champs marqués d'une étoile rouge.")
+      return
     }
-    if (step === 1 && !(await save())) return
+    // The draft exists from the first step on: leaving the page loses nothing.
+    if (step <= 1 && !(await save())) return
     move(step + 1)
   }
 
-  const refreshDocuments = () => existing.refetch()
-
-  const addDocuments = async (event: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? [])
-    event.target.value = ""
+  const addDocuments = async (files: File[]) => {
     if (!depotId || files.length === 0) return
+    const pdfs = files.filter((file) => file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"))
+    if (pdfs.length < files.length) setError("Seuls les fichiers PDF sont acceptés pour le texte intégral.")
+    else setError("")
+    if (pdfs.length === 0) return
     setBusy(true)
     try {
-      for (const file of files) await uploadDepotDocument(depotId, file)
-      await refreshDocuments()
+      for (const file of pdfs) await uploadDepotDocument(depotId, file)
+      await existing.refetch()
+      setErrors({})
+      toast.success(pdfs.length > 1 ? "Fichiers ajoutés." : "Fichier ajouté.")
     } catch {
       setError("Un fichier n'a pas pu être envoyé. Vérifiez sa taille et son format.")
     } finally {
       setBusy(false)
     }
+  }
+
+  const onPick = (event: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? [])
+    event.target.value = ""
+    void addDocuments(files)
+  }
+
+  const onDrop = (event: DragEvent<HTMLElement>) => {
+    event.preventDefault()
+    setDragging(false)
+    void addDocuments(Array.from(event.dataTransfer.files))
   }
 
   const addProof = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -258,8 +281,30 @@ export default function DepotCreation() {
     }
   }
 
-  const documents = existing.data?.documents ?? []
-  const toggleTag = (id: string) => set("tags", form.tags.includes(id) ? form.tags.filter((t) => t !== id) : [...form.tags, id])
+  const addCategory = async (name: string) => {
+    try {
+      const created = await proposeCategory(name)
+      await categoriesQuery.refetch()
+      set("category_id", String(created.category_id))
+      toast.success("Domaine ajouté : l'équipe le relira.")
+    } catch (err) {
+      toast.error(apiMessage(err, "Le domaine n'a pas pu être ajouté."))
+    }
+  }
+
+  const addTag = async (name: string) => {
+    try {
+      const created = await proposeTag(name)
+      await tagsQuery.refetch()
+      return created
+    } catch (err) {
+      toast.error(apiMessage(err, "Le mot-clé n'a pas pu être ajouté."))
+      throw err
+    }
+  }
+
+  const categoryName = categories.find((category) => String(category.category_id) === form.category_id)?.name
+  const proofCount = proofs.data?.length ?? 0
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-6 sm:px-8 sm:py-8">
@@ -284,103 +329,119 @@ export default function DepotCreation() {
 
             {step === 0 && (
               <>
-                <Field label="Titre">
-                  {(id) => <Input id={id} value={form.title} onChange={input("title")} maxLength={255} />}
+                <p className="text-sm text-muted-foreground">
+                  Les champs marqués d'une <span className="font-semibold text-destructive">*</span> sont obligatoires.
+                </p>
+                <Field label="Titre" required error={errors.title}>
+                  {(id) => <Input id={id} required value={form.title} onChange={text("title")} maxLength={255} aria-invalid={!!errors.title} className="h-11 text-base" />}
                 </Field>
-                <Field label="Résumé" hint="Ce texte est public : il aide les lecteurs à trouver votre travail.">
-                  {(id) => <Textarea id={id} rows={6} value={form.description} onChange={input("description")} />}
+                <Field label="Résumé" required error={errors.description} hint="Ce texte est public : il aide les lecteurs à trouver votre travail.">
+                  {(id) => <Textarea id={id} required rows={6} value={form.description} onChange={text("description")} aria-invalid={!!errors.description} className="text-base" />}
                 </Field>
-                <Field label="Domaine">
+                <Field label="Domaine" required error={errors.category_id} hint="Le vôtre n'est pas dans la liste ? Tapez-le dans la recherche, puis « Ajouter ».">
                   {(id) => (
-                    <select
+                    <SearchSelect
                       id={id}
                       value={form.category_id}
-                      onChange={(event) => set("category_id", event.target.value)}
-                      className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-ring/20"
-                    >
-                      <option value="">Choisir…</option>
-                      {categories.map((category) => (
-                        <option key={category.category_id} value={category.category_id}>{category.name}</option>
-                      ))}
-                    </select>
+                      options={categories.map((category) => ({ value: String(category.category_id), label: category.name }))}
+                      placeholder="Choisir un domaine"
+                      searchPlaceholder="Chercher un domaine"
+                      addLabel="Ajouter le domaine"
+                      invalid={!!errors.category_id}
+                      onChange={(value) => set("category_id", value)}
+                      onCreate={(name) => void addCategory(name)}
+                    />
                   )}
                 </Field>
-                {tags.length > 0 && (
-                  <fieldset>
-                    <legend className="mb-2 text-sm font-medium">Mots-clés</legend>
-                    <div className="flex flex-wrap gap-2">
-                      {tags.map((tag) => {
-                        const active = form.tags.includes(String(tag.tag_id))
-                        return (
-                          <button
-                            key={tag.tag_id}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => toggleTag(String(tag.tag_id))}
-                            className={cn("rounded-full border px-3.5 py-1.5 text-sm transition-[background-color,color,border-color,transform] duration-200 active:scale-95", active ? "border-ink bg-ink text-white" : "border-input bg-card hover:border-foreground/40")}
-                          >
-                            {tag.name}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </fieldset>
-                )}
+                <Field label="Mots-clés" hint="Facultatif. Jusqu'à huit mots qui décrivent votre travail.">
+                  {() => <TagPicker tags={tags} value={form.tags} onChange={(value) => set("tags", value)} onCreate={addTag} />}
+                </Field>
               </>
             )}
 
             {step === 1 && (
               <>
-                <Field label="Type d'établissement">
-                  {() => <Choice label="Type d'établissement" value={form.institution_type} onChange={(v) => set("institution_type", v as FormState["institution_type"])} options={[{ value: "PUBLIC", label: "Public" }, { value: "PRIVATE", label: "Privé" }]} />}
-                </Field>
-                <Field label="Établissement">
-                  {(id) => <Input id={id} value={form.institution} onChange={input("institution")} />}
-                </Field>
-                <Field label="Discipline">
-                  {(id) => <Input id={id} value={form.discipline} onChange={input("discipline")} placeholder="Génie logiciel, réseaux, science des données…" />}
+                <Field label="Établissement" required error={errors.institution} hint="Le vôtre n'est pas dans la liste ? Tapez son nom dans la recherche, puis « Ajouter ».">
+                  {(id) => (
+                    <InstitutionField
+                      id={id}
+                      institutions={institutions}
+                      value={form.institution}
+                      legacy={existing.data?.institution ? { name: existing.data.institution, type: existing.data.institution_type ?? undefined } : undefined}
+                      invalid={!!errors.institution}
+                      onAdded={() => void institutionsQuery.refetch()}
+                      onChange={({ name, type }) => {
+                        set("institution", name)
+                        set("institution_type", type)
+                      }}
+                    />
+                  )}
                 </Field>
                 <div className="grid gap-6 sm:grid-cols-2">
-                  <Field label="Année de soutenance" hint="Seuls les travaux soutenus sont acceptés.">
-                    {(id) => <Input id={id} inputMode="numeric" maxLength={4} value={form.defense_year} onChange={input("defense_year")} />}
+                  <Field label="Année de soutenance" required error={errors.defense_year} hint="Seuls les travaux soutenus sont acceptés.">
+                    {(id) => <Input id={id} required inputMode="numeric" maxLength={4} placeholder="2024" value={form.defense_year} onChange={text("defense_year")} aria-invalid={!!errors.defense_year} className="h-11 text-base" />}
                   </Field>
-                  <Field label="Langue">
-                    {(id) => <Input id={id} value={form.language} onChange={input("language")} />}
+                  <Field label="Langue" required error={errors.language}>
+                    {(id) => (
+                      <select id={id} required value={form.language} onChange={(event) => set("language", event.target.value)} className={cn(selectClass, errors.language ? "border-destructive" : "border-input")}>
+                        {[...new Set([...LANGUAGES, form.language].filter(Boolean))].map((language) => (
+                          <option key={language} value={language}>{language}</option>
+                        ))}
+                      </select>
+                    )}
                   </Field>
                 </div>
-                <Field label="Direction de recherche">
-                  {(id) => <Input id={id} value={form.supervisor} onChange={input("supervisor")} />}
+                <Field label="Direction de recherche" hint="Facultatif. Le nom de votre directeur ou directrice de mémoire.">
+                  {(id) => <Input id={id} value={form.supervisor} onChange={text("supervisor")} className="h-11 text-base" />}
                 </Field>
               </>
             )}
 
             {step === 2 && (
               <>
-                <p className="text-muted-foreground">Ajoutez le texte intégral au format PDF. Il sera réservé aux membres connectés.</p>
-                <input ref={fileInput} type="file" accept="application/pdf,.pdf,.doc,.docx" multiple hidden onChange={addDocuments} />
+                <div>
+                  <h2 className="text-xl">
+                    Le texte intégral <span aria-hidden className="text-destructive">*</span>
+                    <span className="sr-only"> (obligatoire)</span>
+                  </h2>
+                  <p className="mt-1 text-muted-foreground">Ajoutez votre mémoire au format PDF. Il sera réservé aux membres connectés.</p>
+                </div>
+                <input ref={fileInput} type="file" accept="application/pdf,.pdf" multiple hidden onChange={onPick} />
                 <button
                   type="button"
                   onClick={() => fileInput.current?.click()}
+                  onDragOver={(event) => {
+                    event.preventDefault()
+                    setDragging(true)
+                  }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={onDrop}
                   disabled={busy}
-                  className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-input bg-card px-6 py-10 text-center transition-colors hover:border-primary hover:bg-blue-soft/40 disabled:opacity-60"
+                  className={cn(
+                    "flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed bg-card px-6 py-12 text-center transition-colors hover:border-primary hover:bg-blue-soft/40 disabled:opacity-60",
+                    dragging ? "border-primary bg-blue-soft/40" : errors.document ? "border-destructive" : "border-input",
+                  )}
                 >
-                  <Upload className="size-7 text-primary" />
-                  <span className="font-semibold">Choisir un fichier</span>
-                  <span className="text-sm text-muted-foreground">PDF recommandé</span>
+                  <Upload className="size-8 text-primary" />
+                  <span className="text-lg font-semibold">{busy ? "Envoi en cours…" : documents.length > 0 ? "Ajouter un autre fichier" : "Choisir le fichier PDF"}</span>
+                  <span className="text-sm text-muted-foreground">Touchez ici, ou déposez le fichier dans ce cadre</span>
                 </button>
-                <ul className="flex flex-col gap-2">
+                {errors.document && <p className="text-sm text-destructive" role="alert">{errors.document}</p>}
+                <ul className="flex flex-col gap-2" aria-label="Fichiers ajoutés">
                   {documents.map((doc) => (
-                    <li key={doc.document_id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
-                      <Page className="size-5 text-primary" />
-                      <span className="min-w-0 flex-1 truncate">{doc.filename}</span>
-                      <span className="text-sm text-muted-foreground">{formatSize(doc.file_size)}</span>
+                    <li key={doc.document_id} className="flex items-center gap-3 rounded-xl border border-success/30 bg-success/5 p-3">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-success/15 text-success"><Check className="size-5" /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{doc.filename}</span>
+                        <span className="block text-sm text-muted-foreground">Ajouté · {formatSize(doc.file_size)}</span>
+                      </span>
                       <button
                         type="button"
                         aria-label={`Retirer ${doc.filename}`}
                         className="grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                         onClick={async () => {
                           await deleteDepotDocument(depotId!, doc.document_id)
-                          refreshDocuments()
+                          await existing.refetch()
                         }}
                       >
                         <Trash className="size-[1.1rem]" />
@@ -393,9 +454,14 @@ export default function DepotCreation() {
 
             {step === 3 && (
               <>
-                <p className="text-muted-foreground">
-                  Ces pièces ne sont vues que par vous et notre équipe. Elles ne sont jamais publiques et sont effacées 30 jours après la décision.
-                </p>
+                <div>
+                  <h2 className="text-xl">
+                    Justificatifs <span className="ml-1 rounded-full bg-secondary px-2.5 py-0.5 align-middle text-xs font-semibold text-muted-foreground">Facultatif</span>
+                  </h2>
+                  <p className="mt-1 text-muted-foreground">
+                    Pour l'instant, vous pouvez passer cette étape. Si vous en ajoutez, ils ne sont vus que par vous et notre équipe, jamais en public, et sont effacés 30 jours après la décision.
+                  </p>
+                </div>
                 <input ref={proofInput} type="file" accept="application/pdf,image/*" hidden onChange={addProof} />
                 <ul className="flex flex-col gap-3">
                   {proofKinds.map(({ kind, title, help }) => {
@@ -441,9 +507,9 @@ export default function DepotCreation() {
               </>
             )}
 
-            {step === 4 && (
+            {step === LAST_STEP && (
               <>
-                <h2 className="text-2xl">{readiness.data?.ready ? "Tout est prêt" : "Il manque encore quelque chose"}</h2>
+                <h2 className="text-2xl">{readiness.data?.ready ? "Tout est prêt" : readiness.data ? "Il manque encore quelque chose" : "Vérification…"}</h2>
                 {readiness.data && !readiness.data.ready && (
                   <ul className="flex flex-col gap-2">
                     {readiness.data.missing.map((item) => (
@@ -454,7 +520,21 @@ export default function DepotCreation() {
                     ))}
                   </ul>
                 )}
-                {readiness.data?.ready && <p className="text-muted-foreground">Nous vérifions votre identité, votre inscription et l'authenticité du travail avant de le valider. Vous serez prévenu par e-mail.</p>}
+                <dl className="grid gap-3 rounded-2xl border border-border bg-card p-4 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-6">
+                  <dt className="text-muted-foreground">Titre</dt>
+                  <dd className="font-medium">{form.title}</dd>
+                  <dt className="text-muted-foreground">Domaine</dt>
+                  <dd className="font-medium">{categoryName ?? "—"}</dd>
+                  <dt className="text-muted-foreground">Établissement</dt>
+                  <dd className="font-medium">{form.institution || "—"}</dd>
+                  <dt className="text-muted-foreground">Soutenance</dt>
+                  <dd className="font-medium">{[form.defense_year, form.language].filter(Boolean).join(" · ")}</dd>
+                  <dt className="text-muted-foreground">Texte intégral</dt>
+                  <dd className="font-medium">{documents.length > 0 ? documents.map((doc) => doc.filename).join(", ") : "Aucun fichier"}</dd>
+                  <dt className="text-muted-foreground">Justificatifs</dt>
+                  <dd className="font-medium">{proofCount > 0 ? `${proofCount} ajouté${proofCount > 1 ? "s" : ""}` : "Aucun pour l'instant"}</dd>
+                </dl>
+                {readiness.data?.ready && <p className="text-muted-foreground">Notre équipe relit votre mémoire avant de le publier. Vous serez prévenu par e-mail.</p>}
               </>
             )}
           </m.div>
@@ -467,9 +547,9 @@ export default function DepotCreation() {
             Retour
           </Button>
         )}
-        {step < steps.length - 1 ? (
+        {step < LAST_STEP ? (
           <Button size="lg" className="flex-1" onClick={next} disabled={busy}>
-            {busy ? "…" : "Continuer"}
+            {busy ? "…" : step === 3 && proofCount === 0 ? "Passer cette étape" : "Continuer"}
           </Button>
         ) : (
           <Button size="lg" variant="accent" className="flex-1" onClick={submit} disabled={busy || !readiness.data?.ready}>

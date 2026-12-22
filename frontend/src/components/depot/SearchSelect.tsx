@@ -82,13 +82,13 @@ export function SearchSelect({ id, value, options, placeholder, searchPlaceholde
                   <Check className={cn("size-4 shrink-0", option.value === value ? "opacity-100" : "opacity-0")} />
                   <span className="min-w-0 flex-1">
                     <span className="block">{option.label}</span>
-                    {option.hint && <span className="block text-xs text-muted-foreground">{option.hint}</span>}
+                    {option.hint && <span className="block text-xs opacity-70">{option.hint}</span>}
                   </span>
                 </CommandItem>
               ))}
             </CommandGroup>
             {canAdd && (
-              <CommandGroup>
+              <CommandGroup forceMount>
                 <CommandItem
                   forceMount
                   value={`__add__ ${typed}`}
