@@ -60,7 +60,7 @@ public class DepotServiceImpl implements DepotService {
         List<DepotDocument> stored = new ArrayList<>();
         try {
             Depot depot = depots.save(Depot.builder().ownerId(ownerId).categoryId(draft.categoryId()).title(title)
-                    .slug(Slugs.uniqueFrom(title, depots::slugTaken)).description(blankToNull(draft.description()))
+                    .kind(draft.kind()).slug(Slugs.uniqueFrom(title, depots::slugTaken)).description(blankToNull(draft.description()))
                     .coverImage(coverImage).details(draft.details()).review(Reviewed.draft())
                     .tagIds(distinct(draft.tagIds())).build());
             for (Upload upload : uploads) stored.add(depots.addDocument(files.store(depot.getId(), ownerId, upload)));
@@ -128,7 +128,7 @@ public class DepotServiceImpl implements DepotService {
     @Override
     public List<DepotView> list(Viewer viewer, DepotFilter filter) {
         return views.ofAll(depots.search(new DepotSearch(filter.ownerId(), filter.categoryId(), filter.status(),
-                filter.level(), viewer.admin(), viewer.accountId())));
+                filter.level(), viewer.admin(), viewer.accountId(), filter.kind())));
     }
 
     @Override

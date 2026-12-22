@@ -15,6 +15,7 @@ import com.grioteproject.platform.depot.application.ReviewChecklist;
 import com.grioteproject.platform.depot.application.DocumentDownload;
 import com.grioteproject.platform.depot.application.DocumentList;
 import com.grioteproject.platform.depot.domain.model.AcademicLevel;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.depot.domain.model.DepotDocument;
 import com.grioteproject.platform.shared.dto.MessageResponse;
 import com.grioteproject.platform.shared.dto.ReasonRequest;
@@ -73,12 +74,14 @@ public class DepotController {
                                 @RequestParam(name = "category_id", required = false) String categoryId,
                                 @RequestParam(name = "tag_ids", required = false) String tagIds,
                                 @RequestParam(required = false) String status,
+                                @RequestParam(required = false) String kind,
                                 @ModelAttribute DepotDetailsRequest details,
                                 @RequestPart(name = "preview_image", required = false) MultipartFile previewImage,
                                 @RequestPart(name = "documents", required = false) List<MultipartFile> files,
                                 Authentication authentication) {
         DepotDraft draft = new DepotDraft(title, description, FormFields.id(categoryId, "category_id"),
-                FormFields.ids(tagIds), details.toDetails(), FormFields.status(status));
+                FormFields.ids(tagIds), details.toDetails(), FormFields.status(status),
+                FormFields.choice(kind, DepotKind.class, "kind"));
         return DepotResponse.of(depots.create(CurrentAccount.id(authentication), draft, Uploads.of(previewImage), uploads(files)));
     }
 
@@ -87,11 +90,12 @@ public class DepotController {
                                     @RequestParam(name = "owner_id", required = false) String ownerId,
                                     @RequestParam(name = "category_id", required = false) String categoryId,
                                     @RequestParam(required = false) String level,
+                                    @RequestParam(required = false) String kind,
                                     Authentication authentication) {
         Viewer viewer = CurrentAccount.viewer(authentication);
         Long owner = "me".equals(ownerId) ? viewer.accountId() : FormFields.id(ownerId, "owner_id");
         DepotFilter filter = new DepotFilter(FormFields.status(status), owner, FormFields.id(categoryId, "category_id"),
-                FormFields.choice(level, AcademicLevel.class, "level"));
+                FormFields.choice(level, AcademicLevel.class, "level"), FormFields.choice(kind, DepotKind.class, "kind"));
         return depots.list(viewer, filter).stream().map(DepotResponse::of).toList();
     }
 

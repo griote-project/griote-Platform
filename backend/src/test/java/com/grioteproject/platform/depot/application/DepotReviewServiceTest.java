@@ -4,6 +4,8 @@ import com.grioteproject.platform.support.Pictures;
 import com.grioteproject.platform.mail.domain.ReviewDecisionEmail;
 import com.grioteproject.platform.account.domain.model.Account;
 import com.grioteproject.platform.account.domain.model.Role;
+import com.grioteproject.platform.depot.domain.model.AcademicDetails;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.depot.domain.model.ProofKind;
 import com.grioteproject.platform.shared.exception.BadRequestException;
 import com.grioteproject.platform.shared.exception.ForbiddenException;
@@ -55,6 +57,25 @@ class DepotReviewServiceTest {
 
         assertThat(optional.review.listMissingForReview(optional.viewer(optional.owner), id)).isEmpty();
         assertThat(optional.review.submit(optional.owner.getId(), id).depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
+    }
+
+    @Test
+    @DisplayName("a publication is sent with its research unit and a PDF, whatever the proofs, and says what is missing")
+    void publicationNeedsNoProofs() {
+        Long id = f.service.create(f.owner.getId(), new DepotDraft("Un papier", null, null, java.util.List.of(), null, null,
+                DepotKind.PUBLICATION), null, java.util.List.of()).depot().getId();
+
+        assertThat(f.review.listMissingForReview(f.viewer(f.owner), id))
+                .containsExactly("l'unité de recherche", "l'année de publication", "la langue", "le résumé", "le texte au format PDF");
+
+        AcademicDetails details = new AcademicDetails(null, null, null, null, 2024, "Anglais", null, "Laboratoire LIRIMA", "10.1000/abc", "JAIT");
+        f.service.update(f.viewer(f.owner), id, new DepotChanges(null, "A summary", null, null, details), null,
+                java.util.List.of(DepotFixture.pdf("paper.pdf")));
+
+        assertThat(f.review.listMissingForReview(f.viewer(f.owner), id)).isEmpty();
+        assertThat(f.review.submit(f.owner.getId(), id).depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
+        assertThat(f.depots.stored(id).getKind()).isEqualTo(DepotKind.PUBLICATION);
+        assertThat(f.depots.stored(id).getDetails().researchUnit()).isEqualTo("Laboratoire LIRIMA");
     }
 
     @Test

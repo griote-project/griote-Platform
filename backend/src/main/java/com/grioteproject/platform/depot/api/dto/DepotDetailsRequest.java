@@ -15,11 +15,14 @@ public record DepotDetailsRequest(
         String discipline,
         @BindParam("defense_year") String defenseYear,
         String language,
-        String supervisor) {
+        String supervisor,
+        @BindParam("research_unit") String researchUnit,
+        String doi,
+        String venue) {
 
     public AcademicDetails toDetails() {
         return new AcademicDetails(FormFields.choice(level, AcademicLevel.class, "level"),
                 FormFields.choice(institutionType, InstitutionType.class, "institution_type"), institution, discipline,
-                FormFields.smallInt(defenseYear, "defense_year"), language, supervisor);
+                FormFields.smallInt(defenseYear, "defense_year"), language, supervisor, researchUnit, doi, venue);
     }
 }
