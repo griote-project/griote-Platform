@@ -120,7 +120,7 @@ final class SeoDocuments {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("@context", "https://schema.org");
         data.put("@type", switch (page.kind()) {
-            case DEPOT -> "Thesis";
+            case DEPOT -> page.research() ? "ScholarlyArticle" : "Thesis";
             case ARTICLE -> "Article";
             case ANNOUNCEMENT -> "NewsArticle";
         });

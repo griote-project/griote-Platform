@@ -9,6 +9,7 @@ import com.grioteproject.platform.content.application.ArticleView;
 import com.grioteproject.platform.depot.application.DepotFilter;
 import com.grioteproject.platform.depot.application.DepotService;
 import com.grioteproject.platform.depot.application.DepotView;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.seo.domain.model.Excerpts;
 import com.grioteproject.platform.seo.domain.model.SeoKind;
 import com.grioteproject.platform.seo.domain.model.SeoPage;
@@ -75,10 +76,11 @@ public class SeoCatalogImpl implements SeoCatalog {
 
     private SeoPage page(DepotView view) {
         var depot = view.depot();
+        boolean publication = depot.getKind() == DepotKind.PUBLICATION;
         return new SeoPage(SeoKind.DEPOT, depot.getId(), depot.getTitle(), Excerpts.of(depot.getDescription(), DESCRIPTION),
                 StoredFiles.publicPath(depot.getCoverImage()), depot.getReview().publishedAt(), depot.getUpdatedAt(),
                 name(view.owner()), view.category() == null ? null : view.category().getName(), names(view.tags()),
-                depot.getDetails().institution());
+                publication ? depot.getDetails().researchUnit() : depot.getDetails().institution(), publication);
     }
 
     private SeoPage page(ArticleView view) {
