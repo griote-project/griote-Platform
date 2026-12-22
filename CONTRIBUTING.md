@@ -77,9 +77,9 @@ The model is enforced, not just written down:
   `release/*` branch, a hotfix aimed at `develop`, or anything other than `develop` and
   `hotfix/*` aimed at `main` (`scripts/git/check-branch.sh`).
 - GitHub deletes a branch as soon as its pull request is merged.
-- A hotfix comes back to `develop` on its own: after a regular commit reaches `main` without
-  going through `develop`, the `Back-merge` workflow opens the pull request `main` → `develop`.
-  Shipping `develop` adds only an empty merge commit to `main`, so it opens none.
+- A hotfix comes back to `develop` by hand: after a commit reaches `main` without going through
+  `develop`, open a pull request `main` → `develop` (merge commit, see Pull requests below).
+  Shipping `develop` adds only an empty merge commit to `main`, which needs no pull request back.
 - A `develop` → `main` pull request may keep the title GitHub proposes ("Develop"): it is a merge
   commit, so only the forbidden mentions are checked there.
 - `scripts/git/prune-branches.sh` deletes your local copies of merged branches
@@ -190,17 +190,8 @@ a new change.
 - Dependabot opens update PRs against `develop` every Monday: GitHub Actions, Maven, pnpm
   and the Docker base images (majors of Node and Java excluded). They go through CI and
   are merged like any other PR.
-- The `Credentials check` workflow tests the Docker Hub token, the automation token (and its
-  expiry date, 30 days ahead) and SSH access to the VPS every Monday. A red run means a secret
-  to renew before it is needed.
-
-### Automation token
-
-The `Back-merge` workflow opens its pull request with the secret `AUTOMATION_TOKEN` (the older
-name `RELEASE_PLEASE_TOKEN` is still read): a fine-grained personal access token limited to
-this repository, with **Contents** and **Pull requests** set to read and write.
-`GITHUB_TOKEN` cannot be used: a pull request it opens triggers no workflow, so the required
-checks would never run on it.
+- The `Credentials check` workflow tests the Docker Hub token and SSH access to the VPS every
+  Monday. A red run means a secret to renew before it is needed.
 
 ## Checks before a PR
 

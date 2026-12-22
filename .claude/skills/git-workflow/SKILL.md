@@ -107,7 +107,7 @@ file list: the diff already provides one.
 
 - Into `develop`: `scripts/git/merge-to-develop.sh <pr>` once the checks are green. It refuses
   any base other than `develop`, then rebase-merges and deletes the branch (or merges `main`
-  back with a merge commit after a hotfix: the `Back-merge` workflow opens that PR itself).
+  back with a merge commit after a hotfix: that PR is opened by hand).
 - Into `main`: never. The user merges `develop` into `main` by hand (merge commit), and the
   merge deploys. Direct `gh pr merge` and pushes to `main` / `develop` are denied in
   `.claude/settings.json`.

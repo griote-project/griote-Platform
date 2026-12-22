@@ -4,7 +4,7 @@
 # There are no release branches: what runs in production becomes a version when the
 # maintainer tags it (tag-version.yml).
 #
-#   into develop: feature/*, fix/*, docs/*, chore/*, dependabot/*, or main (back-merge)
+#   into develop: feature/*, fix/*, docs/*, chore/*, dependabot/*, or main (back from a hotfix)
 #   into main:    develop (shipping) or hotfix/*
 #
 # Usage: scripts/git/check-branch.sh <head-branch> <base-branch>
