@@ -22,6 +22,12 @@ const tags: Row[] = ["Afrique", "Open source", "Machine learning", "Python", "Fi
   (name, i) => ({ tag_id: String(i + 1), name, created_at: iso(200), updated_at: iso(200) }),
 )
 
+const institutions: Row[] = [
+  ["Université de Yaoundé I", "UY1", "PUBLIC"], ["Université de Douala", "UD", "PUBLIC"], ["Université de Buea", "UB", "PUBLIC"],
+  ["École Nationale Supérieure Polytechnique de Yaoundé", "ENSPY", "PUBLIC"], ["Université Catholique d'Afrique Centrale", "UCAC", "PRIVATE"],
+  ["Institut Universitaire de la Côte", "IUC", "PRIVATE"], ["ICT University", "ICTU", "PRIVATE"],
+].map(([name, acronym, type], i) => ({ institution_id: String(i + 1), name, acronym, type, proposed: false, created_at: iso(100), updated_at: iso(100) }))
+
 const people: Row[] = [
   ["Aminata", "Diallo", "USER", "Sénégal"], ["Kwame", "Mensah", "AUTHOR", "Ghana"], ["Fatou", "Ndiaye", "AUTHOR", "Sénégal"], ["Yaovi", "Agbodjan", "AUTHOR", "Togo"],
   ["Mariam", "Traoré", "AUTHOR", "Mali"], ["Brandon", "Kamga", "ADMIN", "Cameroun"], ["Chidi", "Okafor", "USER", "Nigéria"], ["Nadia", "Benali", "AUTHOR", "Maroc"],
@@ -236,8 +242,24 @@ function route(method: string, path: string, query: URLSearchParams, body: Row, 
     if (method === "PATCH" || method === "PUT") Object.assign(row, body)
     return ok(row)
   }
+  // A member adds what the lists lack: an existing name comes back as it is.
+  const propose = (list: Row[], key: string): [number, unknown] => {
+    const name = String(body.name ?? "").trim()
+    if (name.length < 2) return [400, { message: "Le nom est obligatoire." }]
+    const same = list.find((row) => String(row.name).toLowerCase() === name.toLowerCase())
+    if (same) return [201, same]
+    const row: Row = { [key]: String(Date.now()), name, proposed: true, created_at: iso(0), updated_at: iso(0), ...(key === "institution_id" ? { acronym: null, type: String(body.type ?? "PUBLIC").toUpperCase() } : {}) }
+    list.push(row)
+    return [201, row]
+  }
+  if (a === "proposals" && method === "POST") {
+    if (root === "categories") return propose(categories, "category_id")
+    if (root === "tags") return propose(tags, "tag_id")
+    if (root === "institutions") return propose(institutions, "institution_id")
+  }
   if (root === "categories") return crud(categories, "category_id", "Catégorie")!
   if (root === "tags") return crud(tags, "tag_id", "Tag")!
+  if (root === "institutions") return crud(institutions, "institution_id", "Établissement")!
 
   if (root === "depots") {
     if (a === "stats") return ok(b === "total-depots" ? { totalDepots: depots.length } : { totalDocuments: depots.length })
@@ -257,8 +279,6 @@ function route(method: string, path: string, query: URLSearchParams, body: Row, 
     if (b === "readiness") {
       const missing: string[] = []
       if (!depot.documents?.length) missing.push("Ajoutez le texte intégral de votre mémoire.")
-      const kinds = (proofs[depot.depot_id] ?? []).map((x) => x.kind)
-      for (const [kind, label] of [["IDENTITY", "une pièce d'identité"], ["ENROLMENT", "une preuve d'inscription"], ["WORK", "une preuve du travail"]]) if (!kinds.includes(kind)) missing.push(`Ajoutez ${label}.`)
       return ok({ ready: missing.length === 0, missing })
     }
     if (b === "proofs" && seg[4] === "download") {
