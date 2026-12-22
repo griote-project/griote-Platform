@@ -3,6 +3,7 @@ package com.grioteproject.platform.depot.application;
 import com.grioteproject.platform.account.application.AccountDirectory;
 import com.grioteproject.platform.account.domain.model.Role;
 import com.grioteproject.platform.depot.domain.model.Depot;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.depot.domain.model.ProofRequirements;
 import com.grioteproject.platform.depot.domain.port.ProofStore;
 import com.grioteproject.platform.shared.exception.BadRequestException;
@@ -33,7 +34,7 @@ final class ReviewReadiness {
 
     List<String> missing(Depot depot) {
         List<String> missing = new ArrayList<>(depot.missingForReview());
-        if (proofsRequired) missing.addAll(ProofRequirements.missing(ownerVerified(depot), proofs.findByDepot(depot.getId())));
+        if (proofsRequired && depot.getKind() == DepotKind.THESIS) missing.addAll(ProofRequirements.missing(ownerVerified(depot), proofs.findByDepot(depot.getId())));
         return missing;
     }
 

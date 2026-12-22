@@ -5,6 +5,7 @@ import com.grioteproject.platform.depot.domain.model.AcademicLevel;
 import com.grioteproject.platform.depot.domain.model.Depot;
 import com.grioteproject.platform.depot.domain.model.DepotDocument;
 import com.grioteproject.platform.depot.domain.model.DepotSearch;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.depot.domain.model.InstitutionType;
 import com.grioteproject.platform.depot.domain.model.Verification;
 import com.grioteproject.platform.depot.domain.port.DepotStore;
@@ -35,6 +36,7 @@ class JdbcDepotStore implements DepotStore {
             id, owner_id, category_id, title, slug, description, cover_image, status, rejection_reason,
             view_count, download_count, published_at, created_at, updated_at,
             level, institution_type, institution, discipline, defense_year, language, supervisor,
+            kind, research_unit, doi, venue,
             reviewed_by, reviewed_at, identity_checked, proofs_checked, originality_checked""";
 
     private static final String DOCUMENT_COLUMNS = """
@@ -52,7 +54,8 @@ class JdbcDepotStore implements DepotStore {
             .details(new AcademicDetails(enumOf(row, "level", AcademicLevel.class),
                     enumOf(row, "institution_type", InstitutionType.class), row.getString("institution"),
                     row.getString("discipline"), intOrNull(row, "defense_year"), row.getString("language"),
-                    row.getString("supervisor")))
+                    row.getString("supervisor"), row.getString("research_unit"), row.getString("doi"), row.getString("venue")))
+            .kind(DepotKind.valueOf(row.getString("kind")))
             .review(new Reviewed(enumOf(row, "status", ReviewStatus.class), row.getString("rejection_reason"),
                     instant(row, "published_at")))
             .verification(new Verification(longOrNull(row, "reviewed_by"), instant(row, "reviewed_at"),
@@ -113,6 +116,10 @@ class JdbcDepotStore implements DepotStore {
             clauses.add("level = :level");
             params.put("level", search.level().name());
         }
+        if (search.kind() != null) {
+            clauses.add("kind = :kind");
+            params.put("kind", search.kind().name());
+        }
         if (search.status() != null) {
             clauses.add("status = :status");
             params.put("status", search.status().name());
@@ -170,6 +177,9 @@ class JdbcDepotStore implements DepotStore {
         params.put("defenseYear", details.defenseYear());
         params.put("language", details.language());
         params.put("supervisor", details.supervisor());
+        params.put("researchUnit", details.researchUnit());
+        params.put("doi", details.doi());
+        params.put("venue", details.venue());
         Verification verification = depot.getVerification();
         params.put("reviewedBy", verification.reviewedBy());
         params.put("reviewedAt", at(verification.reviewedAt()));
@@ -179,15 +189,16 @@ class JdbcDepotStore implements DepotStore {
         Long id = depot.getId();
         if (id == null) {
             params.put("slug", depot.getSlug());
+            params.put("kind", depot.getKind().name());
             params.put("createdAt", at(depot.getCreatedAt()));
             id = jdbc.sql("""
                     INSERT INTO depots (owner_id, category_id, title, slug, description, cover_image, status,
                                         rejection_reason, published_at, created_at, updated_at, level,
                                         institution_type, institution, discipline, defense_year, language, supervisor,
-                                        reviewed_by, reviewed_at, identity_checked, proofs_checked, originality_checked)
+                                        kind, research_unit, doi, venue, reviewed_by, reviewed_at, identity_checked, proofs_checked, originality_checked)
                     VALUES (:owner, :category, :title, :slug, :description, :cover, :status, :reason, :publishedAt,
                             :createdAt, :updatedAt, :level, :institutionType, :institution, :discipline,
-                            :defenseYear, :language, :supervisor, :reviewedBy, :reviewedAt, :identityChecked, :proofsChecked,
+                            :defenseYear, :language, :supervisor, :kind, :researchUnit, :doi, :venue, :reviewedBy, :reviewedAt, :identityChecked, :proofsChecked,
                             :originalityChecked)
                     RETURNING id""").params(params).query(Long.class).single();
         } else {
@@ -200,7 +211,8 @@ class JdbcDepotStore implements DepotStore {
                            published_at = :publishedAt, updated_at = :updatedAt, level = :level,
                            institution_type = :institutionType, institution = :institution,
                            discipline = :discipline, defense_year = :defenseYear, language = :language,
-                           supervisor = :supervisor, reviewed_by = :reviewedBy, reviewed_at = :reviewedAt,
+                           supervisor = :supervisor, research_unit = :researchUnit, doi = :doi, venue = :venue,
+                           reviewed_by = :reviewedBy, reviewed_at = :reviewedAt,
                            identity_checked = :identityChecked, proofs_checked = :proofsChecked,
                            originality_checked = :originalityChecked
                     WHERE id = :id""").params(params).update();

@@ -6,6 +6,7 @@ import com.grioteproject.platform.depot.domain.model.AcademicDetails;
 import com.grioteproject.platform.depot.domain.model.AcademicLevel;
 import com.grioteproject.platform.depot.domain.model.Depot;
 import com.grioteproject.platform.depot.domain.model.DepotDocument;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.depot.domain.model.DepotSearch;
 import com.grioteproject.platform.depot.domain.model.InstitutionType;
 import com.grioteproject.platform.depot.domain.model.Verification;
@@ -62,6 +63,34 @@ class JdbcDepotStoreIT extends PostgresIT {
     private DepotDocument document(Long depot, Long uploader, String name) {
         return depots.addDocument(DepotDocument.builder().depotId(depot).uploaderId(uploader).storageKey("key-" + name)
                 .filename(name).fileType("application/pdf").fileSize(42L).build());
+    }
+
+    @Test
+    @DisplayName("a publication keeps its kind, research unit, DOI and venue, and the list can be narrowed to a kind")
+    void publicationsRoundTripAndFilter() {
+        Long owner = account("paper@example.com");
+        Depot thesis = depot(owner, "Un memoire", ReviewStatus.PUBLISHED);
+        Depot paper = depots.save(Depot.builder().ownerId(owner).title("Un papier").slug("un-papier").description("desc")
+                .kind(DepotKind.PUBLICATION).review(new Reviewed(ReviewStatus.PUBLISHED, null, null)).tagIds(new ArrayList<>())
+                .details(new AcademicDetails(null, null, null, null, 2023, "Anglais", null, "Laboratoire X", "10.1000/xyz", "JAIT"))
+                .build());
+
+        Depot read = depots.findById(paper.getId()).orElseThrow();
+        assertThat(read.getKind()).isEqualTo(DepotKind.PUBLICATION);
+        assertThat(read.getDetails().researchUnit()).isEqualTo("Laboratoire X");
+        assertThat(read.getDetails().doi()).isEqualTo("10.1000/xyz");
+        assertThat(read.getDetails().venue()).isEqualTo("JAIT");
+        assertThat(depots.findById(thesis.getId()).orElseThrow().getKind()).isEqualTo(DepotKind.THESIS);
+
+        read.setDetails(read.getDetails().overriddenBy(new AcademicDetails(null, null, null, null, null, null, null, "Laboratoire Y", null, null)));
+        depots.save(read);
+        assertThat(depots.findById(paper.getId()).orElseThrow().getDetails().researchUnit()).isEqualTo("Laboratoire Y");
+
+        assertThat(depots.search(new DepotSearch(null, null, null, null, true, owner, DepotKind.PUBLICATION)))
+                .extracting(Depot::getId).containsExactly(paper.getId());
+        assertThat(depots.search(new DepotSearch(null, null, null, null, true, owner, DepotKind.THESIS)))
+                .extracting(Depot::getId).containsExactly(thesis.getId());
+        assertThat(depots.search(new DepotSearch(null, null, null, null, true, owner))).hasSize(2);
     }
 
     @Test

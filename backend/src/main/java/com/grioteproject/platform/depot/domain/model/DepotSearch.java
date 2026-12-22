@@ -7,5 +7,10 @@ import com.grioteproject.platform.shared.publication.ReviewStatus;
  * only published depots and those owned by {@code visibleTo} are returned.
  */
 public record DepotSearch(Long ownerId, Long categoryId, ReviewStatus status, AcademicLevel level, boolean everything,
-                          Long visibleTo) {
+                          Long visibleTo, DepotKind kind) {
+
+    public DepotSearch(Long ownerId, Long categoryId, ReviewStatus status, AcademicLevel level, boolean everything,
+                       Long visibleTo) {
+        this(ownerId, categoryId, status, level, everything, visibleTo, null);
+    }
 }

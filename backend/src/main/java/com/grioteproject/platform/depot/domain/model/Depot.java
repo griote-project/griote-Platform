@@ -33,6 +33,9 @@ public class Depot {
 
     private String description;
 
+    @Builder.Default
+    private DepotKind kind = DepotKind.THESIS;
+
     /** A path under /api/files, or null when the depot has no preview image. */
     private String coverImage;
 
@@ -76,9 +79,9 @@ public class Depot {
 
     /** What a reviewer needs and the member has not given yet, in French, in the order of the form. */
     public List<String> missingForReview() {
-        List<String> missing = new ArrayList<>(details.missing());
+        List<String> missing = new ArrayList<>(details.missing(kind));
         if (description == null) missing.add("le résumé");
-        if (!hasFullText()) missing.add("le mémoire au format PDF");
+        if (!hasFullText()) missing.add(kind == DepotKind.PUBLICATION ? "le texte au format PDF" : "le mémoire au format PDF");
         return missing;
     }
 }
