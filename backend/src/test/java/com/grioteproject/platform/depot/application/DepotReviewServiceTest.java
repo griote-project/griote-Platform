@@ -46,6 +46,18 @@ class DepotReviewServiceTest {
     }
 
     @Test
+    @DisplayName("while the proofs are optional, a new member sends a complete thesis without any")
+    void proofsCanBeOptional() {
+        DepotFixture optional = new DepotFixture(false);
+        Long id = optional.draft(optional.owner, "T").depot().getId();
+        optional.service.update(optional.viewer(optional.owner), id, new DepotChanges(null, "desc", null, null, DepotFixture.details()), null,
+                java.util.List.of(DepotFixture.pdf("t.pdf")));
+
+        assertThat(optional.review.listMissingForReview(optional.viewer(optional.owner), id)).isEmpty();
+        assertThat(optional.review.submit(optional.owner.getId(), id).depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
+    }
+
+    @Test
     @DisplayName("a member nobody has vouched for must also give identity, enrolment and work proofs, and is told which")
     void aNewMemberNeedsAllTheProofs() {
         Long id = f.draft(f.owner, "T").depot().getId();

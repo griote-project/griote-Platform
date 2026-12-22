@@ -21,6 +21,7 @@ import com.grioteproject.platform.storage.domain.PrivateStorage;
 import com.grioteproject.platform.storage.domain.StorageService;
 import com.grioteproject.platform.taxonomy.application.TaxonomyService;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -44,8 +45,10 @@ public class DepotServices {
 
     @Bean
     DepotReviewService depotReviewService(DepotStore depots, TaxonomyService taxonomy, AccountDirectory accounts,
-                                          AuthorRecognition authors, ProofStore proofs, Mailer mail, Clock clock) {
-        return transactional.wrap(DepotReviewService.class, new DepotReviewServiceImpl(depots, taxonomy, accounts, authors, proofs, mail, clock));
+                                          AuthorRecognition authors, ProofStore proofs, Mailer mail, Clock clock,
+                                          @Value("${app.proofs.required}") boolean proofsRequired) {
+        return transactional.wrap(DepotReviewService.class,
+                new DepotReviewServiceImpl(depots, taxonomy, accounts, authors, proofs, mail, clock, proofsRequired));
     }
 
     @Bean

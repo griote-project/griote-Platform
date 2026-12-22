@@ -50,7 +50,7 @@ final class DepotFixture {
     final Recorder events = new Recorder();
     final Clock clock = Clock.fixed(Instant.parse("2026-06-01T10:00:00Z"), ZoneOffset.UTC);
 
-    final DepotReviewService review = new DepotReviewServiceImpl(depots, taxonomy, directory, new AuthorRecognitionImpl(accounts), proofs, mail, clock);
+    final DepotReviewService review;
     final DepotDocumentService documents = new DepotDocumentServiceImpl(depots, documentStorage, events);
     final DepotProofService proofService = new DepotProofServiceImpl(depots, proofs, privateStorage);
     final DepotService service = new DepotServiceImpl(depots, taxonomy, directory, storage, documentStorage, events, proofService);
@@ -58,6 +58,14 @@ final class DepotFixture {
     final Account owner = account("owner@example.com", Role.USER);
     final Account other = account("other@example.com", Role.USER);
     final Account admin = account("admin@example.com", Role.ADMIN);
+
+    DepotFixture() {
+        this(true);
+    }
+
+    DepotFixture(boolean proofsRequired) {
+        review = new DepotReviewServiceImpl(depots, taxonomy, directory, new AuthorRecognitionImpl(accounts), proofs, mail, clock, proofsRequired);
+    }
 
     Account account(String email, Role role) {
         return accounts.save(Account.builder().email(email).passwordHash("x").firstName("Awa").lastName("D")

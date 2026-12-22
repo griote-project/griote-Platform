@@ -32,7 +32,8 @@ public class DepotReviewServiceImpl implements DepotReviewService {
     private final ReviewReadiness readiness;
 
     public DepotReviewServiceImpl(DepotStore depots, TaxonomyService taxonomy, AccountDirectory accounts,
-                                  AuthorRecognition authors, ProofStore proofs, Mailer mail, Clock clock) {
+                                  AuthorRecognition authors, ProofStore proofs, Mailer mail, Clock clock,
+                                  boolean proofsRequired) {
         this.depots = depots;
         this.accounts = accounts;
         this.authors = authors;
@@ -40,7 +41,7 @@ public class DepotReviewServiceImpl implements DepotReviewService {
         this.clock = clock;
         this.lookup = new DepotLookup(depots);
         this.views = new DepotViews(taxonomy, accounts);
-        this.readiness = new ReviewReadiness(accounts, proofs);
+        this.readiness = new ReviewReadiness(accounts, proofs, proofsRequired);
     }
 
     @Override

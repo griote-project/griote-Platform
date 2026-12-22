@@ -102,6 +102,7 @@ services:
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
       MINIO_BUCKET:    ${MINIO_BUCKET:?MINIO_BUCKET must be set in .env}
       MINIO_PRIVATE_BUCKET: ${MINIO_PRIVATE_BUCKET:?MINIO_PRIVATE_BUCKET must be set in .env}
+      PROOFS_REQUIRED: ${PROOFS_REQUIRED:-false}
       ADMIN_EMAIL:     ${ADMIN_EMAIL:?ADMIN_EMAIL must be set in .env}
       # Only read while no admin exists: the first boot creates the account from it.
       ADMIN_PASSWORD:  ${ADMIN_PASSWORD:-}

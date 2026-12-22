@@ -69,6 +69,8 @@ app:
   # Identity papers and other proofs are erased this many days after the decision on their thesis.
   proofs:
     retention-days: ${PROOFS_RETENTION_DAYS:30}
+    # Provisional: until the team has the means to check papers, a depositor may send a thesis without them.
+    required: ${PROOFS_REQUIRED:false}
 
   # The privacy page states this figure: change both together.
   analytics:
