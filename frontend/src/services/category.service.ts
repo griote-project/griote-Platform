@@ -11,6 +11,12 @@ export async function createCategory(name: string): Promise<Category> {
   return res.data;
 }
 
+/** A member who does not find their field adds it; an existing name comes back as it is. */
+export async function proposeCategory(name: string): Promise<Category> {
+  const res = await api.post('/categories/proposals', { name });
+  return res.data;
+}
+
 export async function updateCategory(categoryId: number, name: string): Promise<Category> {
   const res = await api.patch(`/categories/${categoryId}`, { name });
   return res.data;

@@ -10,15 +10,25 @@ interface FieldProps {
   label: string
   hint?: string
   error?: string
+  /** Shows the red star: the control itself carries `required`. */
+  required?: boolean
   children: (id: string) => ReactNode
 }
 
 /** A label above a control, with its hint or its error underneath, wired for screen readers. */
-export function Field({ label, hint, error, children }: FieldProps) {
+export function Field({ label, hint, error, required, children }: FieldProps) {
   const id = useId()
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id}>
+        {label}
+        {required && (
+          <>
+            <span aria-hidden className="ml-0.5 text-destructive">*</span>
+            <span className="sr-only"> (obligatoire)</span>
+          </>
+        )}
+      </Label>
       {children(id)}
       {error ? <p className="text-sm text-destructive" role="alert">{error}</p> : hint ? <p className="text-sm text-muted-foreground">{hint}</p> : null}
     </div>
