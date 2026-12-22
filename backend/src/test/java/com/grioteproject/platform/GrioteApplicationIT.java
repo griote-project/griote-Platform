@@ -156,6 +156,12 @@ class GrioteApplicationIT extends PostgresIT {
                 .andExpect(status().isForbidden());
         mvc.perform(post("/api/categories/proposals").header("Authorization", member).contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.proposed").value(true));
+        mvc.perform(post("/api/institutions").header("Authorization", member).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"X\",\"type\":\"PUBLIC\"}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/institutions/proposals").header("Authorization", member).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Institut de Test\",\"type\":\"private\"}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.proposed").value(true)).andExpect(jsonPath("$.type").value("PRIVATE"));
+        mvc.perform(get("/api/institutions")).andExpect(status().isOk()).andExpect(jsonPath("$[?(@.name=='Institut de Test')]").isNotEmpty());
         mvc.perform(post("/api/tags/proposals").header("Authorization", member).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Rust\"}"))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.proposed").value(true));
     }

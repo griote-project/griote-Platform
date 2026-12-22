@@ -4,8 +4,11 @@ import com.grioteproject.platform.account.domain.model.Account;
 import com.grioteproject.platform.account.domain.port.AccountStore;
 import com.grioteproject.platform.support.PostgresIT;
 import com.grioteproject.platform.taxonomy.domain.model.Category;
+import com.grioteproject.platform.taxonomy.domain.model.Institution;
+import com.grioteproject.platform.taxonomy.domain.model.InstitutionKind;
 import com.grioteproject.platform.taxonomy.domain.model.Tag;
 import com.grioteproject.platform.taxonomy.domain.port.CategoryStore;
+import com.grioteproject.platform.taxonomy.domain.port.InstitutionStore;
 import com.grioteproject.platform.taxonomy.domain.port.TagStore;
 
 import org.junit.jupiter.api.DisplayName;
@@ -28,6 +31,8 @@ class JdbcTaxonomyStoresIT extends PostgresIT {
     private CategoryStore categories;
     @Autowired
     private TagStore tags;
+    @Autowired
+    private InstitutionStore institutions;
     @Autowired
     private AccountStore accounts;
 
@@ -147,5 +152,41 @@ class JdbcTaxonomyStoresIT extends PostgresIT {
         tags.save(tag);
         assertThat(tags.findById(tag.getId()).orElseThrow().getProposedBy()).isNull();
         assertThat(tags.countProposedSince(member, dayAgo)).isZero();
+    }
+
+    @Test
+    @DisplayName("an institution round-trips, is found by name (any case) and slug, listed by name, counted per proposer, deleted")
+    void institutionStore() {
+        Long member = accounts.save(Account.builder().email("i@example.com").passwordHash("x").firstName("A").lastName("B").build()).getId();
+        Institution saved = institutions.save(Institution.builder().name("Université de Test").acronym("UT").slug("universite-de-test")
+                .kind(InstitutionKind.PRIVATE).proposedBy(member).build());
+        institutions.save(Institution.builder().name("Autre école").slug("autre-ecole").kind(InstitutionKind.PUBLIC).build());
+
+        Institution read = institutions.findById(saved.getId()).orElseThrow();
+        assertThat(read.getKind()).isEqualTo(InstitutionKind.PRIVATE);
+        assertThat(read.getAcronym()).isEqualTo("UT");
+        assertThat(read.getProposedBy()).isEqualTo(member);
+        assertThat(institutions.findAll()).extracting(Institution::getName).containsSubsequence("Autre école", "Université de Test");
+        assertThat(institutions.findByName("UNIVERSITÉ DE TEST")).isPresent();
+        assertThat(institutions.findBySlug("autre-ecole")).isPresent();
+        assertThat(institutions.countProposedSince(member, Instant.now().minus(1, ChronoUnit.DAYS))).isEqualTo(1);
+
+        read.setProposedBy(null);
+        read.setAcronym(null);
+        institutions.save(read);
+        assertThat(institutions.findById(saved.getId()).orElseThrow().getAcronym()).isNull();
+        assertThat(institutions.countProposedSince(member, Instant.now().minus(1, ChronoUnit.DAYS))).isZero();
+
+        institutions.delete(saved.getId());
+        assertThat(institutions.findById(saved.getId())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("an institution name is unique, whatever its case")
+    void institutionNameIsUnique() {
+        institutions.save(Institution.builder().name("Université X").slug("x").kind(InstitutionKind.PUBLIC).build());
+
+        assertThatThrownBy(() -> institutions.save(Institution.builder().name("UNIVERSITÉ X").slug("y").kind(InstitutionKind.PUBLIC).build()))
+                .isInstanceOf(DuplicateKeyException.class);
     }
 }

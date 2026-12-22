@@ -64,13 +64,13 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/comments/reported").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/api/comments/*/dismiss-reports").hasRole("ADMIN")
                 // A member who does not find their field or keyword adds it; the back office reviews what was added.
-                .requestMatchers(HttpMethod.POST, "/api/categories/proposals", "/api/tags/proposals").authenticated()
-                .requestMatchers(HttpMethod.POST, "/api/categories", "/api/tags").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PATCH, "/api/categories/*", "/api/tags/*").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/categories/*", "/api/tags/*").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/categories/proposals", "/api/tags/proposals", "/api/institutions/proposals").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/categories", "/api/tags", "/api/institutions").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/categories/*", "/api/tags/*", "/api/institutions/*").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/categories/*", "/api/tags/*", "/api/institutions/*").hasRole("ADMIN")
 
                 // The public side: reading what has been published is what brings people in.
-                .requestMatchers(HttpMethod.GET, "/api/categories", "/api/tags").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/categories", "/api/tags", "/api/institutions").permitAll()
                 // What describes a thesis is public; its full text, the download, asks for a signed-in member.
                 .requestMatchers(HttpMethod.GET, "/api/depots", "/api/depots/*", "/api/depots/*/documents").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/announcements", "/api/announcements/*").permitAll()
