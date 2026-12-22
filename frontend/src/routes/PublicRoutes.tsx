@@ -65,6 +65,7 @@ export default function PublicRoutes() {
 
         {/* Listing pages — public */}
         <Route path="/depots"   element={<ExploreDepots />} />
+        <Route path="/publications" element={<ExploreDepots kind="PUBLICATION" />} />
         <Route path="/articles" element={<Articles />} />
         <Route path="/annonces" element={<Annonces />} />
 

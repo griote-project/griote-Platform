@@ -57,6 +57,11 @@ export interface Depot {
   view_count?: number;
   download_count?: number;
   slug?: string;
+  /** A master's thesis, or a research publication; absent from older API versions (a thesis). */
+  kind?: 'THESIS' | 'PUBLICATION';
+  research_unit?: string | null;
+  doi?: string | null;
+  venue?: string | null;
   level?: 'MASTER' | null;
   institution_type?: 'PUBLIC' | 'PRIVATE' | null;
   institution?: string | null;

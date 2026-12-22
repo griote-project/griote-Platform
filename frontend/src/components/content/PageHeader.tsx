@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 
 interface PageHeaderProps {
   /** The page whose title, description and picture the team writes: "depots", "articles"… */
-  site: "depots" | "articles" | "news" | "board"
+  site: "depots" | "publications" | "articles" | "news" | "board"
   /** Controls that sit on the same line as the title: a search field, a set of filters. */
   children?: ReactNode
   className?: string

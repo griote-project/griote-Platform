@@ -10,7 +10,7 @@ import { accountTab, adminTab, loginTab, publicNav, type NavItem } from "./navig
 /** On a phone the site navigates like an app: a bar of five tabs under the thumb. */
 export function TabBar() {
   const { isAuthenticated, user } = useAuth()
-  const tabs: NavItem[] = [...publicNav.filter((item) => item.to !== "/a-propos"), isAuthenticated ? (user?.role === "ADMIN" ? adminTab : accountTab) : loginTab]
+  const tabs: NavItem[] = [...publicNav.filter((item) => item.to !== "/a-propos" && item.to !== "/publications"), isAuthenticated ? (user?.role === "ADMIN" ? adminTab : accountTab) : loginTab]
 
   return (
     <nav

@@ -12,6 +12,7 @@ const columns = [
     title: "Explorer",
     links: [
       { to: "/depots", label: "Mémoires" },
+      { to: "/publications", label: "Publications" },
       { to: "/articles", label: "Blog" },
       { to: "/annonces", label: "Annonces" },
     ],

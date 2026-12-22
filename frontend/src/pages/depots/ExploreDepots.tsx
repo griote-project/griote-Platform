@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { useSearchParams } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { AnimatePresence, m } from "motion/react"
 
 import { DepotCard } from "@/components/content/DepotCard"
@@ -9,7 +9,7 @@ import { Filter, Search, Xmark } from "@/components/icons"
 import { EASE } from "@/components/motion/primitives"
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer"
-import { useCategories, usePublishedDepots } from "@/hooks/useContent"
+import { useCategories, usePublishedDepots, type DepotKind } from "@/hooks/useContent"
 import { usePageMeta } from "@/hooks/usePageMeta"
 import { cn } from "@/lib/utils"
 import { CardSkeleton } from "@/components/skeletons/PageSkeleton"
@@ -73,11 +73,20 @@ function Filters({ params, set, categories, years }: FiltersProps) {
   )
 }
 
-export default function ExploreDepots() {
-  usePageMeta("Les mémoires — Griote Project", "Explorez la recherche africaine en informatique et technologies.")
+interface ExploreDepotsProps {
+  kind?: DepotKind
+}
+
+/** The same browsing page for the theses and for the research publications. */
+export default function ExploreDepots({ kind = "THESIS" }: ExploreDepotsProps) {
+  const publications = kind === "PUBLICATION"
+  usePageMeta(
+    publications ? "Les publications — Griote Project" : "Les mémoires — Griote Project",
+    publications ? "Les travaux des laboratoires et centres de recherche africains en informatique et technologies." : "Explorez la recherche africaine en informatique et technologies.",
+  )
   const [params, setParams] = useSearchParams()
   const [open, setOpen] = useState(false)
-  const { data: depots = [], isLoading } = usePublishedDepots()
+  const { data: depots = [], isLoading } = usePublishedDepots(kind)
   const { data: categories = [] } = useCategories()
 
   const set = (key: string, value: string | null) =>
@@ -101,7 +110,7 @@ export default function ExploreDepots() {
         if (params.get("categorie") && String(depot.category_id) !== params.get("categorie")) return false
         if (params.get("annee") && String(depot.defense_year) !== params.get("annee")) return false
         if (!query) return true
-        const haystack = [depot.title, depot.description, depot.institution, depot.discipline, depot.owner?.first_name, depot.owner?.last_name, ...(depot.tags?.map((t) => t.name) ?? [])]
+        const haystack = [depot.title, depot.description, depot.institution, depot.research_unit, depot.venue, depot.discipline, depot.owner?.first_name, depot.owner?.last_name, ...(depot.tags?.map((t) => t.name) ?? [])]
           .join(" ")
           .toLowerCase()
         return query.split(/\s+/).every((word) => haystack.includes(word))
@@ -113,7 +122,7 @@ export default function ExploreDepots() {
 
   return (
     <>
-      <PageHeader site="depots">
+      <PageHeader site={publications ? "publications" : "depots"}>
         <div className="flex items-center gap-2 lg:w-[27rem]">
           <label className="flex h-12 flex-1 items-center gap-3 rounded-full bg-white px-5 text-ink transition-shadow focus-within:shadow-[0_0_0_4px_rgba(255,255,255,0.3)]">
             <Search className="size-5 shrink-0 text-muted-foreground" />
@@ -121,7 +130,7 @@ export default function ExploreDepots() {
               type="search"
               value={params.get("q") ?? ""}
               onChange={(event) => set("q", event.target.value || null)}
-              placeholder="Titre, auteur, université, discipline…"
+              placeholder={publications ? "Titre, auteur, laboratoire, revue…" : "Titre, auteur, université…"}
               aria-label="Rechercher"
               className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground/80"
             />
@@ -146,6 +155,13 @@ export default function ExploreDepots() {
         </aside>
 
         <section aria-live="polite">
+          <nav aria-label="Type de travaux" className="mb-5 inline-flex rounded-full bg-secondary p-1 text-sm font-medium">
+            {([["/depots", "Mémoires", !publications], ["/publications", "Publications", publications]] as const).map(([to, label, active]) => (
+              <Link key={to} to={to} aria-current={active ? "page" : undefined} className={cn("rounded-full px-4 py-1.5 transition-colors", active ? "bg-ink text-white" : "text-foreground/70 hover:text-foreground")}>
+                {label}
+              </Link>
+            ))}
+          </nav>
           <p className="mb-4 text-sm text-muted-foreground">
             {isLoading ? "Chargement…" : `${results.length} résultat${results.length > 1 ? "s" : ""}`}
           </p>
@@ -170,7 +186,7 @@ export default function ExploreDepots() {
           </div>
           {!isLoading && results.length === 0 && (
             <EmptyState
-              title="Aucun mémoire ne correspond"
+              title={publications ? "Aucune publication ne correspond" : "Aucun mémoire ne correspond"}
               text="Essayez d'autres mots, ou retirez un filtre."
               action={
                 <Button variant="outline" onClick={() => setParams({}, { replace: true })}>

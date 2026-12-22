@@ -9,8 +9,16 @@ import { getTags } from "@/services/tag.service"
 
 const fiveMinutes = 5 * 60 * 1000
 
-export const usePublishedDepots = () =>
-  useQuery({ queryKey: ["depots", "published"], queryFn: getPublicDepots, staleTime: fiveMinutes })
+export type DepotKind = "THESIS" | "PUBLICATION"
+
+/** Theses and publications share one list on the server: each page keeps the kind it shows. */
+export const usePublishedDepots = (kind: DepotKind = "THESIS") =>
+  useQuery({
+    queryKey: ["depots", "published"],
+    queryFn: getPublicDepots,
+    staleTime: fiveMinutes,
+    select: (depots) => depots.filter((depot) => (depot.kind ?? "THESIS") === kind),
+  })
 
 export const usePublishedArticles = () =>
   useQuery({ queryKey: ["articles", "published"], queryFn: () => getArticles({ status: "PUBLISHED" }), staleTime: fiveMinutes })

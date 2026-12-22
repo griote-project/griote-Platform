@@ -11,6 +11,7 @@ export interface NavItem {
 export const publicNav: NavItem[] = [
   { to: "/", label: "Accueil", icon: Home, end: true },
   { to: "/depots", label: "Mémoires", icon: Journal },
+  { to: "/publications", label: "Publications", icon: Notes },
   { to: "/articles", label: "Blog", icon: Notes },
   { to: "/annonces", label: "Annonces", icon: Megaphone },
   { to: "/a-propos", label: "Le projet", icon: Bank },
@@ -21,7 +22,7 @@ export const adminTab: NavItem = { to: "/admin", label: "Administration", icon: 
 export const loginTab: NavItem = { to: "/connexion", label: "Connexion", icon: User }
 
 /** Pages that open on a dark photographic band under the menu: the menu is white until it floats. */
-export const hasDarkTop = (pathname: string) => pathname === "/" || /^\/(depots|articles|annonces|a-propos)(\/|$)/.test(pathname) || /^\/mon-compte\/?$/.test(pathname)
+export const hasDarkTop = (pathname: string) => pathname === "/" || /^\/(depots|publications|articles|annonces|a-propos)(\/|$)/.test(pathname) || /^\/mon-compte\/?$/.test(pathname)
 
 /** Whether the screen is one level down from a tab, where an Android app shows a back arrow. */
 export const isDetailScreen = (pathname: string) => pathname.split("/").filter(Boolean).length > 1

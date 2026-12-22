@@ -11,10 +11,14 @@ export interface AcademicFields {
   defense_year?: number;
   language?: string;
   supervisor?: string;
+  /** Of a research publication. */
+  research_unit?: string;
+  doi?: string;
+  venue?: string;
 }
 
 // Named one by one: the argument is the whole request, whose other fields must not be appended twice.
-const academicKeys: (keyof AcademicFields)[] = ['level', 'institution_type', 'institution', 'discipline', 'defense_year', 'language', 'supervisor'];
+const academicKeys: (keyof AcademicFields)[] = ['level', 'institution_type', 'institution', 'discipline', 'defense_year', 'language', 'supervisor', 'research_unit', 'doi', 'venue'];
 
 function appendAcademicFields(formData: FormData, data: AcademicFields): void {
   academicKeys.forEach((key) => {
@@ -31,6 +35,7 @@ export interface CreateDepotData extends AcademicFields {
   preview_image?: File;
   documents?: File[];
   status?: 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'REJECTED' | 'ARCHIVED';
+  kind?: 'THESIS' | 'PUBLICATION';
 }
 
 export interface UpdateDepotData extends AcademicFields {
@@ -84,6 +89,9 @@ export async function createDepot(data: CreateDepotData): Promise<Depot> {
   }
   if (data.status) {
     formData.append('status', data.status);
+  }
+  if (data.kind) {
+    formData.append('kind', data.kind);
   }
   if (data.documents) {
     data.documents.forEach((doc) => {
