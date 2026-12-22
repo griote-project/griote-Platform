@@ -90,6 +90,25 @@ for (const depot of depots) {
     { ...base, document_id: `${depot.documents[0].document_id}-b`, filename: "Resume long.pdf", file_size: 180_000 },
   )
 }
+// Research publications, by people attached to a research unit rather than a school.
+const publicationSeeds: Array<[string, string, string, string, string, number, string]> = [
+  ["Détection d'intrusions dans les réseaux IoT agricoles par apprentissage fédéré", "Laboratoire de cybersécurité et réseaux", "10.1000/griote.2024.001", "Revue africaine d'informatique", "1", 2024, "5"],
+  ["Un corpus ouvert de swahili pour la reconnaissance vocale", "Centre de recherche en traitement du langage", "", "Conférence RIFAI", "3", 2023, "3"],
+  ["Paiement mobile hors connexion : une architecture tolérante aux coupures", "Institut de recherche en systèmes d'information", "10.1000/griote.2022.017", "Journal of African ICT", "4", 2022, "1"],
+]
+publicationSeeds.forEach(([title, unit, doi, venue, owner, year, category], i) => {
+  const o = people[Number(owner) - 1]
+  const id = String(depots.length + 1)
+  depots.push({
+    depot_id: id, owner_id: owner, category_id: category, kind: "PUBLICATION", title, slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60),
+    description: `${title}. Les résultats sont présentés avec les données et le code nécessaires pour les reproduire.`, status: "PUBLISHED", research_unit: unit, doi: doi || null, venue,
+    defense_year: year, language: i === 1 ? "Anglais" : "Français", view_count: 80 + i * 21, download_count: 12 + i * 5, total_size: 1_800_000, published_at: iso(40 - i * 9), created_at: iso(50 - i * 9), updated_at: iso(30 - i * 9),
+    cover_image_url: null, preview_image: null, rejection_reason: null, owner: { user_id: o.user_id, first_name: o.first_name, last_name: o.last_name },
+    category: categories[Number(category) - 1], tags: [tags[0], tags[2]],
+    documents: [{ document_id: `d${id}`, depot_id: id, owner_id: owner, filename: "publication.pdf", url: "", file_type: "application/pdf", file_size: 1_800_000, file_extension: "pdf", created_at: iso(50 - i * 9) }],
+    verification: null,
+  })
+})
 proofs["9"] = [
   { proof_id: 901, kind: "IDENTITY", filename: "carte-identite.pdf", file_type: "application/pdf", file_size: 310_000, created_at: iso(3) },
   { proof_id: 902, kind: "ENROLMENT", filename: "certificat-inscription.pdf", file_type: "application/pdf", file_size: 220_000, created_at: iso(3) },

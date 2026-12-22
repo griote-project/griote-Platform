@@ -5,6 +5,7 @@ import { expectNoHorizontalScroll } from "./helpers"
 const PAGES = [
   "/",
   "/depots",
+  "/publications",
   "/articles",
   "/annonces",
   "/a-propos",

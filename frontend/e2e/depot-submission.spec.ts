@@ -18,7 +18,7 @@ test.describe("thesis submission", () => {
 
   test("every required field is starred, and an empty first step says what is missing", async ({ page }) => {
     await signIn(page)
-    await page.goto("/mon-compte/depot-creation")
+    await page.goto("/mon-compte/depot-creation?type=memoire")
     for (const label of ["Titre", "Résumé", "Domaine"]) {
       await expect(page.locator("label", { hasText: label }).first().getByText("*")).toBeVisible()
     }
@@ -29,7 +29,7 @@ test.describe("thesis submission", () => {
 
   test("a member files a thesis with a new field, a new keyword and a new school, and no proofs", async ({ page }) => {
     await signIn(page)
-    await page.goto("/mon-compte/depot-creation")
+    await page.goto("/mon-compte/depot-creation?type=memoire")
 
     await page.getByLabel("Titre").fill("Détection d'intrusions par apprentissage profond")
     await page.getByLabel("Résumé").fill("Une étude de la détection d'intrusions sur les réseaux d'entreprise.")
@@ -71,5 +71,39 @@ test.describe("thesis submission", () => {
     await expect(page.getByText("Informatique quantique")).toBeVisible()
     await expect(page.getByText("Aucun pour l'instant")).toBeVisible()
     await expect(page.getByRole("button", { name: "Envoyer pour vérification" })).toBeEnabled()
+  })
+
+  test("the member chooses what to file, and a publication asks for a research unit instead of a school", async ({ page }) => {
+    await signIn(page)
+    await page.goto("/mon-compte/depot-creation")
+    await expect(page.getByRole("heading", { name: "Que souhaitez-vous déposer ?" })).toBeVisible()
+    await page.getByRole("button", { name: /Une publication de recherche/ }).click()
+    await expect(page.getByRole("heading", { name: "Déposer une publication" })).toBeVisible()
+
+    await page.getByLabel("Titre").fill("Réseaux de capteurs à faible énergie")
+    await page.getByLabel("Résumé").fill("Une architecture pour des capteurs sans batterie.")
+    await page.getByRole("combobox", { name: /Domaine/ }).click()
+    await page.getByRole("option").first().click()
+    await next(page)
+
+    await expect(page.getByText("Les détails")).toBeVisible()
+    await next(page)
+    await expect(page.getByText("Indiquez votre laboratoire, centre ou institut de recherche.")).toBeVisible()
+    await page.getByLabel("Unité de recherche").fill("Laboratoire de systèmes embarqués")
+    await page.getByLabel("Année de publication").fill("2024")
+    await page.getByLabel("DOI").fill("pas un doi")
+    await next(page)
+    await expect(page.getByText("Ce DOI n'est pas valide.")).toBeVisible()
+    await page.getByLabel("DOI").fill("https://doi.org/10.1000/xyz123")
+    await next(page)
+
+    await page.locator('input[type="file"][accept*="pdf"]').setInputFiles({ name: "papier.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 test") })
+    await expect(page.getByRole("list", { name: "Fichiers ajoutés" })).toContainText("Ajouté")
+    await next(page)
+
+    // No proofs step for a publication: the next screen is the sending.
+    await expect(page.getByRole("heading", { name: "Tout est prêt" })).toBeVisible()
+    await expect(page.getByText("Laboratoire de systèmes embarqués")).toBeVisible()
+    await expectNoHorizontalScroll(page)
   })
 })
