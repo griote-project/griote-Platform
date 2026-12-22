@@ -81,6 +81,10 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
   only, defended works only. It goes through review: `DRAFT` → `PENDING` → `PUBLISHED`, `REJECTED` or
   `CHANGES_REQUESTED` (the reviewer asks to complete it), then `ARCHIVED`. A published or pending
   one that its author changes goes back to review
+- **Publication**: a depot of kind `PUBLICATION`, a research paper by someone attached to a research
+  unit (laboratory, centre, institute), with or without a university: research unit, year, language,
+  optional venue and DOI, no level, school or proofs. Same review as a thesis. Not to be confused
+  with an article, which is the team's blog
 - **Proof**: an identity paper, a proof of enrolment or a proof of the work, attached to a depot.
   Kept in the private bucket, readable by the owner and admins only, erased 30 days after the
   decision (`app.proofs.retention-days`); the author gives consent when adding one. Optional while the
