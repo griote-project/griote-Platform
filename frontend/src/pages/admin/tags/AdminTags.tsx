@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Tag as TagIcon, Plus, Edit2, Trash2 } from "@/components/icons";
+import { Tag as TagIcon, Plus, Edit2, Trash2, Check } from "@/components/icons";
 import { getTags, createTag, updateTag, deleteTag } from '../../../services/tag.service';
 import type { Tag } from '../../../types/tag';
 import {
@@ -15,11 +15,17 @@ import TagForm from './TagForm';
 import { AdminPageHeader, AdminEmptyState, GoldButton, SearchInput } from '@/components/admin';
 
 function TagChip({
-  tag, onEdit, onDelete,
-}: { tag: Tag; onEdit: () => void; onDelete: () => void }) {
+  tag, onEdit, onDelete, onValidate,
+}: { tag: Tag; onEdit: () => void; onDelete: () => void; onValidate: () => void }) {
   return (
     <div className="flex items-center gap-1 rounded-full bg-secondary py-1 pr-1 pl-4 text-sm font-medium transition-colors hover:bg-gold-soft">
       <span>{tag.name}</span>
+      {tag.proposed && <span className="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-semibold text-warning">Proposé</span>}
+      {tag.proposed && (
+        <button onClick={onValidate} title="Valider tel quel" aria-label={`Valider ${tag.name}`} className="grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white hover:text-success">
+          <Check className="size-3.5" />
+        </button>
+      )}
       <button onClick={onEdit} title="Modifier" aria-label={`Modifier ${tag.name}`} className="grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-white hover:text-ink">
         <Edit2 className="size-3.5" />
       </button>
@@ -114,6 +120,7 @@ export default function AdminTags() {
               tag={tag}
               onEdit={() => { setSelected(tag); setEditOpen(true); }}
               onDelete={() => setDeleteTarget(tag)}
+              onValidate={() => updateMut.mutate({ id: tag.tag_id, data: { name: tag.name } })}
             />
           ))}
         </div>

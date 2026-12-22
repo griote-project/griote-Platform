@@ -62,6 +62,7 @@ const groups: { label: string; items: AdminItem[] }[] = [
     items: [
       { to: "/admin/users", label: "Membres", icon: Group },
       { to: "/admin/categories", label: "Domaines", icon: Folder },
+      { to: "/admin/institutions", label: "Établissements", icon: Bank },
       { to: "/admin/tags", label: "Mots-clés", icon: Hashtag },
     ],
   },

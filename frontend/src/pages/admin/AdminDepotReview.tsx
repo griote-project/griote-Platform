@@ -266,7 +266,7 @@ export default function AdminDepotReview() {
               <Field label="Niveau">{levelLabel(depot.level)}</Field>
               <Field label="Année de soutenance">{depot.defense_year}</Field>
               <div className="col-span-2"><Field label="Établissement">{depot.institution}{depot.institution_type ? <span className="font-normal text-muted-foreground"> · {institutionTypeLabel(depot.institution_type)}</span> : null}</Field></div>
-              <Field label="Discipline">{depot.discipline}</Field>
+              {depot.discipline && <Field label="Discipline">{depot.discipline}</Field>}
               <Field label="Langue">{depot.language}</Field>
               <div className="col-span-2"><Field label="Direction de recherche">{depot.supervisor}</Field></div>
               <Field label="Domaine">{depot.category?.name}</Field>

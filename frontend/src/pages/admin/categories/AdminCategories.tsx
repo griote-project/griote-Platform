@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { FolderOpen, Plus, Edit2, Trash2, Hash } from "@/components/icons";
+import { FolderOpen, Plus, Edit2, Trash2, Hash, Check } from "@/components/icons";
 import { getCategories, createCategory, updateCategory, deleteCategory } from '../../../services/category.service';
 import type { Category } from '../../../types/category';
 import {
@@ -108,7 +108,10 @@ export default function AdminCategories() {
                 <AdminTableCell>
                   <div className="flex items-center gap-3">
                     <span className="grid size-9 place-items-center rounded-full bg-gold-soft text-accent"><Hash className="size-4" /></span>
-                    <span className="font-medium text-foreground">{cat.name}</span>
+                    <span className="font-medium text-foreground">
+                      {cat.name}
+                      {cat.proposed && <span className="ml-2 rounded-full bg-warning/15 px-2 py-0.5 align-middle text-xs font-semibold text-warning">Proposé</span>}
+                    </span>
                   </div>
                 </AdminTableCell>
                 <AdminTableCell className="hidden sm:table-cell">
@@ -118,6 +121,13 @@ export default function AdminCategories() {
                 </AdminTableCell>
                 <AdminTableCell className="text-right">
                   <div className="flex items-center justify-end gap-1.5">
+                    {cat.proposed && (
+                      <ActionButton
+                        icon={<Check />}
+                        title="Valider tel quel"
+                        onClick={() => updateMut.mutate({ id: cat.category_id, name: cat.name })}
+                      />
+                    )}
                     <ActionButton
                       icon={<Edit2 className="h-3.5 w-3.5" />}
                       title="Modifier"

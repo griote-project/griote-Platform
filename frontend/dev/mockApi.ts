@@ -239,7 +239,7 @@ function route(method: string, path: string, query: URLSearchParams, body: Row, 
     const row = find(list, key, a)
     if (!row) return [404, { message: `${label} introuvable` }]
     if (method === "DELETE") { list.splice(list.indexOf(row), 1); return ok({}) }
-    if (method === "PATCH" || method === "PUT") Object.assign(row, body)
+    if (method === "PATCH" || method === "PUT") Object.assign(row, body, { proposed: false })
     return ok(row)
   }
   // A member adds what the lists lack: an existing name comes back as it is.

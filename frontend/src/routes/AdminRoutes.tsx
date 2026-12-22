@@ -11,6 +11,7 @@ const AdminMonitoring = lazy(() => import("../pages/admin/AdminMonitoring"));
 const AdminAnnouncements = lazy(() => import("../pages/admin/announcements/AdminAnnouncements"));
 const AdminUsers = lazy(() => import("../pages/admin/users/AdminUsers"));
 const AdminCategories = lazy(() => import("../pages/admin/categories/AdminCategories"));
+const AdminInstitutions = lazy(() => import("../pages/admin/institutions/AdminInstitutions"));
 const AdminTags = lazy(() => import("../pages/admin/tags/AdminTags"));
 const AdminDepots = lazy(() => import("../pages/admin/AdminDepots"));
 const AdminDepotReview = lazy(() => import("../pages/admin/AdminDepotReview"));
@@ -33,6 +34,7 @@ export default function AdminRoutes() {
           <Route path="announcements" element={<AdminAnnouncements />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="categories" element={<AdminCategories />} />
+          <Route path="institutions" element={<AdminInstitutions />} />
           <Route path="tags" element={<AdminTags />} />
           <Route path="depots" element={<AdminDepots />} />
           <Route path="depots/:id" element={<AdminDepotReview />} />
