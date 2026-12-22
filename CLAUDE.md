@@ -77,13 +77,14 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
 ## Vocabulary
 
 - **Depot**: a deposit by a member, in practice a thesis (title, category, tags, files, plus
-  level, institution, discipline, defence year, language, supervisor). Master's theses in technology
+  level, institution, defence year, language, supervisor). Master's theses in technology
   only, defended works only. It goes through review: `DRAFT` → `PENDING` → `PUBLISHED`, `REJECTED` or
   `CHANGES_REQUESTED` (the reviewer asks to complete it), then `ARCHIVED`. A published or pending
   one that its author changes goes back to review
 - **Proof**: an identity paper, a proof of enrolment or a proof of the work, attached to a depot.
   Kept in the private bucket, readable by the owner and admins only, erased 30 days after the
-  decision (`app.proofs.retention-days`); the author gives consent when adding one
+  decision (`app.proofs.retention-days`); the author gives consent when adding one. Optional while the
+  process is provisional (`app.proofs.required`, false by default)
 - **Verification**: the admin's checklist (identity, enrolment, authenticity) with who decided and
   when; a depot cannot be approved until every check is ticked, and not by its own author
 - **Document**: one file of a depot, kept in the private bucket and read through the download
@@ -100,7 +101,10 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
   with a date ahead (`scheduled_at`); it keeps its status until a job puts it online, every
   minute. Publishing, rejecting or archiving it by hand drops the date
 - **Category**: one field of technology per depot or article, admin-managed and shared; **tag**: free
-  words on either
+  words on either; **institution**: the university or school a thesis is defended at (public or
+  private, seeded with the schools of Cameroon). A member who does not find their category, tag or
+  institution adds it (a few a day, `proposed` until an admin edits or validates it); the back
+  office renames or deletes them. A depot keeps the institution name it was filed under
 - **Site entry**: one text, link or picture of the public site that an admin changed from the
   back office; the web app owns the keys and their original values, and a key without an entry
   shows the original
