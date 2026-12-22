@@ -7,7 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What identifies a thesis academically. Every field may be empty while the depot is a draft;
+ * What identifies a thesis academically. The discipline is no longer asked (the category is the field
+ * of the work) and stays only for the theses that already carry one. Every field may be empty while the depot is a draft;
  * {@link #missing()} tells what is still needed before it can be sent to review.
  */
 public record AcademicDetails(AcademicLevel level, InstitutionType institutionType, String institution,
@@ -48,7 +49,6 @@ public record AcademicDetails(AcademicLevel level, InstitutionType institutionTy
         if (level == null) missing.add("le niveau");
         if (institutionType == null) missing.add("le type d'établissement");
         if (institution == null) missing.add("l'établissement");
-        if (discipline == null) missing.add("la discipline");
         if (defenseYear == null) missing.add("l'année de soutenance");
         if (language == null) missing.add("la langue");
         return missing;

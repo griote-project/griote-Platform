@@ -24,11 +24,11 @@ class AcademicDetailsTest {
 
         assertThat(none.isComplete()).isFalse();
         assertThat(none.missing()).containsExactly("le niveau", "le type d'établissement", "l'établissement",
-                "la discipline", "l'année de soutenance", "la langue");
+                "l'année de soutenance", "la langue");
     }
 
     @Test
-    @DisplayName("the supervisor is the only optional field")
+    @DisplayName("the supervisor and the legacy discipline are the optional fields")
     void supervisorIsOptional() {
         assertThat(complete().isComplete()).isTrue();
         assertThat(complete().supervisor()).isNull();
@@ -43,7 +43,7 @@ class AcademicDetailsTest {
         assertThat(details.institution()).isEqualTo("ISTDI");
         assertThat(details.discipline()).isNull();
         assertThat(details.supervisor()).isNull();
-        assertThat(details.missing()).containsExactly("la discipline");
+        assertThat(details.missing()).isEmpty();
     }
 
     @Test
