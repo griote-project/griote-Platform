@@ -26,6 +26,17 @@ class DepotProofServiceTest {
     }
 
     @Test
+    @DisplayName("a PDF proof sent with a generic type, as phones do, is accepted and kept as a PDF")
+    void acceptsAPdfProofWhateverItsDeclaredType() {
+        Long id = draft();
+        byte[] pdf = "%PDF-1.4\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+
+        DepotProof proof = f.proofService.add(f.viewer(f.owner), id, ProofKind.WORK, new Upload("pv.pdf", "application/octet-stream", pdf), true);
+
+        assertThat(proof.getFileType()).isEqualTo("application/pdf");
+    }
+
+    @Test
     @DisplayName("the owner adds a proof: the file goes to the private storage, never the public one, and the row keeps its kind")
     void addsAProof() {
         Long id = draft();
