@@ -15,7 +15,8 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useCategories, useInstitutions, useTags } from "@/hooks/useContent"
 import { usePageMeta } from "@/hooks/usePageMeta"
-import { apiMessage } from "@/lib/errors"
+import { apiMessage, uploadMessage } from "@/lib/errors"
+import { isPdf, MAX_DOCUMENT_MB, MAX_PROOF_MB, tooLarge, withPdfType } from "@/lib/files"
 import { formatSize } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { Depot } from "@/services/admin.service"
@@ -258,7 +259,9 @@ export default function DepotCreation() {
 
   const addDocuments = async (files: File[]) => {
     if (!depotId || files.length === 0) return
-    const pdfs = files.filter((file) => file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"))
+    const pdfs = files.filter(isPdf).map(withPdfType)
+    const big = pdfs.find((file) => tooLarge(file, MAX_DOCUMENT_MB))
+    if (big) return setError(`« ${big.name} » est trop volumineux : ${MAX_DOCUMENT_MB} Mo au maximum.`)
     if (pdfs.length < files.length) setError("Seuls les fichiers PDF sont acceptés pour le texte intégral.")
     else setError("")
     if (pdfs.length === 0) return
@@ -268,8 +271,8 @@ export default function DepotCreation() {
       await existing.refetch()
       setErrors({})
       toast.success(pdfs.length > 1 ? "Fichiers ajoutés." : "Fichier ajouté.")
-    } catch {
-      setError("Un fichier n'a pas pu être envoyé. Vérifiez sa taille et son format.")
+    } catch (err) {
+      setError(uploadMessage(err, "Un fichier n'a pas pu être envoyé. Vérifiez qu'il s'agit bien d'un PDF.", `${MAX_DOCUMENT_MB} Mo`))
     } finally {
       setBusy(false)
     }
@@ -292,12 +295,13 @@ export default function DepotCreation() {
     event.target.value = ""
     const kind = pendingProof.current
     if (!depotId || !file || !kind) return
+    if (tooLarge(file, MAX_PROOF_MB)) return setError(`« ${file.name} » est trop volumineux : ${MAX_PROOF_MB} Mo au maximum.`)
     setBusy(true)
     try {
-      await addDepotProof(depotId, kind, file)
+      await addDepotProof(depotId, kind, withPdfType(file))
       await proofs.refetch()
-    } catch {
-      setError("Le justificatif n'a pas pu être envoyé.")
+    } catch (err) {
+      setError(uploadMessage(err, "Le justificatif n'a pas pu être envoyé. Envoyez un PDF, un JPEG ou un PNG.", `${MAX_PROOF_MB} Mo`))
     } finally {
       setBusy(false)
     }
