@@ -21,16 +21,22 @@ public interface AnalyticsReport {
     /** The counts of the headline figures, as of {@code now}. */
     EventOverview overview(Instant now);
 
-    /** Events per UTC day since the instant, oldest first; a null type counts every event. Days without one are absent. */
+    /**
+     * Events per UTC day since the instant, oldest first; a null type counts every event but the technical API
+     * requests. Days without one are absent.
+     */
     List<DayCount> perDay(EventType type, Instant since);
 
-    /** Where events came from, the busiest country first; events without a known country are left out. */
+    /** Distinct people seen per UTC day since the instant, oldest first, crawlers and probes left out. */
+    List<DayCount> visitorsPerDay(Instant since);
+
+    /** Where the audience comes from, the country with the most visitors first; events without a known country are left out. */
     List<CountryActivity> countries(Instant since, int limit);
 
     /** The contents with the most events of this kind since the instant, the most first. */
     List<EntityCount> topEntities(EventType type, EntityType entity, Instant since, int limit);
 
-    /** Activity per weekday and hour since the instant; cells without an event are absent. */
+    /** Visitors per weekday and UTC hour since the instant (one person present in an hour counts once); empty cells are absent. */
     List<HeatCell> heatmap(Instant since);
 
     /** Response-time percentiles of API requests per hour since the instant, oldest first. */
