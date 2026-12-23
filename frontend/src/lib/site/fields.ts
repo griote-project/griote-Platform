@@ -67,6 +67,13 @@ const title: Extra = { hint: ACCENT }
 
 const SLIDES = "hero\ngraduation\nresearcher\nlab"
 
+const steps = [
+  ["Créez votre compte", "Un e-mail suffit."],
+  ["Déposez votre travail", "Le texte intégral et trois justificatifs, que vous seul et l'équipe voyez."],
+  ["Nous vérifions", "Identité, inscription et authenticité, puis nous validons."],
+  ["Vous êtes publié", "Votre mémoire est en ligne et vous devenez auteur vérifié."],
+]
+
 const pillars = [
   ["Préserver", "Trop de recherches en technologies menées sur le continent restent sur une étagère de faculté, sans jamais être lues au-delà du jury. Griote Project leur donne une archive durable et des lecteurs, avec un résumé ouvert à tous et un texte intégral réservé aux membres."],
   ["Innover", "Le griot transmettait la mémoire par la parole ; nous la transmettons aussi par les outils. À partir des travaux déposés, nous construisons Griote AI et des services ouverts, pensés pour nos langues, nos disciplines et nos réalités, afin que la recherche africaine nourrisse les technologies qui en parlent."],
@@ -115,6 +122,12 @@ export const SITE_FIELDS: SiteField[] = [
   long("home", "Recherche", "home.read.text", "Texte", "Par domaine, technologie ou année. Le résumé est ouvert à tous, le texte intégral aux membres.", { max: 220 }),
   text("home", "Recherche", "home.read.cta", "Bouton", "Parcourir les mémoires", { max: 30 }),
   image("home", "Recherche", "home.read.photo", "Image de fond", "library"),
+  text("home", "Parcours de dépôt", "home.story.title", "Titre", "Déposez. Nous vérifions.", { max: 50 }),
+  ...steps.flatMap(([name, detail], index) => [
+    text("home", "Parcours de dépôt", `home.story.${index + 1}.title`, `Étape ${index + 1}`, name, { max: 40 }),
+    long("home", "Parcours de dépôt", `home.story.${index + 1}.text`, `Détail de l'étape ${index + 1}`, detail, { max: 140 }),
+  ]),
+  text("home", "Parcours de dépôt", "home.story.cta", "Bouton", "Déposer mon mémoire", { max: 30 }),
   image("home", "Chiffres", "home.figures.photo", "Image de fond", "dakar"),
   text("home", "Blog et annonces", "home.blog.title", "Titre de la section blog", "Le blog de Griote Project", { max: 60 }),
   text("home", "Blog et annonces", "home.news.title", "Titre de la section annonces", "Annonces", { max: 60 }),
