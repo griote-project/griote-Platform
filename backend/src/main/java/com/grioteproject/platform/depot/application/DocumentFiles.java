@@ -29,7 +29,7 @@ final class DocumentFiles {
                 .map(Upload::withDetectedType).toList();
         for (Upload file : files) {
             if (!DocumentTypes.accepts(file.contentType())) {
-                throw new BadRequestException("Type de fichier interdit : " + file.contentType());
+                throw new BadRequestException("Ce type de fichier n'est pas accepté. Envoyez votre texte au format PDF.");
             }
         }
         return files;
