@@ -40,8 +40,9 @@ public class DepotProofServiceImpl implements DepotProofService {
     }
 
     @Override
-    public DepotProof add(Viewer viewer, Long depotId, ProofKind kind, Upload file, boolean consent) {
+    public DepotProof add(Viewer viewer, Long depotId, ProofKind kind, Upload sent, boolean consent) {
         Depot depot = ownedAndOpen(viewer, depotId);
+        Upload file = sent == null ? null : sent.withDetectedType();
         if (kind == null) throw new BadRequestException("Précisez de quel justificatif il s'agit.");
         if (!consent) {
             throw new BadRequestException("Vous devez accepter que vos pièces justificatives soient traitées "

@@ -399,7 +399,7 @@ function route(method: string, path: string, query: URLSearchParams, body: Row, 
   if (root === "analytics") {
     const days = Number(query.get("days") ?? 30)
     if (a === "overview") return ok({ downloads24h: 42, downloads24hDelta: 12.5, activeUsers24h: 31, newSignups7d: 14, newSignups7dDelta: -4.2, totalEvents7d: 2380, errorsCount1h: 0 })
-    if (a === "series") return ok(series(days, b === "downloads" ? 14 : b === "signups" ? 3 : 60, b === "signups" ? 2 : 20))
+    if (a === "series") return ok(series(days, b === "downloads" ? 14 : b === "signups" ? 3 : b === "visitors" ? 45 : b === "views" ? 90 : 60, b === "signups" ? 2 : 20))
     if (a === "geography") return ok([["SN", 410], ["CI", 322], ["CM", 280], ["MA", 190], ["NG", 158], ["GH", 141], ["TG", 120], ["ML", 104], ["FR", 96], ["BF", 71], ["CA", 52], ["BE", 38]].map(([country_code, total_events]) => ({ country_code, total_events, unique_users: Math.round(Number(total_events) / 5), unique_ips: Math.round(Number(total_events) / 4) })))
     if (a === "top" && b === "depots") return ok(depots.slice(0, 5).map((d, i) => ({ depot_id: Number(d.depot_id), title: d.title, download_count: 60 - i * 8, unique_downloaders: 40 - i * 6 })))
     if (a === "top" && b === "articles") return ok(articles.map((x) => ({ article_id: x.article_id, title: x.title, view_count: x.view_count })))

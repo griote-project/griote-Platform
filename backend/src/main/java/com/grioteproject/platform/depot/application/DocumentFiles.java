@@ -25,10 +25,11 @@ final class DocumentFiles {
     /** Drops the empty parts of a form and refuses a type the platform does not accept, before storing anything. */
     List<Upload> checked(List<Upload> uploads) {
         if (uploads == null) return List.of();
-        List<Upload> files = uploads.stream().filter(Objects::nonNull).filter(upload -> !upload.isEmpty()).toList();
+        List<Upload> files = uploads.stream().filter(Objects::nonNull).filter(upload -> !upload.isEmpty())
+                .map(Upload::withDetectedType).toList();
         for (Upload file : files) {
             if (!DocumentTypes.accepts(file.contentType())) {
-                throw new BadRequestException("Type de fichier interdit : " + file.contentType());
+                throw new BadRequestException("Ce type de fichier n'est pas accepté. Envoyez votre texte au format PDF.");
             }
         }
         return files;

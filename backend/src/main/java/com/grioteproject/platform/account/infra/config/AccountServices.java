@@ -65,7 +65,7 @@ public class AccountServices {
     @Bean
     SignInService signInService(AccountStore accounts, PasswordHasher passwords, RefreshTokenStore sessions,
                                 OneTimeTokens oneTimeTokens, AccessTokens accessTokens, AttemptThrottle throttle,
-                                Clock clock, @Value("${app.jwt.refresh-ttl:P7D}") Duration refreshTtl) {
+                                Clock clock, @Value("${app.jwt.refresh-ttl:P30D}") Duration refreshTtl) {
         return transactional.wrap(SignInService.class,
                 new SignInServiceImpl(accounts, passwords, sessions, oneTimeTokens, accessTokens, throttle, refreshTtl, clock));
     }

@@ -34,6 +34,19 @@ class DepotDocumentServiceTest {
     }
 
     @Test
+    @DisplayName("a PDF sent with a generic type, as phones do, is accepted and stored as a PDF; another file with that type is refused")
+    void acceptsAPdfWhateverItsDeclaredType() {
+        Long id = f.draft(f.owner, "T").depot().getId();
+        byte[] pdf = "%PDF-1.7\n1 0 obj".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+
+        DepotDocument added = f.documents.add(f.viewer(f.owner), id, new Upload("memoire.pdf", "application/octet-stream", pdf));
+
+        assertThat(added.getFileType()).isEqualTo("application/pdf");
+        assertThatThrownBy(() -> f.documents.add(f.viewer(f.owner), id, new Upload("a.bin", "application/octet-stream", new byte[]{1, 2, 3})))
+                .isInstanceOf(BadRequestException.class);
+    }
+
+    @Test
     @DisplayName("someone else cannot add to or remove from a depot, and a missing or forbidden file is refused")
     void guards() {
         Long id = f.draft(f.owner, "T").depot().getId();

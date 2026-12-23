@@ -80,6 +80,18 @@ public class AnalyticsServiceImpl implements AnalyticsService {
     }
 
     @Override
+    public List<DayCount> listVisitorSeries(int days) {
+        int span = clamp(days, 30, MAX_DAYS);
+        return cache.remember("visitor_series_" + span, SERIES, () -> report.visitorsPerDay(since(span, ChronoUnit.DAYS)));
+    }
+
+    @Override
+    public List<DayCount> listViewSeries(int days) {
+        int span = clamp(days, 30, MAX_DAYS);
+        return cache.remember("view_series_" + span, SERIES, () -> report.perDay(EventType.VIEW, since(span, ChronoUnit.DAYS)));
+    }
+
+    @Override
     public List<DayCount> listSignupSeries(int days) {
         int span = clamp(days, 30, MAX_DAYS);
         return cache.remember("signup_series_" + span, SERIES, () -> report.perDay(EventType.SIGNUP, since(span, ChronoUnit.DAYS)));

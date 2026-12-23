@@ -53,6 +53,16 @@ public class AnalyticsController {
         return analytics.listActivitySeries(days).stream().map(DayPoint::of).toList();
     }
 
+    @GetMapping("/series/visitors")
+    public List<DayPoint> visitors(@RequestParam(defaultValue = "0") int days) {
+        return analytics.listVisitorSeries(days).stream().map(DayPoint::of).toList();
+    }
+
+    @GetMapping("/series/views")
+    public List<DayPoint> views(@RequestParam(defaultValue = "0") int days) {
+        return analytics.listViewSeries(days).stream().map(DayPoint::of).toList();
+    }
+
     @GetMapping("/series/signups")
     public List<DayPoint> signups(@RequestParam(defaultValue = "0") int days) {
         return analytics.listSignupSeries(days).stream().map(DayPoint::of).toList();

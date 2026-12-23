@@ -22,6 +22,12 @@ public interface AnalyticsService {
 
     List<DayCount> listActivitySeries(int days);
 
+    /** People seen per day, crawlers and probes left out. */
+    List<DayCount> listVisitorSeries(int days);
+
+    /** Readings of a thesis or an article per day. */
+    List<DayCount> listViewSeries(int days);
+
     List<DayCount> listSignupSeries(int days);
 
     List<CountryActivity> listGeography(int days);

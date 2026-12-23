@@ -1,3 +1,5 @@
+import { writeFileSync } from "node:fs"
+
 import { expect, test, type Page } from "@playwright/test"
 
 import { expectNoHorizontalScroll } from "./helpers"
@@ -105,5 +107,31 @@ test.describe("thesis submission", () => {
     await expect(page.getByRole("heading", { name: "Tout est prêt" })).toBeVisible()
     await expect(page.getByText("Laboratoire de systèmes embarqués")).toBeVisible()
     await expectNoHorizontalScroll(page)
+  })
+
+  test("a file that is not a PDF or is too large is refused with its reason, a PDF without a type is accepted", async ({ page }, testInfo) => {
+    await signIn(page)
+    await page.goto("/mon-compte/depot-creation?type=memoire")
+    await page.getByLabel("Titre").fill("Un mémoire")
+    await page.getByLabel("Résumé").fill("Un résumé.")
+    await page.getByRole("combobox", { name: /Domaine/ }).click()
+    await page.getByRole("option").first().click()
+    await next(page)
+    await page.getByRole("combobox", { name: /Établissement/ }).click()
+    await page.locator("[cmdk-item]").first().click()
+    await page.getByLabel("Année de soutenance").fill("2024")
+    await next(page)
+
+    const input = page.locator('input[type="file"][accept*="pdf"]')
+    await input.setInputFiles({ name: "notes.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", buffer: Buffer.from("x") })
+    await expect(page.getByText("Seuls les fichiers PDF sont acceptés")).toBeVisible()
+
+    const huge = testInfo.outputPath("enorme.pdf")
+    writeFileSync(huge, Buffer.alloc(51 * 1024 * 1024))
+    await input.setInputFiles(huge)
+    await expect(page.getByText("« enorme.pdf » est trop volumineux : 50 Mo au maximum.")).toBeVisible()
+
+    await input.setInputFiles({ name: "memoire-sans-type.pdf", mimeType: "", buffer: Buffer.from("%PDF-1.4 test") })
+    await expect(page.getByRole("list", { name: "Fichiers ajoutés" })).toContainText("Ajouté")
   })
 })
