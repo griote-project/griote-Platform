@@ -100,6 +100,18 @@ export async function getActivitySeries(days = 30): Promise<DaySeries[]> {
   return res.data;
 }
 
+/** People seen per day (crawlers and probes left out). */
+export async function getVisitorSeries(days = 30): Promise<DaySeries[]> {
+  const res = await api.get<DaySeries[]>(`/analytics/series/visitors?days=${days}`);
+  return res.data;
+}
+
+/** Theses and articles opened per day. */
+export async function getViewSeries(days = 30): Promise<DaySeries[]> {
+  const res = await api.get<DaySeries[]>(`/analytics/series/views?days=${days}`);
+  return res.data;
+}
+
 export async function getSignupSeries(days = 30): Promise<DaySeries[]> {
   const res = await api.get<DaySeries[]>(`/analytics/series/signups?days=${days}`);
   return res.data;
