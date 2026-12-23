@@ -26,7 +26,7 @@ class JwtAccessTokens implements AccessTokens {
     private final Duration ttl;
     private final Clock clock;
 
-    JwtAccessTokens(JwtEncoder encoder, @Value("${app.jwt.access-ttl:PT15M}") Duration ttl, Clock clock) {
+    JwtAccessTokens(JwtEncoder encoder, @Value("${app.jwt.access-ttl:PT1H}") Duration ttl, Clock clock) {
         this.encoder = encoder;
         this.ttl = ttl;
         this.clock = clock;
