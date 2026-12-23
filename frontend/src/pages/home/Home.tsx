@@ -9,7 +9,6 @@ import { SectionHeading } from "@/components/content/SectionHeading"
 import { ArrowRight, Search, Upload } from "@/components/icons"
 import { Figures } from "@/components/home/Figures"
 import { HeroBackdrop } from "@/components/home/HeroBackdrop"
-import { SearchDemo } from "@/components/home/SearchDemo"
 import { ThesisCover } from "@/components/media/ThesisCover"
 import { EASE, Magnetic, Reveal, SplitWords, Stagger, StaggerItem } from "@/components/motion/primitives"
 import { SectionFx } from "@/components/motion/SectionFx"
@@ -112,8 +111,8 @@ function Read() {
       <SitePhoto field="home.read.photo" dark className="absolute inset-0 -z-10 opacity-70" />
       <EditBadge field="home.read.photo" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/90 via-ink/60 to-ink/30" />
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-        <div className="flex flex-col items-start gap-6">
+      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-32">
+        <div className="flex max-w-xl flex-col items-start gap-6">
           <Reveal><h2 {...editable("home.read.title")} className="text-[2.2rem] text-white sm:text-5xl">{t("home.read.title")}</h2></Reveal>
           <Reveal delay={0.08}><p {...editable("home.read.text")} className="max-w-md text-lg text-white/80">{t("home.read.text")}</p></Reveal>
           <Reveal delay={0.16}>
@@ -122,7 +121,6 @@ function Read() {
             </Button>
           </Reveal>
         </div>
-        <Reveal delay={0.1}><SearchDemo /></Reveal>
       </div>
     </section>
   )
