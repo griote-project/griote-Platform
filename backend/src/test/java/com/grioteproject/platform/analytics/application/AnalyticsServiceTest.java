@@ -82,6 +82,22 @@ class AnalyticsServiceTest {
     }
 
     @Test
+    @DisplayName("the visitor and reading series read their own counts, with the same span rules as the others")
+    void audienceSeries() {
+        List<DayCount> visitors = List.of(new DayCount(LocalDate.parse("2026-05-30"), 12));
+        List<DayCount> views = List.of(new DayCount(LocalDate.parse("2026-05-30"), 40));
+        when(report.visitorsPerDay(org.mockito.ArgumentMatchers.any())).thenReturn(visitors);
+        when(report.perDay(eq(EventType.VIEW), org.mockito.ArgumentMatchers.any())).thenReturn(views);
+
+        assertThat(service.listVisitorSeries(0)).isEqualTo(visitors);
+        assertThat(service.listViewSeries(9999)).isEqualTo(views);
+
+        verify(report).visitorsPerDay(NOW.minus(Duration.ofDays(30)));
+        verify(report).perDay(EventType.VIEW, NOW.minus(Duration.ofDays(365)));
+        assertThat(cache.values).containsKeys("visitor_series_30", "view_series_365");
+    }
+
+    @Test
     @DisplayName("a series covers the asked number of days, 30 by default, 365 at most; each span has its own cache key")
     void seriesSpan() {
         List<DayCount> days = List.of(new DayCount(LocalDate.parse("2026-05-30"), 4));
