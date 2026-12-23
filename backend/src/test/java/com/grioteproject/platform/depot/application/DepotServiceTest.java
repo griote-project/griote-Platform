@@ -105,7 +105,7 @@ class DepotServiceTest {
                 .isInstanceOf(BadRequestException.class);
         assertThatThrownBy(() -> f.service.create(f.owner.getId(), new DepotDraft("T", null, null, null, null, null), null,
                 List.of(new Upload("a.exe", "application/x-msdownload", new byte[]{1}))))
-                .isInstanceOf(BadRequestException.class).hasMessageContaining("interdit");
+                .isInstanceOf(BadRequestException.class).hasMessageContaining("format PDF");
 
         assertThat(f.documentStorage.count()).isZero();
         assertThat(f.service.list(f.viewer(f.admin), DepotFilter.none())).isEmpty();
