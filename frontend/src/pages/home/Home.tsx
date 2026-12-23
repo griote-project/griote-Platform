@@ -7,7 +7,6 @@ import { AnnouncementCard } from "@/components/content/AnnouncementCard"
 import { ArticleCard } from "@/components/content/ArticleCard"
 import { SectionHeading } from "@/components/content/SectionHeading"
 import { ArrowRight, Search, Upload } from "@/components/icons"
-import { DepositStory } from "@/components/home/DepositStory"
 import { Figures } from "@/components/home/Figures"
 import { HeroBackdrop } from "@/components/home/HeroBackdrop"
 import { SearchDemo } from "@/components/home/SearchDemo"
@@ -203,7 +202,6 @@ export default function Home() {
       <Hero />
       <SectionFx><Shelf /></SectionFx>
       <SectionFx><Read /></SectionFx>
-      <DepositStory />
       <SectionFx><FiguresBlock /></SectionFx>
       <SectionFx><Blog /></SectionFx>
       <SectionFx><News /></SectionFx>
