@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,14 +37,32 @@ class JdbcRefreshTokenStoreIT extends PostgresIT {
         return jdbc.sql("SELECT count(*) FROM refresh_tokens").query(Long.class).single();
     }
 
-    @Test
-    @DisplayName("a session is consumed once: the second use finds nothing")
-    void consumeOnce() {
-        Long id = account("awa@example.com");
-        sessions.save(new RefreshSession(id, "h1", NOW.plusSeconds(60)));
+    private static final Duration WINDOW = Duration.ofSeconds(60);
 
-        assertThat(sessions.consume("h1", NOW)).contains(id);
-        assertThat(sessions.consume("h1", NOW)).isEmpty();
+    @Test
+    @DisplayName("a session answers again within the reuse window of its first use, then no more and its row is swept")
+    void consumeWithinTheWindowOnly() {
+        Long id = account("awa@example.com");
+        sessions.save(new RefreshSession(id, "h1", NOW.plus(Duration.ofDays(7))));
+
+        assertThat(sessions.consume("h1", NOW, WINDOW)).contains(id);
+        assertThat(sessions.consume("h1", NOW.plusSeconds(30), WINDOW)).contains(id);
+        assertThat(sessions.consume("h1", NOW.plusSeconds(61), WINDOW)).isEmpty();
+        assertThat(rows()).isZero();
+    }
+
+    @Test
+    @DisplayName("the window runs from the first use, and an unused session is untouched by the sweep")
+    void windowStartsAtTheFirstUse() {
+        Long id = account("awa@example.com");
+        sessions.save(new RefreshSession(id, "used", NOW.plus(Duration.ofDays(7))));
+        sessions.save(new RefreshSession(id, "idle", NOW.plus(Duration.ofDays(7))));
+
+        sessions.consume("used", NOW, WINDOW);
+        sessions.consume("used", NOW.plusSeconds(50), WINDOW);
+
+        assertThat(sessions.consume("used", NOW.plusSeconds(70), WINDOW)).isEmpty();
+        assertThat(sessions.consume("idle", NOW.plusSeconds(70), WINDOW)).contains(id);
     }
 
     @Test
@@ -53,7 +72,7 @@ class JdbcRefreshTokenStoreIT extends PostgresIT {
         sessions.save(new RefreshSession(id, "old", NOW.minusSeconds(1)));
         sessions.save(new RefreshSession(id, "live", NOW.plusSeconds(60)));
 
-        assertThat(sessions.consume("old", NOW)).isEmpty();
+        assertThat(sessions.consume("old", NOW, WINDOW)).isEmpty();
 
         assertThat(rows()).isEqualTo(1);
     }
@@ -72,7 +91,7 @@ class JdbcRefreshTokenStoreIT extends PostgresIT {
 
         sessions.revokeAll(awa);
         assertThat(rows()).isEqualTo(1);
-        assertThat(sessions.consume("k1", NOW)).contains(kofi);
+        assertThat(sessions.consume("k1", NOW, WINDOW)).contains(kofi);
     }
 
     @Test
