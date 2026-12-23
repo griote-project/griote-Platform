@@ -82,6 +82,19 @@ class AnalyticsApiTest {
     }
 
     @Test
+    @DisplayName("the visitor and reading series answer admins with one point per day")
+    void audienceSeries() throws Exception {
+        when(analytics.listVisitorSeries(30)).thenReturn(List.of(new DayCount(LocalDate.parse("2026-05-30"), 12)));
+        when(analytics.listViewSeries(30)).thenReturn(List.of(new DayCount(LocalDate.parse("2026-05-30"), 40)));
+
+        mvc.perform(get("/api/analytics/series/visitors").param("days", "30").with(admin()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].count").value(12));
+        mvc.perform(get("/api/analytics/series/views").param("days", "30").with(admin()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].count").value(40));
+        mvc.perform(get("/api/analytics/series/visitors").with(member())).andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("the overview keeps its camelCase figures")
     void overview() throws Exception {
         when(analytics.findOverview()).thenReturn(new OverviewKpis(10, 25, 4, 3, -50, 99, 1));
