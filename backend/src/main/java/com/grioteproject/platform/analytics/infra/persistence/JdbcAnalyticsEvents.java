@@ -1,6 +1,7 @@
 package com.grioteproject.platform.analytics.infra.persistence;
 
 import com.grioteproject.platform.analytics.domain.model.AnalyticsEvent;
+import com.grioteproject.platform.analytics.domain.model.BotAgents;
 import com.grioteproject.platform.analytics.domain.model.CountryActivity;
 import com.grioteproject.platform.analytics.domain.model.DayCount;
 import com.grioteproject.platform.analytics.domain.model.EntityCount;
@@ -40,6 +41,9 @@ class JdbcAnalyticsEvents implements AnalyticsEventStore, AnalyticsReport {
 
     /** Who did it: the account when signed in, the address otherwise, so signed-out downloads still count as someone. */
     private static final String VISITOR = "coalesce(account_id::text, ip_address)";
+
+    /** Leaves crawlers and probes out; an event without a browser name (erased, or none sent) is kept. */
+    private static final String PEOPLE = "(user_agent IS NULL OR user_agent !~* :bots)";
 
     private final JdbcClient jdbc;
     private final ObjectMapper json;
@@ -116,7 +120,7 @@ class JdbcAnalyticsEvents implements AnalyticsEventStore, AnalyticsReport {
 
     @Override
     public List<DayCount> perDay(EventType type, Instant since) {
-        String filter = type == null ? "" : " AND event_type = :type";
+        String filter = type == null ? " AND event_type <> 'api_request'" : " AND event_type = :type";
         var statement = jdbc.sql("""
                 SELECT cast(created_at AT TIME ZONE 'UTC' AS date) AS day, count(*) AS n
                 FROM analytics_events WHERE created_at >= :since""" + filter + " GROUP BY day ORDER BY day")
@@ -126,15 +130,23 @@ class JdbcAnalyticsEvents implements AnalyticsEventStore, AnalyticsReport {
     }
 
     @Override
+    public List<DayCount> visitorsPerDay(Instant since) {
+        return jdbc.sql("SELECT cast(created_at AT TIME ZONE 'UTC' AS date) AS day, count(DISTINCT " + VISITOR + ") AS n "
+                        + "FROM analytics_events WHERE created_at >= :since AND " + VISITOR + " IS NOT NULL AND " + PEOPLE
+                        + " GROUP BY day ORDER BY day")
+                .param("since", at(since)).param("bots", BotAgents.PATTERN)
+                .query((row, number) -> new DayCount(row.getObject("day", LocalDate.class), row.getLong("n"))).list();
+    }
+
+    @Override
     public List<CountryActivity> countries(Instant since, int limit) {
-        return jdbc.sql("""
-                SELECT country_code, count(*) AS total, count(DISTINCT account_id) AS accounts,
-                       count(DISTINCT ip_address) AS ips
-                FROM analytics_events WHERE country_code IS NOT NULL AND created_at >= :since
-                GROUP BY country_code ORDER BY total DESC, country_code LIMIT :limit""")
-                .param("since", at(since)).param("limit", limit)
+        return jdbc.sql("SELECT country_code, count(*) FILTER (WHERE event_type <> 'api_request') AS total, "
+                        + "count(DISTINCT account_id) AS accounts, count(DISTINCT " + VISITOR + ") AS visitors "
+                        + "FROM analytics_events WHERE country_code IS NOT NULL AND created_at >= :since AND " + PEOPLE
+                        + " GROUP BY country_code ORDER BY visitors DESC, total DESC, country_code LIMIT :limit")
+                .param("since", at(since)).param("limit", limit).param("bots", BotAgents.PATTERN)
                 .query((row, number) -> new CountryActivity(row.getString("country_code"), row.getLong("total"),
-                        row.getLong("accounts"), row.getLong("ips"))).list();
+                        row.getLong("accounts"), row.getLong("visitors"))).list();
     }
 
     @Override
@@ -148,11 +160,13 @@ class JdbcAnalyticsEvents implements AnalyticsEventStore, AnalyticsReport {
 
     @Override
     public List<HeatCell> heatmap(Instant since) {
-        return jdbc.sql("""
-                SELECT extract(DOW FROM created_at AT TIME ZONE 'UTC')::int AS dow,
-                       extract(HOUR FROM created_at AT TIME ZONE 'UTC')::int AS hour, count(*) AS n
-                FROM analytics_events WHERE created_at >= :since GROUP BY dow, hour ORDER BY dow, hour""")
-                .param("since", at(since))
+        return jdbc.sql("SELECT dow, hour, count(*) AS n FROM ("
+                        + "SELECT DISTINCT extract(DOW FROM created_at AT TIME ZONE 'UTC')::int AS dow, "
+                        + "extract(HOUR FROM created_at AT TIME ZONE 'UTC')::int AS hour, "
+                        + "date_trunc('hour', created_at) AS slot, " + VISITOR + " AS who "
+                        + "FROM analytics_events WHERE created_at >= :since AND " + VISITOR + " IS NOT NULL AND " + PEOPLE
+                        + ") present GROUP BY dow, hour ORDER BY dow, hour")
+                .param("since", at(since)).param("bots", BotAgents.PATTERN)
                 .query((row, number) -> new HeatCell(row.getInt("dow"), row.getInt("hour"), row.getLong("n"))).list();
     }
 

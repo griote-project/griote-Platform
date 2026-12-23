@@ -165,6 +165,37 @@ class JdbcAnalyticsEventsIT extends PostgresIT {
     }
 
     @Test
+    @DisplayName("the activity of all types leaves the API requests out: they are what every page costs, not what a person did")
+    void activityIgnoresApiRequests() {
+        event(simple(EventType.VIEW, null, origin("1.1.1.1", "FR")), Instant.parse("2026-06-09T10:00:00Z"));
+        for (int i = 0; i < 5; i++) event(request(null, 200, 10, "/api/categories"), Instant.parse("2026-06-09T10:00:00Z"));
+
+        assertThat(report.perDay(null, Instant.parse("2026-06-01T00:00:00Z")))
+                .containsExactly(new DayCount(LocalDate.parse("2026-06-09"), 1));
+        assertThat(report.perDay(EventType.API_REQUEST, Instant.parse("2026-06-01T00:00:00Z")))
+                .containsExactly(new DayCount(LocalDate.parse("2026-06-09"), 5));
+    }
+
+    @Test
+    @DisplayName("visitors are counted once a day, by account or by address, and crawlers and probes are not people")
+    void visitorsPerDay() {
+        Long awa = account("awa@example.com");
+        Instant morning = Instant.parse("2026-06-09T08:00:00Z");
+        event(request(awa, 200, 10, "/api/site"), morning);
+        event(simple(EventType.VIEW, awa, origin("1.1.1.1", "FR")), morning.plusSeconds(60));
+        event(request(null, 200, 10, "/api/site"), morning);
+        event(request(null, 200, 10, "/api/categories"), morning.plusSeconds(5));
+        event(simple(EventType.VIEW, null, new Origin("2.2.2.2", "CM", "Mozilla/5.0 (Linux; Android 14)")), morning);
+        event(simple(EventType.VIEW, null, new Origin("3.3.3.3", "US", "Googlebot/2.1 (+http://www.google.com/bot.html)")), morning);
+        event(simple(EventType.VIEW, null, new Origin("4.4.4.4", "US", "Blackbox Exporter/0.25")), morning);
+        event(simple(EventType.VIEW, null, new Origin("2.2.2.2", "CM", "Mozilla/5.0 (Linux; Android 14)")), Instant.parse("2026-06-10T09:00:00Z"));
+        event(simple(EventType.VIEW, null, Origin.unknown()), morning);
+
+        assertThat(report.visitorsPerDay(Instant.parse("2026-06-01T00:00:00Z"))).containsExactly(
+                new DayCount(LocalDate.parse("2026-06-09"), 3), new DayCount(LocalDate.parse("2026-06-10"), 1));
+    }
+
+    @Test
     @DisplayName("countries are ranked by events with their distinct accounts and addresses; unknown countries are left out")
     void countries() {
         Long awa = account("awa@example.com");
@@ -178,6 +209,20 @@ class JdbcAnalyticsEventsIT extends PostgresIT {
 
         assertThat(countries).containsExactly(new CountryActivity("FR", 3, 1, 2), new CountryActivity("CM", 1, 0, 1));
         assertThat(report.countries(NOW.minus(Duration.ofDays(1)), 1)).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("countries are ranked by visitors, count actions apart from API requests, and ignore crawlers")
+    void countriesCountPeople() {
+        Instant at = NOW.minus(Duration.ofHours(1));
+        // Cameroon: two people, who read once each. France: one person whose browser asked the API a hundred times.
+        event(simple(EventType.VIEW, null, origin("2.2.2.1", "CM")), at);
+        event(simple(EventType.VIEW, null, origin("2.2.2.2", "CM")), at);
+        for (int i = 0; i < 100; i++) event(AnalyticsEvent.of(EventType.API_REQUEST, null, origin("1.1.1.1", "FR")), at);
+        event(simple(EventType.VIEW, null, new Origin("9.9.9.9", "FR", "Googlebot/2.1")), at);
+
+        assertThat(report.countries(NOW.minus(Duration.ofDays(1)), 60))
+                .containsExactly(new CountryActivity("CM", 2, 0, 2), new CountryActivity("FR", 0, 0, 1));
     }
 
     @Test
@@ -201,11 +246,12 @@ class JdbcAnalyticsEventsIT extends PostgresIT {
     }
 
     @Test
-    @DisplayName("the heatmap counts events per weekday (0 is Sunday) and UTC hour")
+    @DisplayName("the heatmap counts visitors present per weekday (0 is Sunday) and UTC hour, one person once an hour")
     void heatmap() {
-        event(simple(EventType.VIEW, null, Origin.unknown()), Instant.parse("2026-06-07T14:05:00Z"));
-        event(simple(EventType.VIEW, null, Origin.unknown()), Instant.parse("2026-06-07T14:55:00Z"));
-        event(simple(EventType.VIEW, null, Origin.unknown()), Instant.parse("2026-06-08T09:00:00Z"));
+        event(simple(EventType.VIEW, null, origin("1.1.1.1", null)), Instant.parse("2026-06-07T14:05:00Z"));
+        event(simple(EventType.VIEW, null, origin("1.1.1.1", null)), Instant.parse("2026-06-07T14:55:00Z"));
+        event(simple(EventType.VIEW, null, origin("1.1.1.2", null)), Instant.parse("2026-06-07T14:56:00Z"));
+        event(simple(EventType.VIEW, null, origin("1.1.1.1", null)), Instant.parse("2026-06-08T09:00:00Z"));
 
         assertThat(report.heatmap(Instant.parse("2026-06-01T00:00:00Z"))).containsExactly(new HeatCell(0, 14, 2), new HeatCell(1, 9, 1));
     }
