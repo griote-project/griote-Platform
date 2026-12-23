@@ -126,9 +126,9 @@ export default function AdminDashboard() {
 
   const downloadTotal = (downloads.data ?? []).reduce((sum, day) => sum + day.count, 0)
   const countries = geography.data ?? []
-  const totalEvents = countries.reduce((sum, row) => sum + row.total_events, 0)
-  const africaEvents = countries.filter(row => isAfrican(row.country_code)).reduce((sum, row) => sum + row.total_events, 0)
-  const africaShare = totalEvents ? Math.round((africaEvents / totalEvents) * 100) : 0
+  const totalVisitors = countries.reduce((sum, row) => sum + row.unique_ips, 0)
+  const africanVisitors = countries.filter(row => isAfrican(row.country_code)).reduce((sum, row) => sum + row.unique_ips, 0)
+  const africaShare = totalVisitors ? Math.round((africanVisitors / totalVisitors) * 100) : 0
 
   const leadCategory = [...(stats?.categories ?? [])].sort((a, b) => b.count - a.count)[0]
   const categoryTotal = (stats?.categories ?? []).reduce((sum, item) => sum + item.count, 0)
@@ -281,20 +281,20 @@ export default function AdminDashboard() {
           ) : <EmptyState />}
         </Panel>
 
-        <Panel title="Rayonnement" description={`D'où viennent les lecteurs, ${period}`} extra={<Link to="/admin/audience" className="text-sm font-medium text-accent hover:underline">Audience</Link>}>
+        <Panel title="Rayonnement" description={`D'où viennent les visiteurs, ${period}`} extra={<Link to="/admin/audience" className="text-sm font-medium text-accent hover:underline">Audience</Link>}>
           {geography.isLoading ? <ChartSkeleton height={200} /> : countries.length ? (
             <div className="space-y-5">
               <div>
                 <div className="flex h-3 overflow-hidden rounded-full bg-secondary">
                   <m.div className="h-full origin-left bg-accent" style={{ width: `${africaShare}%` }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, ease: EASE }} />
                 </div>
-                <p className="mt-2 text-sm text-muted-foreground"><strong className="text-foreground">{africaShare} %</strong> d'Afrique, {100 - africaShare} % du reste du monde</p>
+                <p className="mt-2 text-sm text-muted-foreground"><strong className="text-foreground">{africaShare} %</strong> des visiteurs sont en Afrique, {100 - africaShare} % ailleurs</p>
               </div>
               <Ranked
                 tone="ink"
                 rows={countries.slice(0, 5).map(row => {
                   const { flag, name } = countryLabel(row.country_code)
-                  return { id: row.country_code, label: <span className={cn('inline-flex items-center gap-2')}><span aria-hidden>{flag}</span>{name}</span>, value: row.total_events, display: `${totalEvents ? Math.round((row.total_events / totalEvents) * 100) : 0} %` }
+                  return { id: row.country_code, label: <span className={cn('inline-flex items-center gap-2')}><span aria-hidden>{flag}</span>{name}</span>, value: row.unique_ips, display: `${row.unique_ips} · ${totalVisitors ? Math.round((row.unique_ips / totalVisitors) * 100) : 0} %` }
                 })}
               />
             </div>
