@@ -19,7 +19,7 @@ class RefreshCookie {
     private final Duration maxAge;
 
     RefreshCookie(@Value("${app.cookie.secure:false}") boolean secure,
-                  @Value("${app.jwt.refresh-ttl:P7D}") Duration maxAge) {
+                  @Value("${app.jwt.refresh-ttl:P30D}") Duration maxAge) {
         this.secure = secure;
         this.maxAge = maxAge;
     }

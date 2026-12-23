@@ -55,8 +55,9 @@ app:
   jwt:
     # At least 32 bytes. The dev default is public: production refuses to start without its own.
     secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}
-    access-ttl: ${JWT_ACCESS_TTL:PT15M}
-    refresh-ttl: ${JWT_REFRESH_TTL:P7D}
+    # A member stays signed in as long as they come back within the refresh time: each refresh starts it again.
+    access-ttl: ${JWT_ACCESS_TTL:PT1H}
+    refresh-ttl: ${JWT_REFRESH_TTL:P30D}
 
   minio:
     url: http://${MINIO_HOST:localhost}:${MINIO_PORT:9000}
