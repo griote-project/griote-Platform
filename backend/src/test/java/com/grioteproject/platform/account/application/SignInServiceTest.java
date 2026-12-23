@@ -71,16 +71,69 @@ class SignInServiceTest {
     }
 
     @Test
-    @DisplayName("a refresh token is spent by use: it gives a new pair once, never twice")
+    @DisplayName("a refresh token gives a new pair, and is spent: a minute later it is refused")
     void refreshRotates() {
         member(true);
-        Session first = signIn.login(new Credentials("awa@example.com", "Passw0rd!x"));
+        MutableClock clock = new MutableClock(now);
+        SignInService service = new SignInServiceImpl(accounts, new Fakes.PlainHasher(), sessions, secrets,
+                account -> "access-" + account.getId(), new Fakes.TwoStrikes(), Duration.ofDays(7), clock);
+        Session first = service.login(new Credentials("awa@example.com", "Passw0rd!x"));
 
-        Session second = signIn.refresh(first.refreshToken());
+        Session second = service.refresh(first.refreshToken());
 
         assertThat(second.refreshToken()).isNotEqualTo(first.refreshToken());
-        assertThat(sessions.size()).isEqualTo(1);
-        assertThatThrownBy(() -> signIn.refresh(first.refreshToken())).isInstanceOf(UnauthenticatedException.class);
+        clock.advance(Duration.ofSeconds(61));
+        assertThatThrownBy(() -> service.refresh(first.refreshToken())).isInstanceOf(UnauthenticatedException.class);
+        assertThat(service.refresh(second.refreshToken()).refreshToken()).isNotEqualTo(second.refreshToken());
+    }
+
+    @Test
+    @DisplayName("requests that carry the same cookie within the minute after its use are all answered, so a page or a second tab does not sign the member out")
+    void refreshToleratesParallelRequests() {
+        member(true);
+        MutableClock clock = new MutableClock(now);
+        SignInService service = new SignInServiceImpl(accounts, new Fakes.PlainHasher(), sessions, secrets,
+                account -> "access-" + account.getId(), new Fakes.TwoStrikes(), Duration.ofDays(7), clock);
+        Session first = service.login(new Credentials("awa@example.com", "Passw0rd!x"));
+
+        Session a = service.refresh(first.refreshToken());
+        clock.advance(Duration.ofSeconds(3));
+        Session b = service.refresh(first.refreshToken());
+
+        assertThat(a.accessToken()).isNotBlank();
+        assertThat(b.accessToken()).isNotBlank();
+        assertThat(b.refreshToken()).isNotEqualTo(a.refreshToken());
+        // The window runs from the first use: reusing the cookie does not keep it alive.
+        clock.advance(Duration.ofSeconds(58));
+        assertThatThrownBy(() -> service.refresh(first.refreshToken())).isInstanceOf(UnauthenticatedException.class);
+    }
+
+    /** A clock the test moves forward by hand. */
+    private static final class MutableClock extends Clock {
+        private Instant instant;
+
+        MutableClock(Instant start) {
+            this.instant = start;
+        }
+
+        void advance(Duration by) {
+            instant = instant.plus(by);
+        }
+
+        @Override
+        public java.time.ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(java.time.ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            return instant;
+        }
     }
 
     @Test

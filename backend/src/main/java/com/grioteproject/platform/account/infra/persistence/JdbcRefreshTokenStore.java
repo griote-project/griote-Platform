@@ -6,6 +6,7 @@ import com.grioteproject.platform.account.domain.port.RefreshTokenStore;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -30,13 +31,18 @@ class JdbcRefreshTokenStore implements RefreshTokenStore {
     }
 
     @Override
-    public Optional<Long> consume(String tokenHash, Instant now) {
-        // One statement: of two concurrent refreshes with the same cookie, only one gets a row back.
-        Optional<Long> accountId = jdbc.sql("DELETE FROM refresh_tokens WHERE token_hash = :hash AND expires_at > :now RETURNING account_id")
-                .param("hash", tokenHash).param("now", at(now))
+    public Optional<Long> consume(String tokenHash, Instant now, Duration reuseWindow) {
+        Instant reusableSince = now.minus(reuseWindow);
+        // One statement, and the first use is the one that counts: the window runs from it, not from the last reuse.
+        Optional<Long> accountId = jdbc.sql("""
+                UPDATE refresh_tokens SET consumed_at = COALESCE(consumed_at, :now)
+                WHERE token_hash = :hash AND expires_at > :now AND (consumed_at IS NULL OR consumed_at > :reusableSince)
+                RETURNING account_id""")
+                .param("hash", tokenHash).param("now", at(now)).param("reusableSince", at(reusableSince))
                 .query(Long.class).optional();
         // Stale rows would otherwise stay for ever: a refresh is the one moment this table is touched anyway.
-        jdbc.sql("DELETE FROM refresh_tokens WHERE expires_at <= :now").param("now", at(now)).update();
+        jdbc.sql("DELETE FROM refresh_tokens WHERE expires_at <= :now OR consumed_at <= :reusableSince")
+                .param("now", at(now)).param("reusableSince", at(reusableSince)).update();
         return accountId;
     }
 

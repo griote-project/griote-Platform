@@ -3,6 +3,7 @@ package com.grioteproject.platform.account.application;
 import com.grioteproject.platform.account.domain.model.RefreshSession;
 import com.grioteproject.platform.account.domain.port.RefreshTokenStore;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -11,6 +12,7 @@ import java.util.Optional;
 public class InMemoryRefreshTokenStore implements RefreshTokenStore {
 
     private final Map<String, RefreshSession> rows = new LinkedHashMap<>();
+    private final Map<String, Instant> firstUse = new LinkedHashMap<>();
 
     public int size() {
         return rows.size();
@@ -30,9 +32,16 @@ public class InMemoryRefreshTokenStore implements RefreshTokenStore {
     }
 
     @Override
-    public Optional<Long> consume(String tokenHash, Instant now) {
-        RefreshSession session = rows.remove(tokenHash);
-        return Optional.ofNullable(session).filter(found -> found.expiresAt().isAfter(now)).map(RefreshSession::accountId);
+    public Optional<Long> consume(String tokenHash, Instant now, Duration reuseWindow) {
+        RefreshSession session = rows.get(tokenHash);
+        if (session == null || !session.expiresAt().isAfter(now)) return Optional.empty();
+        Instant first = firstUse.putIfAbsent(tokenHash, now);
+        if (first != null && !first.isAfter(now.minus(reuseWindow))) {
+            rows.remove(tokenHash);
+            firstUse.remove(tokenHash);
+            return Optional.empty();
+        }
+        return Optional.of(session.accountId());
     }
 
     @Override

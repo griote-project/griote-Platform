@@ -18,6 +18,10 @@ import java.time.Duration;
 import java.util.Locale;
 
 public class SignInServiceImpl implements SignInService {
+
+    /** Parallel requests and tabs of one browser all carry the cookie that the first of them is rotating. */
+    static final Duration REFRESH_REUSE_WINDOW = Duration.ofSeconds(60);
+
     private final AccountStore accounts;
     private final PasswordHasher passwords;
     private final RefreshTokenStore sessions;
@@ -70,7 +74,7 @@ public class SignInServiceImpl implements SignInService {
         if (refreshToken == null || refreshToken.isBlank()) {
             throw new UnauthenticatedException("Aucune session ouverte.");
         }
-        Long accountId = sessions.consume(secrets.hash(refreshToken), clock.instant())
+        Long accountId = sessions.consume(secrets.hash(refreshToken), clock.instant(), REFRESH_REUSE_WINDOW)
                 .orElseThrow(() -> new UnauthenticatedException("Votre session a expiré, reconnectez-vous."));
         Account account = accounts.findById(accountId)
                 .orElseThrow(() -> new UnauthenticatedException("Votre session a expiré, reconnectez-vous."));
