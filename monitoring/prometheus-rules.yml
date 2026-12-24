@@ -10,6 +10,7 @@ groups:
         annotations:
           summary: "Backend injoignable"
           description: "Prometheus ne parvient plus à scraper l'API depuis plus d'une minute."
+          runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/BackendDown.md"
 
       - alert: PostgresDown
         expr: up{job="postgres"} == 0
@@ -19,6 +20,7 @@ groups:
         annotations:
           summary: "PostgreSQL injoignable"
           description: "L'exporteur ne répond plus : la base est probablement tombée."
+          runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/PostgresDown.md"
 
       - alert: PublicEndpointDown
         expr: probe_success{job="blackbox-public"} == 0
@@ -28,6 +30,7 @@ groups:
         annotations:
           summary: "Endpoint public inaccessible"
           description: "{{ $labels.instance }} ne répond plus en 2xx depuis l'extérieur."
+          runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/PublicEndpointDown.md"
 
   - name: griote-capacity
     interval: 15s
@@ -40,6 +43,7 @@ groups:
         annotations:
           summary: "Disque presque plein"
           description: "Il reste moins de 15 % d'espace sur {{ $labels.mountpoint }}."
+          runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/DiskAlmostFull.md"
 
       - alert: NodeMemoryHigh
         expr: 1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 0.9
@@ -49,6 +53,7 @@ groups:
         annotations:
           summary: "Mémoire serveur élevée"
           description: "Le VPS utilise plus de 90 % de sa RAM."
+          runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/NodeMemoryHigh.md"
 
       - alert: ConnectionPoolSaturated
         expr: hikaricp_connections_pending > 0
@@ -58,6 +63,7 @@ groups:
         annotations:
           summary: "Pool PostgreSQL saturé"
           description: "Des threads attendent une connexion : la base est un goulot d'étranglement."
+          runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/ConnectionPoolSaturated.md"
 
       - alert: ContainerRestartingFrequently
         expr: changes(container_start_time_seconds{name=~"griote-.*"}[15m]) > 3
@@ -67,6 +73,7 @@ groups:
         annotations:
           summary: "Conteneur en boucle de redémarrage"
           description: "{{ $labels.name }} a redémarré plus de 3 fois en 15 minutes."
+          runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/ContainerRestartingFrequently.md"
 
   - name: griote-api
     interval: 15s
@@ -79,6 +86,7 @@ groups:
         annotations:
           summary: "Taux d'erreurs 5xx élevé"
           description: "Plus de 5 % des requêtes backend renvoient une erreur 5xx."
+          runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/HighErrorRate.md"
 
       - alert: UnauthorizedSpike
         expr: sum(rate(http_server_requests_seconds_count{status=~"401|403"}[5m])) > 0.2
@@ -88,6 +96,7 @@ groups:
         annotations:
           summary: "Pic de requêtes refusées"
           description: "Beaucoup de réponses 401/403 : possible scan ou problème d'authentification."
+          runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/UnauthorizedSpike.md"
 
       - alert: SlowResponses
         expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[5m])) by (le)) > 2
@@ -97,6 +106,7 @@ groups:
         annotations:
           summary: "Requêtes lentes"
           description: "Le 95e percentile du temps de réponse dépasse 2 secondes."
+          runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/SlowResponses.md"
 
       - alert: HighMemoryUsage
         expr: sum(jvm_memory_used_bytes{area="heap"}) / sum(jvm_memory_max_bytes{area="heap"}) > 0.85
@@ -106,3 +116,4 @@ groups:
         annotations:
           summary: "Mémoire JVM élevée"
           description: "Le backend utilise plus de 85 % de son tas Java."
+          runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/HighMemoryUsage.md"
