@@ -233,6 +233,31 @@ services:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./monitoring/prometheus-rules.yml:/etc/prometheus/rules.yml:ro
       - prometheus_data:/prometheus
+    depends_on:
+      - alertmanager
+    networks:
+      - griote-internal
+
+  # Alert routing and email delivery, internal only (never exposed to the internet)
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    container_name: griote-alertmanager
+    restart: unless-stopped
+    entrypoint: ['/bin/sh', '/etc/alertmanager/alertmanager-entrypoint.sh']
+    command:
+      - '--storage.path=/alertmanager'
+      - '--cluster.listen-address='
+    environment:
+      MAIL_HOST:      ${MAIL_HOST:?MAIL_HOST must be set in .env}
+      MAIL_PORT:      ${MAIL_PORT:-587}
+      MAIL_USER:      ${MAIL_USER:?MAIL_USER must be set in .env}
+      MAIL_PASSWORD:  ${MAIL_PASSWORD:?MAIL_PASSWORD must be set in .env}
+      EMAIL_FROM:     ${EMAIL_FROM:?EMAIL_FROM must be set in .env}
+      ALERT_EMAIL_TO: ${ALERT_EMAIL_TO:?ALERT_EMAIL_TO must be set in .env}
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./monitoring/alertmanager-entrypoint.sh:/etc/alertmanager/alertmanager-entrypoint.sh:ro
+      - alertmanager_data:/alertmanager
     networks:
       - griote-internal
 
@@ -295,6 +320,8 @@ volumes:
     name: griote_minio_data
   prometheus_data:
     name: griote_prometheus_data
+  alertmanager_data:
+    name: griote_alertmanager_data
   grafana_data:
     name: griote_grafana_data
   loki_data:

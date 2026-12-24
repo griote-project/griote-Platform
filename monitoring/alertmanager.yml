@@ -1,0 +1,61 @@
+# Alertmanager configuration.
+# Placeholder SMTP values below keep this file valid for `amtool check-config`.
+# At container startup, monitoring/alertmanager-entrypoint.sh replaces them in a
+# temporary runtime config using environment variables from .env (no secrets here).
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: 'smtp.example.com:587'
+  smtp_from: 'alerts@example.com'
+  smtp_auth_username: 'alerts@example.com'
+  smtp_auth_password: 'REPLACE_AT_RUNTIME'
+  smtp_require_tls: true
+
+route:
+  receiver: 'email-warning'
+  group_by: ['alertname', 'instance', 'name']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers:
+        - 'severity = critical'
+      receiver: 'email-critical'
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 1h
+    - matchers:
+        - 'severity = warning'
+      receiver: 'email-warning'
+      group_wait: 2m
+      group_interval: 10m
+      repeat_interval: 4h
+
+inhibit_rules:
+  # When the backend is down, suppress downstream API symptoms it causes.
+  - source_matchers:
+      - 'alertname = BackendDown'
+    target_matchers:
+      - 'alertname =~ "HighErrorRate|SlowResponses|ConnectionPoolSaturated|UnauthorizedSpike|HighMemoryUsage"'
+    equal: []
+
+  # When PostgreSQL is down, suppress downstream pool and API error alerts.
+  - source_matchers:
+      - 'alertname = PostgresDown'
+    target_matchers:
+      - 'alertname =~ "ConnectionPoolSaturated|HighErrorRate|SlowResponses"'
+    equal: []
+
+receivers:
+  - name: 'email-critical'
+    email_configs:
+      - to: 'team@example.com'
+        send_resolved: true
+        headers:
+          Subject: '[CRITIQUE] [Griote] {{ .CommonLabels.alertname }} ({{ .Status | toUpper }})'
+
+  - name: 'email-warning'
+    email_configs:
+      - to: 'team@example.com'
+        send_resolved: true
+        headers:
+          Subject: '[ALERTE] [Griote] {{ .CommonLabels.alertname }} ({{ .Status | toUpper }})'

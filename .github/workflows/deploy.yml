@@ -470,7 +470,7 @@ jobs:
 
             docker compose -f docker-compose.prod.yml up -d \
               postgres-exporter node-exporter cadvisor blackbox \
-              prometheus loki promtail grafana ||
+              alertmanager prometheus loki promtail grafana ||
               echo "WARNING: the observability stack did not start; the release is unaffected."
 
             # 6. Persist version after successful health checks.
