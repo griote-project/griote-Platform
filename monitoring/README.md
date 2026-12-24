@@ -27,9 +27,26 @@ Grafana listens on the server's loopback only: `ssh -L 13000:127.0.0.1:13000 <se
 | `loki.yml` | log storage, seven days of retention |
 | `promtail.yml` | reads the `griote-backend` and `griote-frontend` container logs from the Docker socket |
 | `grafana/` | provisioned datasources and the overview dashboard |
+| `runbooks/` | step-by-step response guides for each alert |
 
 Prometheus evaluates the alerts but nothing delivers them: add an Alertmanager or Grafana
 contact point when someone must be paged.
+
+## Alert runbooks
+
+| Alert | Severity | Runbook |
+| --- | --- | --- |
+| `BackendDown` | critical | [BackendDown.md](runbooks/BackendDown.md) |
+| `PostgresDown` | critical | [PostgresDown.md](runbooks/PostgresDown.md) |
+| `PublicEndpointDown` | critical | [PublicEndpointDown.md](runbooks/PublicEndpointDown.md) |
+| `DiskAlmostFull` | warning | [DiskAlmostFull.md](runbooks/DiskAlmostFull.md) |
+| `NodeMemoryHigh` | warning | [NodeMemoryHigh.md](runbooks/NodeMemoryHigh.md) |
+| `ConnectionPoolSaturated` | warning | [ConnectionPoolSaturated.md](runbooks/ConnectionPoolSaturated.md) |
+| `ContainerRestartingFrequently` | warning | [ContainerRestartingFrequently.md](runbooks/ContainerRestartingFrequently.md) |
+| `HighErrorRate` | critical | [HighErrorRate.md](runbooks/HighErrorRate.md) |
+| `UnauthorizedSpike` | warning | [UnauthorizedSpike.md](runbooks/UnauthorizedSpike.md) |
+| `SlowResponses` | warning | [SlowResponses.md](runbooks/SlowResponses.md) |
+| `HighMemoryUsage` | critical | [HighMemoryUsage.md](runbooks/HighMemoryUsage.md) |
 
 ## Deployment
 
