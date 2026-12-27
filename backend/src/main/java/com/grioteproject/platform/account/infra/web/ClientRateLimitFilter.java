@@ -4,7 +4,7 @@ import com.grioteproject.platform.account.domain.port.AttemptThrottle;
 import com.grioteproject.platform.shared.dto.ApiError;
 import com.grioteproject.platform.shared.exception.ErrorCode;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

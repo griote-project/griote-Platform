@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /** The texts crawlers read, written for one public address of the site. */
 final class SeoDocuments {
@@ -141,7 +141,7 @@ final class SeoDocuments {
         try {
             // No "<" survives in the block, so a title can neither end it nor open a comment in it.
             return json.writeValueAsString(data).replace("<", "\\u003c");
-        } catch (JsonProcessingException unwritable) {
+        } catch (JacksonException unwritable) {
             return "{}";
         }
     }
