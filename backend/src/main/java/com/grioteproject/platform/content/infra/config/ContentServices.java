@@ -15,6 +15,7 @@ import com.grioteproject.platform.content.domain.port.AnnouncementStore;
 import com.grioteproject.platform.content.domain.port.ArticleStore;
 import com.grioteproject.platform.content.domain.port.CommentStore;
 import com.grioteproject.platform.content.domain.port.ContentEvents;
+import com.grioteproject.platform.depot.application.PublishedWorks;
 import com.grioteproject.platform.mail.domain.Mailer;
 import com.grioteproject.platform.shared.config.TransactionalServices;
 import com.grioteproject.platform.storage.domain.StorageService;
@@ -58,7 +59,8 @@ public class ContentServices {
     }
 
     @Bean
-    CommentService commentService(CommentStore comments, ArticleStore articles, AccountDirectory accounts, Clock clock) {
-        return transactional.wrap(CommentService.class, new CommentServiceImpl(comments, articles, accounts, clock));
+    CommentService commentService(CommentStore comments, ArticleStore articles, AccountDirectory accounts,
+                                  PublishedWorks works, Clock clock) {
+        return transactional.wrap(CommentService.class, new CommentServiceImpl(comments, articles, accounts, works, clock));
     }
 }

@@ -7,6 +7,8 @@ import com.grioteproject.platform.content.domain.model.Comment;
 import com.grioteproject.platform.content.domain.model.ReportedComment;
 import com.grioteproject.platform.content.domain.port.ArticleStore;
 import com.grioteproject.platform.content.domain.port.CommentStore;
+import com.grioteproject.platform.depot.application.PublishedWorks;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.shared.exception.BadRequestException;
 import com.grioteproject.platform.shared.exception.ForbiddenException;
 import com.grioteproject.platform.shared.exception.NotFoundException;
@@ -20,6 +22,7 @@ import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -33,12 +36,15 @@ public class CommentServiceImpl implements CommentService {
     private final CommentStore comments;
     private final ArticleStore articles;
     private final AccountDirectory accounts;
+    private final PublishedWorks works;
     private final Clock clock;
 
-    public CommentServiceImpl(CommentStore comments, ArticleStore articles, AccountDirectory accounts, Clock clock) {
+    public CommentServiceImpl(CommentStore comments, ArticleStore articles, AccountDirectory accounts,
+                              PublishedWorks works, Clock clock) {
         this.comments = comments;
         this.articles = articles;
         this.accounts = accounts;
+        this.works = works;
         this.clock = clock;
     }
 
@@ -104,9 +110,12 @@ public class CommentServiceImpl implements CommentService {
         return comments.findById(commentId).orElseThrow(() -> new NotFoundException("Commentaire", "id", commentId));
     }
 
-    /** The authors of a whole page in one query. */
+    /** The authors of a whole page in one query, their badges in another. */
     private List<CommentView> views(Collection<Comment> found) {
-        Map<Long, AccountSummary> authors = accounts.findAll(found.stream().map(Comment::authorId).collect(Collectors.toSet()));
-        return found.stream().map(comment -> new CommentView(comment, authors.get(comment.authorId()))).toList();
+        Set<Long> authorIds = found.stream().map(Comment::authorId).collect(Collectors.toSet());
+        Map<Long, AccountSummary> authors = accounts.findAll(authorIds);
+        Map<Long, Set<DepotKind>> badges = works.findKindsByOwner(authorIds);
+        return found.stream().map(comment -> new CommentView(comment, authors.get(comment.authorId()),
+                badges.getOrDefault(comment.authorId(), Set.of()))).toList();
     }
 }
