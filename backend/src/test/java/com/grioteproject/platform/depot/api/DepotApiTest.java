@@ -48,6 +48,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -261,5 +262,23 @@ class DepotApiTest {
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(content().bytes(new byte[]{1, 2, 3}));
         verify(documents).download(new Viewer(3L, false), 5L, 9L);
+    }
+
+    @Test
+    @DisplayName("a member asks for a ticket, then the browser saves the file from a plain link without a token")
+    void downloadLink() throws Exception {
+        when(documents.issueTicket(any(), eq(5L), eq(9L))).thenReturn("t.1");
+        when(documents.downloadWith("t.1", 5L, 9L)).thenReturn(
+                new DocumentDownload("thèse.pdf", "application/pdf", 3, new java.io.ByteArrayInputStream(new byte[]{1, 2, 3})));
+
+        mvc.perform(post("/api/depots/5/documents/9/download-ticket")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/depots/5/documents/9/download-ticket").with(member(3)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.ticket").value("t.1"));
+        verify(documents).issueTicket(new Viewer(3L, false), 5L, 9L);
+
+        mvc.perform(get("/api/depots/5/documents/9/file").param("ticket", "t.1"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.startsWith("attachment;")))
+                .andExpect(content().bytes(new byte[]{1, 2, 3}));
     }
 }
