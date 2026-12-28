@@ -96,9 +96,12 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
   when; a depot cannot be approved until every check is ticked, and not by its own author
 - **Document**: one file of a depot, kept in the private bucket and read through the download
   route by a signed-in member. The description of a thesis is public, its full text is not
-- **Verified author**: the role `AUTHOR`, given when a member's first thesis is accepted. Has a
-  public page (`/api/authors/{id}`) and can be written to through the platform, never at their
-  own address, unless they turn it off
+- **Verified author**: the role `AUTHOR`, given when a member's first thesis is accepted. A verified
+  author, and anyone with a work online, has a public page (`/auteurs/{id}`, `/api/authors/{id}`) and
+  can be written to through the platform, unless they turn it off. Their address is on that page only
+  if they ask for it (`email_public`, false by default)
+- **Badge**: the seal beside a name, earned by a depot that is `PUBLISHED`: orange for a thesis, blue
+  for a publication, both overlapping when the person has both. Computed from the depots, never stored
 - **Article**: a blog post written by the team (admins) only, with a kind (education, information,
   training, other). Signed-in members comment on it; comments are reported, then deleted by the
   team. Theses have no comments
