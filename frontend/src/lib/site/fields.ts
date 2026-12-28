@@ -157,6 +157,7 @@ export const SITE_FIELDS: SiteField[] = [
   text("legal", "Droit applicable", "legal.law", "Pays dont le droit s'applique", "", { optional: true, max: 60, hint: "Ajoute une phrase aux conditions d'utilisation." }),
   text("legal", "Hébergeur", "legal.host.name", "Nom", "Contabo GmbH", { max: 80 }),
   text("legal", "Hébergeur", "legal.host.address", "Adresse", "Welfenstrasse 22, 81541 Munich, Allemagne", { optional: true, max: 140 }),
+  text("legal", "Hébergeur", "legal.host.country", "Pays où sont les données", "France (Union européenne)", { optional: true, max: 80, hint: "À changer si le serveur déménage." }),
 
   // About
   text("about", "En-tête", "about.hero.title", "Titre de la page", "Le savoir africain mérite sa propre *mémoire.*", { ...title, max: 80 }),

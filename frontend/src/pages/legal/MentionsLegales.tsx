@@ -30,6 +30,7 @@ export default function MentionsLegales() {
       <Section title="Hébergeur">
         {line("legal.host.name")}
         {line("legal.host.address")}
+        {line("legal.host.country", "Lieu de stockage des données")}
       </Section>
 
       <Section title="Propriété intellectuelle">
