@@ -12,6 +12,8 @@ import com.grioteproject.platform.depot.application.ProofRetention;
 import com.grioteproject.platform.depot.application.ProofRetentionImpl;
 import com.grioteproject.platform.depot.application.DepotService;
 import com.grioteproject.platform.depot.application.DepotServiceImpl;
+import com.grioteproject.platform.depot.application.PublishedWorks;
+import com.grioteproject.platform.depot.application.PublishedWorksImpl;
 import com.grioteproject.platform.depot.domain.port.DepotEvents;
 import com.grioteproject.platform.depot.domain.port.DepotStore;
 import com.grioteproject.platform.depot.domain.port.DownloadTickets;
@@ -50,6 +52,11 @@ public class DepotServices {
                                           @Value("${app.proofs.required}") boolean proofsRequired) {
         return transactional.wrap(DepotReviewService.class,
                 new DepotReviewServiceImpl(depots, taxonomy, accounts, authors, proofs, mail, clock, proofsRequired));
+    }
+
+    @Bean
+    PublishedWorks publishedWorks(DepotStore depots) {
+        return transactional.wrap(PublishedWorks.class, new PublishedWorksImpl(depots));
     }
 
     @Bean
