@@ -89,6 +89,9 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
   Kept in the private bucket, readable by the owner and admins only, erased 30 days after the
   decision (`app.proofs.retention-days`); the author gives consent when adding one. Optional while the
   process is provisional (`app.proofs.required`, false by default)
+- **Rights declaration**: what an author ticks at each submission (they hold the rights and have their
+  supervisor's agreement, or their co-authors' for a publication). The API refuses a submission without
+  it and keeps its date. The supervisor's e-mail is optional, returned to the owner and admins only
 - **Verification**: the admin's checklist (identity, enrolment, authenticity) with who decided and
   when; a depot cannot be approved until every check is ticked, and not by its own author
 - **Document**: one file of a depot, kept in the private bucket and read through the download
