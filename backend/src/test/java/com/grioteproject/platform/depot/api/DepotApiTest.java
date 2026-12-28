@@ -162,6 +162,19 @@ class DepotApiTest {
     }
 
     @Test
+    @DisplayName("a field missing from a JSON body reads as not ticked, never as a malformed request")
+    void missingTicksAreFalse() throws Exception {
+        when(reviews.submit(any(), any(), org.mockito.ArgumentMatchers.anyBoolean())).thenReturn(view(AcademicDetails.none()));
+        when(reviews.approve(any(), any(), any())).thenReturn(view(AcademicDetails.none()));
+
+        mvc.perform(patch("/api/depots/5/submit").with(member(3)).contentType("application/json").content("{}")).andExpect(status().isOk());
+        verify(reviews).submit(3L, 5L, false);
+        mvc.perform(patch("/api/depots/5/approve").with(admin(1)).contentType("application/json").content("{\"identity_checked\":true}"))
+                .andExpect(status().isOk());
+        verify(reviews).approve(1L, 5L, new com.grioteproject.platform.depot.application.ReviewChecklist(true, false, false));
+    }
+
+    @Test
     @DisplayName("a submission carries the declaration of its author, and none when the body is missing")
     void submitCarriesTheDeclaration() throws Exception {
         when(reviews.submit(any(), any(), org.mockito.ArgumentMatchers.anyBoolean())).thenReturn(view(AcademicDetails.none()));
