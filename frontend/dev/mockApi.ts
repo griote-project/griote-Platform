@@ -310,9 +310,10 @@ function route(method: string, path: string, query: URLSearchParams, body: Row, 
       if (method === "DELETE") { proofs[depot.depot_id] = list.filter((x) => String(x.proof_id) !== seg[3]); return ok({ message: "ok" }) }
       return ok(list)
     }
+    if (b === "documents" && seg[4] === "download-ticket") return user ? ok({ ticket: "demo" }) : [401, { message: "Connectez-vous." }]
     if (b === "documents" && method === "POST") { depot.documents.push({ document_id: `d${Date.now()}`, depot_id: depot.depot_id, filename: "memoire.pdf", file_type: "application/pdf", file_size: 2_100_000, file_extension: "pdf", created_at: iso(0) }); return [201, depot] }
     if (b === "documents" && method === "DELETE") { depot.documents = depot.documents.filter((x: Row) => x.document_id !== seg[3]); return ok({ message: "ok" }) }
-    if (b === "documents" && seg[4] === "download") {
+    if (b === "documents" && (seg[4] === "download" || (seg[4] === "file" && query.get("ticket") === "demo"))) {
       const doc = depot.documents.find((x: Row) => x.document_id === seg[3])
       return [200, pdf(String(doc?.filename ?? "Document"), [String(depot.title), "", "Extrait de démonstration du document déposé.", "Introduction, problématique, méthode, résultats et conclusion."])]
     }
@@ -451,6 +452,7 @@ export function mockApi(): Plugin {
         await new Promise((resolve) => setTimeout(resolve, 120))
         if (typeof data === "string") {
           res.setHeader("Content-Type", "application/pdf")
+          if (url.pathname.endsWith("/file")) res.setHeader("Content-Disposition", 'attachment; filename="memoire.pdf"')
           res.end(data)
           return
         }
