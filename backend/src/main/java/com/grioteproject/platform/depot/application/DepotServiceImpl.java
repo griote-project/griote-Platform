@@ -41,7 +41,7 @@ public class DepotServiceImpl implements DepotService {
         this.storage = storage;
         this.events = events;
         this.lookup = new DepotLookup(depots);
-        this.views = new DepotViews(taxonomy, accounts);
+        this.views = new DepotViews(depots, taxonomy, accounts);
         this.files = new DocumentFiles(documentStorage);
         this.proofs = proofs;
     }

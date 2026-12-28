@@ -4,6 +4,7 @@ import com.grioteproject.platform.account.application.AccountSummary;
 import com.grioteproject.platform.depot.application.DepotView;
 import com.grioteproject.platform.depot.domain.model.AcademicDetails;
 import com.grioteproject.platform.depot.domain.model.Depot;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.shared.publication.Viewer;
 import com.grioteproject.platform.storage.domain.StoredFiles;
 import com.grioteproject.platform.taxonomy.domain.model.Category;
@@ -13,6 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 /**
  * A depot in the snake_case shape of the frontend. The preview image is given under both names the
@@ -55,7 +57,7 @@ public record DepotResponse(
         List<DocumentResponse> documents) {
 
     public record OwnerRef(@JsonProperty("user_id") Long userId, @JsonProperty("first_name") String firstName,
-                           @JsonProperty("last_name") String lastName) {
+                           @JsonProperty("last_name") String lastName, Set<DepotKind> badges) {
     }
 
     public record CategoryRef(@JsonProperty("category_id") Long categoryId, String name, String slug) {
@@ -86,14 +88,15 @@ public record DepotResponse(
                 depot.getKind().name(), details.researchUnit(), details.doi(), details.venue(),
                 insider ? depot.getSupervisorEmail() : null, insider ? depot.getRightsConfirmedAt() : null,
                 depot.getViewCount(), depot.getDownloadCount(), depot.totalSize(), depot.getReview().publishedAt(),
-                depot.getCreatedAt(), depot.getUpdatedAt(), owner(view.owner()),
+                depot.getCreatedAt(), depot.getUpdatedAt(), owner(view),
                 category == null ? null : new CategoryRef(category.getId(), category.getName(), category.getSlug()),
                 view.tags().stream().map(DepotResponse::tag).toList(),
                 depot.getDocuments().stream().map(document -> DocumentResponse.of(document)).toList());
     }
 
-    private static OwnerRef owner(AccountSummary owner) {
-        return owner == null ? null : new OwnerRef(owner.id(), owner.firstName(), owner.lastName());
+    private static OwnerRef owner(DepotView view) {
+        AccountSummary owner = view.owner();
+        return owner == null ? null : new OwnerRef(owner.id(), owner.firstName(), owner.lastName(), view.ownerBadges());
     }
 
     private static TagRef tag(Tag tag) {

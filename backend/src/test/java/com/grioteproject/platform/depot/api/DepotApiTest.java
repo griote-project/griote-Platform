@@ -13,6 +13,7 @@ import com.grioteproject.platform.depot.application.ReviewChecklist;
 import com.grioteproject.platform.depot.domain.model.AcademicDetails;
 import com.grioteproject.platform.depot.domain.model.AcademicLevel;
 import com.grioteproject.platform.depot.domain.model.Depot;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.depot.domain.model.InstitutionType;
 import com.grioteproject.platform.shared.exception.GlobalExceptionHandler;
 import com.grioteproject.platform.shared.publication.Viewer;
@@ -37,6 +38,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.util.ArrayList;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -82,7 +84,7 @@ class DepotApiTest {
         Depot depot = Depot.builder().id(5L).ownerId(3L).title("Titre").slug("titre").details(details)
                 .review(new Reviewed(ReviewStatus.DRAFT, null, null)).build();
         return new DepotView(depot, null, new ArrayList<>(),
-                new AccountSummary(3L, "awa@example.com", "Awa", "Ndiaye", Role.USER, true, null, null));
+                new AccountSummary(3L, "awa@example.com", "Awa", "Ndiaye", Role.USER, true, null, null), Set.of(DepotKind.PUBLICATION));
     }
 
     @Test

@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -52,7 +53,7 @@ class SeoCatalogTest {
         Announcement announcement = Announcement.builder().id(9L).title("Nouvelle édition").content("Rendez-vous en janvier.")
                 .updatedAt(Instant.parse("2026-12-05T00:00:00Z")).build();
         Category category = Category.builder().name("Cybersécurité").build();
-        when(depots.list(any(), any())).thenReturn(List.of(new DepotView(depot, category, List.of(), AWA)));
+        when(depots.list(any(), any())).thenReturn(List.of(new DepotView(depot, category, List.of(), AWA, Set.of())));
         when(articles.list(any(), any())).thenReturn(List.of(new ArticleView(article, AWA, null, List.of())));
         when(announcements.listPublished()).thenReturn(List.of(new AnnouncementView(announcement, null)));
     }
