@@ -193,6 +193,9 @@ const trend = (days: number, base: number) => ({ trend: series(days, base, base 
 
 const topDepots = () => depots.filter((d) => d.status === "PUBLISHED").slice(0, 5).map((d) => ({ depot_id: Number(d.depot_id), title: d.title, view_count: d.view_count, download_count: d.download_count, category: d.category.name, created_at: d.created_at }))
 
+const badgesOf = (id: string) => ["THESIS", "PUBLICATION"].filter((kind) => depots.some((d) => d.owner_id === id && d.status === "PUBLISHED" && (d.kind ?? "THESIS") === kind))
+const withBadges = (row: Row): Row => (row.owner ? { ...row, owner: { ...row.owner, badges: badgesOf(String(row.owner.user_id)) } } : row)
+
 const siteEntries: Row = {}
 
 function route(method: string, path: string, query: URLSearchParams, body: Row, user: Row | null): [number, unknown] {
@@ -225,6 +228,15 @@ function route(method: string, path: string, query: URLSearchParams, body: Row, 
       }
     }
     return ok(siteEntries)
+  }
+
+  if (root === "authors") {
+    const person = find(people, "user_id", a)
+    const badges = person ? badgesOf(person.user_id) : []
+    if (!person || badges.length === 0) return [404, { message: "Auteur introuvable" }]
+    if (b === "contact") return user ? ok({ message: "Votre message a été envoyé." }) : [401, { message: "Connectez-vous." }]
+    const { user_id, first_name, last_name, bio, country, profile_picture, linkedin_url, github_url, website_url } = person
+    return ok({ user_id, first_name, last_name, bio, country, profile_picture, linkedin_url, github_url, website_url, email: person.email_public ? person.email : null, contactable: person.contactable ?? true, badges, verified_author: true, member_since: person.created_at })
   }
 
   if (root === "users") {
@@ -290,8 +302,9 @@ function route(method: string, path: string, query: URLSearchParams, body: Row, 
         return ok(row)
       }
       const status = query.get("status")
-      const mine = query.get("owner_id") === "me"
-      return ok(depots.filter((d) => (!status || d.status === status) && (!mine || d.owner_id === (user?.user_id ?? "2"))))
+      const asked = query.get("owner_id")
+      const owner = asked === "me" ? (user?.user_id ?? "2") : asked
+      return ok(depots.filter((d) => (!status || d.status === status) && (!owner || d.owner_id === owner)).map(withBadges))
     }
     const depot = find(depots, "depot_id", a)
     if (!depot) return [404, { message: "Dépôt introuvable" }]
@@ -332,7 +345,7 @@ function route(method: string, path: string, query: URLSearchParams, body: Row, 
     else if (b === "unarchive") depot.status = "PUBLISHED"
     else if (method === "DELETE" && !b) { depots.splice(depots.indexOf(depot), 1); return ok({}) }
     else if (method === "PUT") Object.assign(depot, body)
-    return ok(depot)
+    return ok(withBadges(depot))
   }
 
   if (root === "articles" || root === "announcements") publishDue()
@@ -350,7 +363,7 @@ function route(method: string, path: string, query: URLSearchParams, body: Row, 
     if (b === "comments") {
       const list = comments.filter((c) => c.article_id === article.article_id)
       if (method === "POST") { const row = { comment_id: Date.now(), article_id: article.article_id, content: body.content, created_at: iso(0), author: user ? { user_id: user.user_id, first_name: user.first_name, last_name: user.last_name } : null, reported: false }; comments.push(row); return [201, row] }
-      return ok({ content: list, page: 0, size: 100, totalElements: list.length, totalPages: 1 })
+      return ok({ content: list.map((c) => ({ ...c, author: c.author && { ...c.author, badges: badgesOf(String(c.author.user_id)) } })), page: 0, size: 100, totalElements: list.length, totalPages: 1 })
     }
     if (b === "schedule") return schedule(article, body.scheduled_at)
     if (b === "unschedule") article.scheduled_at = null
