@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 public final class SupervisorEmail {
 
     private static final int MAX_LENGTH = 255;
-    private static final Pattern SHAPE = Pattern.compile("[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+");
+    private static final Pattern SHAPE = Pattern.compile("[^\\s@<>]+@[^\\s@<>.]+\\.[^\\s@<>]+");
 
     private SupervisorEmail() {
     }
