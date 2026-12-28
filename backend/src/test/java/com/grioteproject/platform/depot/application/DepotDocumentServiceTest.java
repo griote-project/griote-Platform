@@ -151,7 +151,7 @@ class DepotDocumentServiceTest {
     @DisplayName("while a depot is under review its author cannot change its documents; an admin still can")
     void lockedWhilePending() {
         Long id = f.ready(f.owner, "En relecture").depot().getId();
-        f.review.submit(f.owner.getId(), id);
+        f.review.submit(f.owner.getId(), id, true);
 
         assertThatThrownBy(() -> f.documents.add(f.viewer(f.owner), id, DepotFixture.pdf("a.pdf")))
                 .isInstanceOf(BadRequestException.class).hasMessageContaining("vérification");

@@ -50,11 +50,16 @@ public class DepotReviewServiceImpl implements DepotReviewService {
     }
 
     @Override
-    public DepotView submit(Long requesterId, Long id) {
+    public DepotView submit(Long requesterId, Long id, boolean rightsConfirmed) {
         Depot depot = lookup.required(id);
         return move(depot, review -> {
             Reviewed submitted = review.submit(depot.getOwnerId(), requesterId);
             readiness.require(depot);
+            if (!rightsConfirmed) {
+                throw new BadRequestException("Confirmez que vous détenez les droits sur ce travail et que vous avez l'accord "
+                        + "de votre encadreur ou des autres ayants droit.");
+            }
+            depot.setRightsConfirmedAt(clock.instant());
             return submitted;
         });
     }

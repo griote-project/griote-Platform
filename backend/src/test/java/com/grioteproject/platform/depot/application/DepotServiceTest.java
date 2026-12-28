@@ -270,4 +270,20 @@ class DepotServiceTest {
     private static List<Long> ids(List<DepotView> views) {
         return views.stream().map(view -> view.depot().getId()).toList();
     }
+
+    @Test
+    @DisplayName("the supervisor's address is optional, checked, kept when a change does not name it and removed when blank")
+    void supervisorEmail() {
+        assertThatThrownBy(() -> new DepotDraft("T", null, null, null, null, null, null, "pas une adresse"))
+                .isInstanceOf(BadRequestException.class);
+        Long id = f.service.create(f.owner.getId(), new DepotDraft("T", null, null, null, null, null, null, " prof@univ.cm "), null,
+                java.util.List.of()).depot().getId();
+        assertThat(f.depots.stored(id).getSupervisorEmail()).isEqualTo("prof@univ.cm");
+
+        f.service.update(f.viewer(f.owner), id, new DepotChanges("T2", null, null, null, null), null, java.util.List.of());
+        assertThat(f.depots.stored(id).getSupervisorEmail()).isEqualTo("prof@univ.cm");
+
+        f.service.update(f.viewer(f.owner), id, new DepotChanges(null, null, null, null, null, ""), null, java.util.List.of());
+        assertThat(f.depots.stored(id).getSupervisorEmail()).isNull();
+    }
 }

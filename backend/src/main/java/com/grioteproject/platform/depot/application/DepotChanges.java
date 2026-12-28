@@ -6,12 +6,16 @@ import java.util.List;
 
 /**
  * A null field stays as it is; a given tag list replaces the current one. Of the {@code details}, only
- * the fields given replace the current ones.
+ * the fields given replace the current ones. A blank {@code supervisorEmail} removes the address.
  */
 public record DepotChanges(String title, String description, Long categoryId, List<Long> tagIds,
-                           AcademicDetails details) {
+                           AcademicDetails details, String supervisorEmail) {
 
     public DepotChanges {
         if (details == null) details = AcademicDetails.none();
+    }
+
+    public DepotChanges(String title, String description, Long categoryId, List<Long> tagIds, AcademicDetails details) {
+        this(title, description, categoryId, tagIds, details, null);
     }
 }

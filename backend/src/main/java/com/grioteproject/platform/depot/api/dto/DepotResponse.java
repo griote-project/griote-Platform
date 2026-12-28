@@ -4,6 +4,7 @@ import com.grioteproject.platform.account.application.AccountSummary;
 import com.grioteproject.platform.depot.application.DepotView;
 import com.grioteproject.platform.depot.domain.model.AcademicDetails;
 import com.grioteproject.platform.depot.domain.model.Depot;
+import com.grioteproject.platform.shared.publication.Viewer;
 import com.grioteproject.platform.storage.domain.StoredFiles;
 import com.grioteproject.platform.taxonomy.domain.model.Category;
 import com.grioteproject.platform.taxonomy.domain.model.Tag;
@@ -16,6 +17,7 @@ import java.util.List;
 /**
  * A depot in the snake_case shape of the frontend. The preview image is given under both names the
  * interface has used ({@code preview_image}, {@code cover_image_url}). The owner is a name, never an email.
+ * The supervisor's address and the date of the rights declaration are filled for the owner and admins only.
  */
 public record DepotResponse(
         @JsonProperty("depot_id") Long depotId,
@@ -39,6 +41,8 @@ public record DepotResponse(
         @JsonProperty("research_unit") String researchUnit,
         String doi,
         String venue,
+        @JsonProperty("supervisor_email") String supervisorEmail,
+        @JsonProperty("rights_confirmed_at") Instant rightsConfirmedAt,
         @JsonProperty("view_count") long viewCount,
         @JsonProperty("download_count") long downloadCount,
         @JsonProperty("total_size") long totalSize,
@@ -60,7 +64,17 @@ public record DepotResponse(
     public record TagRef(@JsonProperty("tag_id") Long tagId, String name, String slug) {
     }
 
+    /** What anyone may read. */
     public static DepotResponse of(DepotView view) {
+        return of(view, false);
+    }
+
+    /** The same, with what only the depositor and the team may read when the viewer is one of them. */
+    public static DepotResponse of(DepotView view, Viewer viewer) {
+        return of(view, viewer.canEdit(view.depot().getOwnerId()));
+    }
+
+    private static DepotResponse of(DepotView view, boolean insider) {
         Depot depot = view.depot();
         AcademicDetails details = depot.getDetails();
         Category category = view.category();
@@ -70,6 +84,7 @@ public record DepotResponse(
                 label(details.level()), label(details.institutionType()), details.institution(), details.discipline(),
                 details.defenseYear(), details.language(), details.supervisor(),
                 depot.getKind().name(), details.researchUnit(), details.doi(), details.venue(),
+                insider ? depot.getSupervisorEmail() : null, insider ? depot.getRightsConfirmedAt() : null,
                 depot.getViewCount(), depot.getDownloadCount(), depot.totalSize(), depot.getReview().publishedAt(),
                 depot.getCreatedAt(), depot.getUpdatedAt(), owner(view.owner()),
                 category == null ? null : new CategoryRef(category.getId(), category.getName(), category.getSlug()),

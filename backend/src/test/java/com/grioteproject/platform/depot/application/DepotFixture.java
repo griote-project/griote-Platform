@@ -111,7 +111,7 @@ final class DepotFixture {
 
     DepotView published(Account by, String title) {
         DepotView created = ready(by, title);
-        review.submit(by.getId(), created.depot().getId());
+        review.submit(by.getId(), created.depot().getId(), true);
         return review.approve(admin.getId(), created.depot().getId(), ALL_CHECKED);
     }
 

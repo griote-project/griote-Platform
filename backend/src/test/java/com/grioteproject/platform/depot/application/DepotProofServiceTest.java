@@ -97,7 +97,7 @@ class DepotProofServiceTest {
     @DisplayName("proofs can only be changed while the author has the move: not once the depot is waiting for review or published")
     void lockedOnceSubmitted() {
         Long id = f.ready(f.owner, "Prêt").depot().getId();
-        f.review.submit(f.owner.getId(), id);
+        f.review.submit(f.owner.getId(), id, true);
 
         assertThatThrownBy(() -> f.proofService.add(f.viewer(f.owner), id, ProofKind.WORK, file("a.pdf", "application/pdf"), true))
                 .isInstanceOf(BadRequestException.class).hasMessageContaining("vérification");

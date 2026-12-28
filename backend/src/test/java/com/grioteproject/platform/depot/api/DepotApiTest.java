@@ -143,6 +143,37 @@ class DepotApiTest {
     }
 
     @Test
+    @DisplayName("the supervisor's address and the rights declaration are for the owner and admins, never for a visitor, another member or a list")
+    void supervisorAddressIsNotPublic() throws Exception {
+        DepotView stored = view(AcademicDetails.none());
+        long owner = stored.depot().getOwnerId();
+        stored.depot().setSupervisorEmail("prof@univ.cm");
+        stored.depot().setRightsConfirmedAt(java.time.Instant.parse("2026-12-28T10:00:00Z"));
+        when(depots.read(any(), eq(5L))).thenReturn(stored);
+        when(depots.list(any(), any())).thenReturn(java.util.List.of(stored));
+
+        mvc.perform(get("/api/depots/5")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.supervisor_email").isEmpty()).andExpect(jsonPath("$.rights_confirmed_at").isEmpty());
+        mvc.perform(get("/api/depots/5").with(member(owner + 1))).andExpect(jsonPath("$.supervisor_email").isEmpty());
+        mvc.perform(get("/api/depots").with(admin(1))).andExpect(jsonPath("$[0].supervisor_email").isEmpty());
+        mvc.perform(get("/api/depots/5").with(member(owner))).andExpect(jsonPath("$.supervisor_email").value("prof@univ.cm"));
+        mvc.perform(get("/api/depots/5").with(admin(99))).andExpect(jsonPath("$.supervisor_email").value("prof@univ.cm"))
+                .andExpect(jsonPath("$.rights_confirmed_at").value("2026-12-28T10:00:00Z"));
+    }
+
+    @Test
+    @DisplayName("a submission carries the declaration of its author, and none when the body is missing")
+    void submitCarriesTheDeclaration() throws Exception {
+        when(reviews.submit(any(), any(), org.mockito.ArgumentMatchers.anyBoolean())).thenReturn(view(AcademicDetails.none()));
+
+        mvc.perform(patch("/api/depots/5/submit").with(member(3)).contentType("application/json").content("{\"rights_confirmed\":true}"))
+                .andExpect(status().isOk());
+        verify(reviews).submit(3L, 5L, true);
+        mvc.perform(patch("/api/depots/5/submit").with(member(3))).andExpect(status().isOk());
+        verify(reviews).submit(3L, 5L, false);
+    }
+
+    @Test
     @DisplayName("the readiness route tells the form what is missing, and only to someone signed in")
     void readinessListsWhatIsMissing() throws Exception {
         when(reviews.listMissingForReview(any(), eq(5L))).thenReturn(java.util.List.of("la discipline", "une pièce d'identité"));

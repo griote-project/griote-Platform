@@ -29,10 +29,10 @@ class DepotReviewServiceTest {
     void submit() {
         Long id = f.ready(f.owner, "T").depot().getId();
 
-        assertThatThrownBy(() -> f.review.submit(f.other.getId(), id)).isInstanceOf(ForbiddenException.class);
-        assertThat(f.review.submit(f.owner.getId(), id).depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
+        assertThatThrownBy(() -> f.review.submit(f.other.getId(), id, true)).isInstanceOf(ForbiddenException.class);
+        assertThat(f.review.submit(f.owner.getId(), id, true).depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
         assertThat(f.depots.stored(id).getReview().status()).isEqualTo(ReviewStatus.PENDING);
-        assertThatThrownBy(() -> f.review.submit(f.owner.getId(), id)).isInstanceOf(BadRequestException.class);
+        assertThatThrownBy(() -> f.review.submit(f.owner.getId(), id, true)).isInstanceOf(BadRequestException.class);
     }
 
     @Test
@@ -41,10 +41,24 @@ class DepotReviewServiceTest {
         Long id = f.draft(f.owner, "T").depot().getId();
         f.depots.save(f.depots.stored(id).toBuilder().description(null).build());
 
-        assertThatThrownBy(() -> f.review.submit(f.owner.getId(), id)).isInstanceOf(BadRequestException.class)
+        assertThatThrownBy(() -> f.review.submit(f.owner.getId(), id, true)).isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("le niveau").hasMessageContaining("l'année de soutenance")
                 .hasMessageContaining("le résumé").hasMessageContaining("le mémoire au format PDF");
         assertThat(f.depots.stored(id).getReview().status()).isEqualTo(ReviewStatus.DRAFT);
+    }
+
+    @Test
+    @DisplayName("nothing is sent without the declaration of rights and of the supervisor's agreement; with it, its date is kept")
+    void submissionNeedsTheRightsDeclaration() {
+        Long id = f.ready(f.owner, "T").depot().getId();
+
+        assertThatThrownBy(() -> f.review.submit(f.owner.getId(), id, false)).isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("encadreur");
+        assertThat(f.depots.stored(id).getReview().status()).isEqualTo(ReviewStatus.DRAFT);
+        assertThat(f.depots.stored(id).getRightsConfirmedAt()).isNull();
+
+        f.review.submit(f.owner.getId(), id, true);
+        assertThat(f.depots.stored(id).getRightsConfirmedAt()).isEqualTo(f.clock.instant());
     }
 
     @Test
@@ -56,7 +70,7 @@ class DepotReviewServiceTest {
                 java.util.List.of(DepotFixture.pdf("t.pdf")));
 
         assertThat(optional.review.listMissingForReview(optional.viewer(optional.owner), id)).isEmpty();
-        assertThat(optional.review.submit(optional.owner.getId(), id).depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
+        assertThat(optional.review.submit(optional.owner.getId(), id, true).depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
     }
 
     @Test
@@ -73,7 +87,7 @@ class DepotReviewServiceTest {
                 java.util.List.of(DepotFixture.pdf("paper.pdf")));
 
         assertThat(f.review.listMissingForReview(f.viewer(f.owner), id)).isEmpty();
-        assertThat(f.review.submit(f.owner.getId(), id).depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
+        assertThat(f.review.submit(f.owner.getId(), id, true).depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
         assertThat(f.depots.stored(id).getKind()).isEqualTo(DepotKind.PUBLICATION);
         assertThat(f.depots.stored(id).getDetails().researchUnit()).isEqualTo("Laboratoire LIRIMA");
     }
@@ -86,7 +100,7 @@ class DepotReviewServiceTest {
                 java.util.List.of(DepotFixture.pdf("t.pdf")));
         f.proof(id, ProofKind.WORK);
 
-        assertThatThrownBy(() -> f.review.submit(f.owner.getId(), id)).isInstanceOf(BadRequestException.class)
+        assertThatThrownBy(() -> f.review.submit(f.owner.getId(), id, true)).isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("une pièce d'identité").hasMessageContaining("un justificatif de scolarité")
                 .hasMessageNotContaining("une preuve de la soutenance");
         assertThat(f.review.listMissingForReview(f.viewer(f.owner), id))
@@ -96,7 +110,7 @@ class DepotReviewServiceTest {
         f.proof(id, ProofKind.ENROLMENT);
 
         assertThat(f.review.listMissingForReview(f.viewer(f.owner), id)).isEmpty();
-        assertThat(f.review.submit(f.owner.getId(), id).depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
+        assertThat(f.review.submit(f.owner.getId(), id, true).depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
     }
 
     @Test
@@ -128,7 +142,7 @@ class DepotReviewServiceTest {
         DepotView created = f.service.create(f.owner.getId(), new DepotDraft("T", "desc", null, null, DepotFixture.details(), null), null,
                 java.util.List.of(new com.grioteproject.platform.storage.domain.Upload("annexe.png", "image/png", Pictures.png(1))));
 
-        assertThatThrownBy(() -> f.review.submit(f.owner.getId(), created.depot().getId()))
+        assertThatThrownBy(() -> f.review.submit(f.owner.getId(), created.depot().getId(), true))
                 .isInstanceOf(BadRequestException.class).hasMessageContaining("le mémoire au format PDF");
     }
 
@@ -136,7 +150,7 @@ class DepotReviewServiceTest {
     @DisplayName("approving publishes the depot, stamps the date and tells its author")
     void approve() {
         Long id = f.ready(f.owner, "Mon dépôt").depot().getId();
-        f.review.submit(f.owner.getId(), id);
+        f.review.submit(f.owner.getId(), id, true);
 
         DepotView approved = f.review.approve(f.admin.getId(), id, DepotFixture.ALL_CHECKED);
 
@@ -154,12 +168,12 @@ class DepotReviewServiceTest {
     @DisplayName("the first accepted thesis turns the member into a verified author; a rejection does not")
     void approvalMakesAnAuthor() {
         Long rejected = f.ready(f.owner, "Refusé").depot().getId();
-        f.review.submit(f.owner.getId(), rejected);
+        f.review.submit(f.owner.getId(), rejected, true);
         f.review.reject(f.admin.getId(), rejected, "Illisible");
         assertThat(f.accounts.findById(f.owner.getId()).orElseThrow().getRole()).isEqualTo(Role.USER);
 
         Long id = f.ready(f.owner, "Accepté").depot().getId();
-        f.review.submit(f.owner.getId(), id);
+        f.review.submit(f.owner.getId(), id, true);
         f.review.approve(f.admin.getId(), id, DepotFixture.ALL_CHECKED);
 
         assertThat(f.accounts.findById(f.owner.getId()).orElseThrow().getRole()).isEqualTo(Role.AUTHOR);
@@ -171,7 +185,7 @@ class DepotReviewServiceTest {
     void anAdminStaysAnAdmin() {
         Account colleague = f.account("colleague@example.com", Role.ADMIN);
         Long id = f.ready(f.admin, "Thèse de l'équipe").depot().getId();
-        f.review.submit(f.admin.getId(), id);
+        f.review.submit(f.admin.getId(), id, true);
         f.review.approve(colleague.getId(), id, DepotFixture.ALL_CHECKED);
 
         assertThat(f.accounts.findById(f.admin.getId()).orElseThrow().getRole()).isEqualTo(Role.ADMIN);
@@ -181,7 +195,7 @@ class DepotReviewServiceTest {
     @DisplayName("a thesis is published only once the reviewer confirmed every check, and the message lists those missing")
     void approvalNeedsEveryCheck() {
         Long id = f.ready(f.owner, "Mon mémoire").depot().getId();
-        f.review.submit(f.owner.getId(), id);
+        f.review.submit(f.owner.getId(), id, true);
 
         assertThatThrownBy(() -> f.review.approve(f.admin.getId(), id, ReviewChecklist.none()))
                 .isInstanceOf(BadRequestException.class).hasMessageContaining("l'identité du déposant")
@@ -197,7 +211,7 @@ class DepotReviewServiceTest {
     void aVerifiedAuthorSkipsTheIdentityCheck() {
         f.accounts.save(f.accounts.findById(f.owner.getId()).orElseThrow().toBuilder().role(Role.AUTHOR).build());
         Long id = f.ready(f.owner, "Second mémoire").depot().getId();
-        f.review.submit(f.owner.getId(), id);
+        f.review.submit(f.owner.getId(), id, true);
 
         DepotView approved = f.review.approve(f.admin.getId(), id, new ReviewChecklist(false, true, true));
 
@@ -208,7 +222,7 @@ class DepotReviewServiceTest {
     @DisplayName("a decision keeps its trace: who decided, when, and what they confirmed")
     void aDecisionKeepsItsTrace() {
         Long id = f.ready(f.owner, "Tracé").depot().getId();
-        f.review.submit(f.owner.getId(), id);
+        f.review.submit(f.owner.getId(), id, true);
 
         f.review.approve(f.admin.getId(), id, new ReviewChecklist(true, true, true));
 
@@ -222,7 +236,7 @@ class DepotReviewServiceTest {
     @DisplayName("nobody decides on their own thesis, and only a pending one can be decided")
     void ownThesisAndPendingOnly() {
         Long mine = f.ready(f.admin, "Thèse de l'admin").depot().getId();
-        f.review.submit(f.admin.getId(), mine);
+        f.review.submit(f.admin.getId(), mine, true);
         Long draft = f.ready(f.owner, "Brouillon").depot().getId();
 
         assertThatThrownBy(() -> f.review.approve(f.admin.getId(), mine, DepotFixture.ALL_CHECKED))
@@ -236,7 +250,7 @@ class DepotReviewServiceTest {
     @DisplayName("a refusal must say why")
     void aRefusalNeedsAReason() {
         Long id = f.ready(f.owner, "T").depot().getId();
-        f.review.submit(f.owner.getId(), id);
+        f.review.submit(f.owner.getId(), id, true);
 
         assertThatThrownBy(() -> f.review.reject(f.admin.getId(), id, "   ")).isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("motif");
@@ -248,7 +262,7 @@ class DepotReviewServiceTest {
     @DisplayName("asking for changes sends the thesis back with the note, tells the author, and lets them submit again")
     void requestChanges() {
         Long id = f.ready(f.owner, "Mon mémoire").depot().getId();
-        f.review.submit(f.owner.getId(), id);
+        f.review.submit(f.owner.getId(), id, true);
 
         DepotView asked = f.review.requestChanges(f.admin.getId(), id, "  Joignez la page de garde signée ");
 
@@ -260,7 +274,7 @@ class DepotReviewServiceTest {
         assertThat(sent.getValue().to()).isEqualTo("owner@example.com");
         assertThat(sent.getValue().note()).isEqualTo("Joignez la page de garde signée");
         assertThat(sent.getValue().path()).isEqualTo("/depots/" + id);
-        assertThat(f.review.submit(f.owner.getId(), id).depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
+        assertThat(f.review.submit(f.owner.getId(), id, true).depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
         assertThatThrownBy(() -> f.review.requestChanges(f.admin.getId(), id + 100, "x")).isInstanceOf(NotFoundException.class);
     }
 
@@ -268,7 +282,7 @@ class DepotReviewServiceTest {
     @DisplayName("rejecting keeps the reason, tells the author, and lets them submit again")
     void reject() {
         Long id = f.ready(f.owner, "T").depot().getId();
-        f.review.submit(f.owner.getId(), id);
+        f.review.submit(f.owner.getId(), id, true);
 
         DepotView rejected = f.review.reject(f.admin.getId(), id, "  Document illisible ");
 
@@ -278,7 +292,7 @@ class DepotReviewServiceTest {
         verify(f.mail).send(sent.capture());
         assertThat(sent.getValue().approved()).isFalse();
         assertThat(sent.getValue().reason()).isEqualTo("Document illisible");
-        assertThat(f.review.submit(f.owner.getId(), id).depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
+        assertThat(f.review.submit(f.owner.getId(), id, true).depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
     }
 
     @Test
