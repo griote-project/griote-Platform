@@ -4,31 +4,43 @@ import com.grioteproject.platform.depot.domain.model.Depot;
 import com.grioteproject.platform.depot.domain.model.DepotDocument;
 import com.grioteproject.platform.depot.domain.model.DocumentDownloaded;
 import com.grioteproject.platform.depot.domain.model.DocumentUploaded;
+import com.grioteproject.platform.depot.domain.model.DownloadTicket;
 import com.grioteproject.platform.depot.domain.port.DepotEvents;
 import com.grioteproject.platform.depot.domain.port.DepotStore;
+import com.grioteproject.platform.depot.domain.port.DownloadTickets;
 import com.grioteproject.platform.shared.exception.BadRequestException;
+import com.grioteproject.platform.shared.exception.ForbiddenException;
 import com.grioteproject.platform.shared.exception.NotFoundException;
 import com.grioteproject.platform.shared.publication.Viewer;
 import com.grioteproject.platform.storage.domain.PrivateStorage;
 import com.grioteproject.platform.storage.domain.StorageService;
 import com.grioteproject.platform.storage.domain.Upload;
 
+import java.time.Clock;
+import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
 
 public class DepotDocumentServiceImpl implements DepotDocumentService {
+    static final Duration TICKET_LIFE = Duration.ofMinutes(2);
+
     private final DepotStore depots;
     private final PrivateStorage storage;
     private final DepotEvents events;
     private final DepotLookup lookup;
     private final DocumentFiles files;
+    private final DownloadTickets tickets;
+    private final Clock clock;
 
-    public DepotDocumentServiceImpl(DepotStore depots, PrivateStorage storage, DepotEvents events) {
+    public DepotDocumentServiceImpl(DepotStore depots, PrivateStorage storage, DepotEvents events,
+                                    DownloadTickets tickets, Clock clock) {
         this.depots = depots;
         this.storage = storage;
         this.events = events;
         this.lookup = new DepotLookup(depots);
         this.files = new DocumentFiles(storage);
+        this.tickets = tickets;
+        this.clock = clock;
     }
 
     @Override
@@ -59,8 +71,7 @@ public class DepotDocumentServiceImpl implements DepotDocumentService {
     @Override
     public void remove(Viewer viewer, Long depotId, Long documentId) {
         Depot depot = lookup.changeableBy(viewer, depotId);
-        DepotDocument document = depots.findDocument(depotId, documentId)
-                .orElseThrow(() -> new NotFoundException("Document", "id", documentId));
+        DepotDocument document = document(depotId, documentId);
         depots.removeDocument(documentId);
         depots.save(depot);
         files.discard(List.of(document));
@@ -70,8 +81,7 @@ public class DepotDocumentServiceImpl implements DepotDocumentService {
     public DocumentDownload download(Viewer viewer, Long depotId, Long documentId) {
         // Not found rather than forbidden: what the viewer may not see does not exist for them.
         Depot depot = lookup.visibleTo(viewer, depotId);
-        DepotDocument document = depots.findDocument(depotId, documentId)
-                .orElseThrow(() -> new NotFoundException("Document", "id", documentId));
+        DepotDocument document = document(depotId, documentId);
         StorageService.StoredObject stored = storage.read(document.getStorageKey())
                 .orElseThrow(() -> new NotFoundException("Fichier", "clé", document.getStorageKey()));
         if (depot.isPublished() && !viewer.isOwner(depot.getOwnerId())) {
@@ -80,5 +90,25 @@ public class DepotDocumentServiceImpl implements DepotDocumentService {
         }
         return new DocumentDownload(document.getFilename(),
                 stored.contentType() != null ? stored.contentType() : document.getFileType(), stored.size(), stored.content());
+    }
+
+    @Override
+    public String issueTicket(Viewer viewer, Long depotId, Long documentId) {
+        lookup.visibleTo(viewer, depotId);
+        document(depotId, documentId);
+        return tickets.write(new DownloadTicket(viewer.accountId(), viewer.admin(), depotId, documentId,
+                clock.instant().plus(TICKET_LIFE)));
+    }
+
+    @Override
+    public DocumentDownload downloadWith(String ticket, Long depotId, Long documentId) {
+        DownloadTicket valid = tickets.read(ticket).filter(read -> read.opens(depotId, documentId, clock.instant()))
+                .orElseThrow(() -> new ForbiddenException("Ce lien de téléchargement a expiré : revenez sur la page et recommencez."));
+        return download(new Viewer(valid.accountId(), valid.admin()), depotId, documentId);
+    }
+
+    private DepotDocument document(Long depotId, Long documentId) {
+        return depots.findDocument(depotId, documentId)
+                .orElseThrow(() -> new NotFoundException("Document", "id", documentId));
     }
 }

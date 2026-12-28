@@ -19,15 +19,14 @@ import com.grioteproject.platform.mail.domain.Mailer;
 import com.grioteproject.platform.shared.publication.Viewer;
 import com.grioteproject.platform.storage.domain.Upload;
 import com.grioteproject.platform.support.InMemoryStorage;
+import com.grioteproject.platform.support.MutableClock;
 import com.grioteproject.platform.taxonomy.application.CategoryChanges;
 import com.grioteproject.platform.taxonomy.application.InMemoryCategoryStore;
 import com.grioteproject.platform.taxonomy.application.InMemoryTagStore;
 import com.grioteproject.platform.taxonomy.application.TaxonomyService;
 import com.grioteproject.platform.taxonomy.application.TaxonomyServiceImpl;
 
-import java.time.Clock;
 import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -48,10 +47,11 @@ final class DepotFixture {
     final TaxonomyService taxonomy = new TaxonomyServiceImpl(new InMemoryCategoryStore(), new InMemoryTagStore());
     final Mailer mail = mock(Mailer.class);
     final Recorder events = new Recorder();
-    final Clock clock = Clock.fixed(Instant.parse("2026-06-01T10:00:00Z"), ZoneOffset.UTC);
+    final MutableClock clock = new MutableClock(Instant.parse("2026-06-01T10:00:00Z"));
+    final InMemoryDownloadTickets tickets = new InMemoryDownloadTickets();
 
     final DepotReviewService review;
-    final DepotDocumentService documents = new DepotDocumentServiceImpl(depots, documentStorage, events);
+    final DepotDocumentService documents = new DepotDocumentServiceImpl(depots, documentStorage, events, tickets, clock);
     final DepotProofService proofService = new DepotProofServiceImpl(depots, proofs, privateStorage);
     final DepotService service = new DepotServiceImpl(depots, taxonomy, directory, storage, documentStorage, events, proofService);
 

@@ -23,4 +23,13 @@ public interface DepotDocumentService {
      * publication. A reader's download counts on the document and the depot, the owner's own does not.
      */
     DocumentDownload download(Viewer viewer, Long depotId, Long documentId);
+
+    /**
+     * What a viewer who may download the document puts in a plain link, so that the browser saves the file itself:
+     * a link cannot carry an access token. Good for this document only, for two minutes.
+     */
+    String issueTicket(Viewer viewer, Long depotId, Long documentId);
+
+    /** The same download, for the holder of a ticket. */
+    DocumentDownload downloadWith(String ticket, Long depotId, Long documentId);
 }

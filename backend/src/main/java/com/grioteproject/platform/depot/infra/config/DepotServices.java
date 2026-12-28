@@ -14,6 +14,7 @@ import com.grioteproject.platform.depot.application.DepotService;
 import com.grioteproject.platform.depot.application.DepotServiceImpl;
 import com.grioteproject.platform.depot.domain.port.DepotEvents;
 import com.grioteproject.platform.depot.domain.port.DepotStore;
+import com.grioteproject.platform.depot.domain.port.DownloadTickets;
 import com.grioteproject.platform.depot.domain.port.ProofStore;
 import com.grioteproject.platform.mail.domain.Mailer;
 import com.grioteproject.platform.shared.config.TransactionalServices;
@@ -52,8 +53,10 @@ public class DepotServices {
     }
 
     @Bean
-    DepotDocumentService depotDocumentService(DepotStore depots, PrivateStorage storage, DepotEvents events) {
-        return transactional.wrap(DepotDocumentService.class, new DepotDocumentServiceImpl(depots, storage, events));
+    DepotDocumentService depotDocumentService(DepotStore depots, PrivateStorage storage, DepotEvents events,
+                                              DownloadTickets tickets, Clock clock) {
+        return transactional.wrap(DepotDocumentService.class,
+                new DepotDocumentServiceImpl(depots, storage, events, tickets, clock));
     }
 
     @Bean
