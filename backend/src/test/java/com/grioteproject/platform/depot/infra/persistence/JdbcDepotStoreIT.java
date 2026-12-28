@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -91,6 +92,23 @@ class JdbcDepotStoreIT extends PostgresIT {
         assertThat(depots.search(new DepotSearch(null, null, null, null, true, owner, DepotKind.THESIS)))
                 .extracting(Depot::getId).containsExactly(thesis.getId());
         assertThat(depots.search(new DepotSearch(null, null, null, null, true, owner))).hasSize(2);
+    }
+
+    @Test
+    @DisplayName("the published kinds of several people come together; a draft counts for nothing")
+    void publishedKinds() {
+        Long both = account("both@example.com");
+        Long drafting = account("drafting@example.com");
+        depot(both, "Memoire en ligne", ReviewStatus.PUBLISHED);
+        depot(both, "Autre memoire", ReviewStatus.PUBLISHED);
+        depots.save(Depot.builder().ownerId(both).title("Papier").slug("papier").description("desc").kind(DepotKind.PUBLICATION)
+                .review(new Reviewed(ReviewStatus.PUBLISHED, null, null)).tagIds(new ArrayList<>()).build());
+        depot(drafting, "Brouillon", ReviewStatus.DRAFT);
+
+        assertThat(depots.findPublishedKinds(List.of(both, drafting)))
+                .containsOnlyKeys(both)
+                .containsEntry(both, Set.of(DepotKind.THESIS, DepotKind.PUBLICATION));
+        assertThat(depots.findPublishedKinds(List.of())).isEmpty();
     }
 
     @Test

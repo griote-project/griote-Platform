@@ -17,10 +17,13 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static com.grioteproject.platform.shared.persistence.JdbcValues.at;
 import static com.grioteproject.platform.shared.persistence.JdbcValues.enumOf;
@@ -269,6 +272,19 @@ class JdbcDepotStore implements DepotStore {
     @Override
     public void removeDocument(Long documentId) {
         jdbc.sql("DELETE FROM documents WHERE id = :id").param("id", documentId).update();
+    }
+
+    @Override
+    public Map<Long, Set<DepotKind>> findPublishedKinds(Collection<Long> ownerIds) {
+        if (ownerIds.isEmpty()) return Map.of();
+        Map<Long, Set<DepotKind>> kinds = new HashMap<>();
+        jdbc.sql("SELECT DISTINCT owner_id, kind FROM depots WHERE owner_id = ANY(:owners) AND status = 'PUBLISHED'")
+                .param("owners", ownerIds.toArray(Long[]::new))
+                .query(row -> {
+                    kinds.computeIfAbsent(row.getLong("owner_id"), owner -> EnumSet.noneOf(DepotKind.class))
+                            .add(enumOf(row, "kind", DepotKind.class));
+                });
+        return kinds;
     }
 
     @Override

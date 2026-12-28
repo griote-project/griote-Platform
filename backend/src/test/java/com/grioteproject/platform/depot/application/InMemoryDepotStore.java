@@ -2,16 +2,20 @@ package com.grioteproject.platform.depot.application;
 
 import com.grioteproject.platform.depot.domain.model.Depot;
 import com.grioteproject.platform.depot.domain.model.DepotDocument;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.depot.domain.model.DepotSearch;
 import com.grioteproject.platform.depot.domain.port.DepotStore;
 import com.grioteproject.platform.shared.publication.ReviewStatus;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -55,6 +59,15 @@ public class InMemoryDepotStore implements DepotStore {
                 .filter(depot -> search.status() == null || depot.getReview().status() == search.status())
                 .sorted(Comparator.comparing(Depot::getId).reversed())
                 .map(this::copy).toList();
+    }
+
+    @Override
+    public Map<Long, Set<DepotKind>> findPublishedKinds(Collection<Long> ownerIds) {
+        Map<Long, Set<DepotKind>> kinds = new LinkedHashMap<>();
+        depots.values().stream()
+                .filter(depot -> ownerIds.contains(depot.getOwnerId()) && depot.getReview().status() == ReviewStatus.PUBLISHED)
+                .forEach(depot -> kinds.computeIfAbsent(depot.getOwnerId(), owner -> EnumSet.noneOf(DepotKind.class)).add(depot.getKind()));
+        return kinds;
     }
 
     @Override
