@@ -28,6 +28,11 @@ spring:
     locale: fr
     locale-resolver: fixed
 
+  jackson:
+    deserialization:
+      # Jackson 3 refuses a missing or null boolean by default: a tick left out of a body must read as false.
+      fail-on-null-for-primitives: false
+
   servlet:
     multipart:
       max-file-size: ${MAX_UPLOAD_SIZE:50MB}
