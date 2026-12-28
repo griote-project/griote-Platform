@@ -21,7 +21,7 @@ export default function Connexion() {
   const navigate = useNavigate()
   const location = useLocation()
   const { login } = useAuth()
-  const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? "/mon-compte"
+  const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -30,7 +30,7 @@ export default function Connexion() {
     setUnverified(false)
     try {
       const response = await login(email, password)
-      navigate(response.user?.role === "ADMIN" ? "/admin" : from, { replace: true })
+      navigate(from ?? (response.user?.role === "ADMIN" ? "/admin" : "/mon-compte"), { replace: true })
     } catch (err) {
       setUnverified(apiCode(err) === "EMAIL_NOT_VERIFIED")
       setError(apiMessage(err, "Connexion impossible. Vérifiez votre e-mail et votre mot de passe."))

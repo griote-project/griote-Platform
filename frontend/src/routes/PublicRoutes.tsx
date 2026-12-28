@@ -1,6 +1,6 @@
 // src/routes/PublicRoutes.tsx
 import { lazy } from "react"
-import { Routes, Route, Navigate } from "react-router-dom"
+import { Routes, Route, Navigate, useLocation } from "react-router-dom"
 import { useAuth } from "@/auth/useAuth"
 import { EDIT_MODE } from "@/lib/site/content"
 import MainLayout from "@/components/layout/PublicLayout"
@@ -29,6 +29,12 @@ const Securite = lazy(() => import("@/pages/legal/Securite"))
 const MentionsLegales = lazy(() => import("@/pages/legal/MentionsLegales"))
 const NotFound = lazy(() => import("@/pages/common/NotFound"))
 
+/** Someone who has just signed in goes back to the page that asked them to. */
+function AfterSignIn({ home }: { home: string }) {
+  const from = (useLocation().state as { from?: { pathname?: string } } | null)?.from?.pathname
+  return <Navigate to={from ?? home} replace />
+}
+
 export default function PublicRoutes() {
   const { isAuthenticated, isLoading, user } = useAuth()
 
@@ -43,7 +49,7 @@ export default function PublicRoutes() {
       <Route element={<AuthLayout />}>
         <Route
           path="/connexion"
-          element={signedIn ? <Navigate to={home} replace /> : <Connexion />}
+          element={signedIn ? <AfterSignIn home={home} /> : <Connexion />}
         />
         <Route
           path="/inscription"
