@@ -15,7 +15,7 @@ public record SiteEntry(String key, String value) {
 
     private static final Pattern KEY = Pattern.compile("^[a-z0-9]+([.-][a-z0-9]+)*$");
     private static final Pattern WEB_ADDRESS = Pattern.compile("^https?://\\S+$");
-    private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+    private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@.]+\\.[^\\s@]+$");
 
     public SiteEntry {
         requireKey(key);
