@@ -5,6 +5,8 @@ import { m } from "motion/react"
 import { toast } from "sonner"
 
 import { useAuth } from "@/auth/useAuth"
+import { AuthorCard } from "@/components/author/AuthorCard"
+import { AuthorName } from "@/components/author/AuthorName"
 import { DetailBand } from "@/components/content/DetailBand"
 import { EmptyState } from "@/components/content/EmptyState"
 import { Download, Lock, Page } from "@/components/icons"
@@ -86,10 +88,10 @@ export default function DepotDetail() {
               {depot.category && <Badge variant="gold">{depot.category.name}</Badge>}
             </div>
             <SplitWords text={depot.title} as="h1" className="text-[1.9rem] leading-[1.03] text-white sm:text-[2.8rem]" />
-            {author && (
+            {author && depot.owner && (
               <p className="flex items-center gap-3">
                 <span className="grid size-9 place-items-center rounded-full bg-white text-sm font-semibold text-ink">{depot.owner?.first_name?.[0]}{depot.owner?.last_name?.[0]}</span>
-                <span className="font-medium">{author}</span>
+                <AuthorName person={depot.owner} className="min-w-0 font-medium" />
               </p>
             )}
           </div>
@@ -168,6 +170,13 @@ export default function DepotDetail() {
                   </li>
                 ))}
               </ul>
+            </Reveal>
+          )}
+
+          {depot.owner && !!depot.owner.badges?.length && (
+            <Reveal>
+              <h2 className="mb-4 text-2xl">{publication ? "Publié par" : "L'auteur"}</h2>
+              <AuthorCard person={depot.owner} />
             </Reveal>
           )}
         </div>
