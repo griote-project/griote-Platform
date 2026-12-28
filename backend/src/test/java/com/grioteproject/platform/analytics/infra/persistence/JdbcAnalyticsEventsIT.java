@@ -19,6 +19,7 @@ import com.grioteproject.platform.analytics.domain.port.AnalyticsEventStore;
 import com.grioteproject.platform.analytics.domain.port.AnalyticsReport;
 import com.grioteproject.platform.support.PostgresIT;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +47,12 @@ class JdbcAnalyticsEventsIT extends PostgresIT {
     private AccountStore accounts;
     @Autowired
     private JdbcClient jdbc;
+
+    /** A suite that calls the running API commits the events it causes; the rollback puts them back. */
+    @BeforeEach
+    void startWithoutEvents() {
+        jdbc.sql("DELETE FROM analytics_events").update();
+    }
 
     private Long account(String email) {
         return accounts.save(Account.builder().email(email).passwordHash("x").firstName("A").lastName("B").build()).getId();

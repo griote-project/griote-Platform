@@ -185,15 +185,20 @@ export async function unarchiveDepot(depotId: string): Promise<Depot> {
   return response.data;
 }
 
-/** The full text is served to signed-in members only, so it is fetched with the bearer token and saved from memory. */
-export async function downloadDepotDocument(depotId: string, documentId: string, filename: string): Promise<void> {
-  const response = await api.get(`/depots/${depotId}/documents/${documentId}/download`, { responseType: 'blob' });
-  const url = URL.createObjectURL(response.data);
+/**
+ * The full text is for signed-in members: the API gives a short-lived ticket for one document, and the browser
+ * saves the file itself from a plain link. It shows its own progress and works where a file built in memory
+ * does not: phones, large files, the browsers inside messaging apps.
+ */
+export async function downloadDepotDocument(depotId: string, documentId: string): Promise<void> {
+  const path = `/depots/${depotId}/documents/${documentId}`;
+  const { data } = await api.post<{ ticket: string }>(`${path}/download-ticket`);
   const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
+  link.href = api.getUri({ url: `${path}/file`, params: { ticket: data.ticket } });
+  link.rel = 'noopener';
+  document.body.append(link);
   link.click();
-  URL.revokeObjectURL(url);
+  link.remove();
 }
 
 /** A document or a proof read from memory, to show it in the page instead of saving it. */

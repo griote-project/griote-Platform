@@ -5,7 +5,7 @@ import com.grioteproject.platform.account.infra.security.InMemoryAttemptThrottle
 import com.grioteproject.platform.account.infra.web.ClientRateLimitFilter;
 import com.grioteproject.platform.account.infra.web.ClientRateLimitFilter.Limit;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

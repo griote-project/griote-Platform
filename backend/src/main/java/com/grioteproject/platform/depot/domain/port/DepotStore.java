@@ -2,10 +2,14 @@ package com.grioteproject.platform.depot.domain.port;
 
 import com.grioteproject.platform.depot.domain.model.Depot;
 import com.grioteproject.platform.depot.domain.model.DepotDocument;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.depot.domain.model.DepotSearch;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 public interface DepotStore {
 
@@ -14,6 +18,9 @@ public interface DepotStore {
 
     /** Newest first, each with its tag ids and documents: three queries whatever the number of depots. */
     List<Depot> search(DepotSearch search);
+
+    /** The kinds of work each of these people has online; someone with nothing published is absent. One query. */
+    Map<Long, Set<DepotKind>> findPublishedKinds(Collection<Long> ownerIds);
 
     boolean slugTaken(String slug);
 

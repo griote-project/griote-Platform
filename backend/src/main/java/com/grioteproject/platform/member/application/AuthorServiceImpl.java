@@ -3,6 +3,8 @@ package com.grioteproject.platform.member.application;
 import com.grioteproject.platform.account.application.AccountDirectory;
 import com.grioteproject.platform.account.application.AccountSummary;
 import com.grioteproject.platform.account.domain.model.Role;
+import com.grioteproject.platform.depot.application.PublishedWorks;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.mail.domain.AuthorContactEmail;
 import com.grioteproject.platform.mail.domain.Mailer;
 import com.grioteproject.platform.member.domain.model.MemberProfile;
@@ -16,6 +18,8 @@ import com.grioteproject.platform.shared.exception.TooManyRequestsException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
+import java.util.Set;
 
 public class AuthorServiceImpl implements AuthorService {
 
@@ -26,27 +30,32 @@ public class AuthorServiceImpl implements AuthorService {
     private final AccountDirectory accounts;
     private final MemberProfileStore profiles;
     private final AuthorContactStore contacts;
+    private final PublishedWorks works;
     private final Mailer mail;
     private final Clock clock;
 
     public AuthorServiceImpl(AccountDirectory accounts, MemberProfileStore profiles, AuthorContactStore contacts,
-                             Mailer mail, Clock clock) {
+                             PublishedWorks works, Mailer mail, Clock clock) {
         this.accounts = accounts;
         this.profiles = profiles;
         this.contacts = contacts;
+        this.works = works;
         this.mail = mail;
         this.clock = clock;
     }
 
     @Override
-    public MemberView find(Long authorId) {
-        AccountSummary author = requireAuthor(authorId);
-        return new MemberView(author, profiles.find(authorId).orElseGet(() -> MemberProfile.empty(authorId)));
+    public AuthorView find(Long authorId) {
+        AccountSummary author = accounts.find(authorId).orElseThrow(() -> unknown(authorId));
+        Set<DepotKind> badges = works.findKindsByOwner(List.of(authorId)).getOrDefault(authorId, Set.of());
+        // The role comes with a first thesis only: someone who published papers, or an admin, is an author by their works.
+        if (author.role() != Role.AUTHOR && badges.isEmpty()) throw unknown(authorId);
+        return new AuthorView(author, profiles.find(authorId).orElseGet(() -> MemberProfile.empty(authorId)), badges);
     }
 
     @Override
     public void contact(Long senderId, Long authorId, String text) {
-        MemberView author = find(authorId);
+        AuthorView author = find(authorId);
         if (senderId.equals(authorId)) throw new BadRequestException("Vous ne pouvez pas vous écrire à vous-même.");
         if (!author.profile().isContactable()) throw new ForbiddenException("Cet auteur ne souhaite pas recevoir de messages.");
         String message = message(text);
@@ -64,9 +73,8 @@ public class AuthorServiceImpl implements AuthorService {
                 sender.firstName() + " " + sender.lastName(), sender.email(), message));
     }
 
-    private AccountSummary requireAuthor(Long authorId) {
-        return accounts.find(authorId).filter(account -> account.role() == Role.AUTHOR)
-                .orElseThrow(() -> new NotFoundException("Auteur", "id", authorId));
+    private static NotFoundException unknown(Long authorId) {
+        return new NotFoundException("Auteur", "id", authorId);
     }
 
     private static String message(String text) {

@@ -2,8 +2,8 @@ package com.grioteproject.platform.storage.infra;
 
 import com.grioteproject.platform.storage.domain.StorageService;
 
-import org.springframework.boot.actuate.health.Health;
-import org.springframework.boot.actuate.health.HealthIndicator;
+import org.springframework.boot.health.contributor.Health;
+import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.stereotype.Component;
 
 /**

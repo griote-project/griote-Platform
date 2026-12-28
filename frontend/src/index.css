@@ -25,6 +25,7 @@
   --accent-foreground: #ffffff;
   --destructive: #c42b2b;
   --success: #1c7a4f;
+  --publication: #2563eb;
   --warning: #b45309;
   --border: #e9e7e2;
   --input: #d8d5ce;
@@ -66,6 +67,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-success: var(--success);
+  --color-publication: var(--publication);
   --color-warning: var(--warning);
   --color-border: var(--border);
   --color-input: var(--input);

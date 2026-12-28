@@ -8,7 +8,7 @@ Report it privately, either:
 
 - through GitHub: **Security** → **Report a vulnerability** on this repository (private
   vulnerability reporting), or
-- by e-mail to **contact-griote@gmail.com**, with "Security" in the subject.
+- by e-mail to **contact@griote-project.org**, with "Security" in the subject.
 
 Give the steps to reproduce it, what an attacker gains, and the version or commit you tested.
 We acknowledge a report within a few days, keep you informed while we fix it, and credit you in

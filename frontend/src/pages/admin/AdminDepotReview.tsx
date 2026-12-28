@@ -78,7 +78,7 @@ export default function AdminDepotReview() {
       fileType: doc.file_type,
       fileSize: doc.file_size,
       load: () => fetchDepotDocument(depot.depot_id, doc.document_id),
-      download: () => void downloadDepotDocument(depot.depot_id, doc.document_id, doc.filename),
+      download: () => void downloadDepotDocument(depot.depot_id, doc.document_id).catch(() => toast.error('Le téléchargement a échoué. Réessayez.')),
     }))
     const proofs = (proofsQuery.data ?? []).map<FileEntry>(proof => ({
       key: `proof-${proof.proof_id}`,

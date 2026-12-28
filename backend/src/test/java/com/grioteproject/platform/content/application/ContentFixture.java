@@ -24,6 +24,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static org.mockito.Mockito.mock;
 
@@ -45,7 +46,7 @@ final class ContentFixture {
     final ArticleService service = new ArticleServiceImpl(articles, taxonomy, directory, storage, events);
     final ArticleReviewService review = new ArticleReviewServiceImpl(articles, taxonomy, directory, mail, clock);
     final MutableClock time = new MutableClock(Instant.parse("2026-06-01T10:00:00Z"));
-    final CommentService comments = new CommentServiceImpl(commentStore, articles, directory, time);
+    final CommentService comments = new CommentServiceImpl(commentStore, articles, directory, owners -> Map.of(), time);
     final AnnouncementService announcementService = new AnnouncementServiceImpl(announcements, directory, storage, clock);
 
     final Account author = account("author@example.com", Role.ADMIN);

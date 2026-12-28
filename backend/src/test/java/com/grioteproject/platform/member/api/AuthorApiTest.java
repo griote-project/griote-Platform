@@ -2,8 +2,9 @@ package com.grioteproject.platform.member.api;
 
 import com.grioteproject.platform.account.application.AccountSummary;
 import com.grioteproject.platform.account.domain.model.Role;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.member.application.AuthorService;
-import com.grioteproject.platform.member.application.MemberView;
+import com.grioteproject.platform.member.application.AuthorView;
 import com.grioteproject.platform.member.domain.model.MemberProfile;
 import com.grioteproject.platform.shared.exception.GlobalExceptionHandler;
 import com.grioteproject.platform.shared.exception.NotFoundException;
@@ -16,7 +17,7 @@ import com.grioteproject.platform.shared.security.SecurityErrorWriter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -27,6 +28,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Set;
 
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
@@ -54,12 +56,12 @@ class AuthorApiTest {
     }
 
     @Test
-    @DisplayName("anyone reads an author's page; it never carries the email, the birth date or the role")
+    @DisplayName("anyone reads an author's page; the email is there only when they chose it, never the birth date or the role")
     void publicProfile() throws Exception {
         AccountSummary account = new AccountSummary(5L, "awa@example.com", "Awa", "Diop", Role.AUTHOR, true, Instant.parse("2026-01-01T00:00:00Z"), Instant.now());
         MemberProfile profile = MemberProfile.builder().accountId(5L).bio("Historienne").country("Cameroun")
                 .dateOfBirth(LocalDate.of(1990, 1, 1)).build();
-        when(authors.find(5L)).thenReturn(new MemberView(account, profile));
+        when(authors.find(5L)).thenReturn(new AuthorView(account, profile, Set.of(DepotKind.THESIS)));
 
         mvc.perform(get("/api/authors/5"))
                 .andExpect(status().isOk())
@@ -68,9 +70,13 @@ class AuthorApiTest {
                 .andExpect(jsonPath("$.bio").value("Historienne"))
                 .andExpect(jsonPath("$.verified_author").value(true))
                 .andExpect(jsonPath("$.contactable").value(true))
-                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.badges[0]").value("THESIS"))
+                .andExpect(jsonPath("$.email").isEmpty())
                 .andExpect(jsonPath("$.date_of_birth").doesNotExist())
                 .andExpect(jsonPath("$.role").doesNotExist());
+
+        profile.setEmailPublic(true);
+        mvc.perform(get("/api/authors/5")).andExpect(jsonPath("$.email").value("awa@example.com"));
     }
 
     @Test

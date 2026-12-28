@@ -3,6 +3,7 @@ package com.grioteproject.platform.member.infra.config;
 import com.grioteproject.platform.account.application.AccountAdminService;
 import com.grioteproject.platform.account.application.AccountDirectory;
 import com.grioteproject.platform.account.application.AccountSettingsService;
+import com.grioteproject.platform.depot.application.PublishedWorks;
 import com.grioteproject.platform.mail.domain.Mailer;
 import com.grioteproject.platform.member.application.AuthorService;
 import com.grioteproject.platform.member.application.AuthorServiceImpl;
@@ -42,7 +43,7 @@ public class MemberServices {
 
     @Bean
     AuthorService authorService(AccountDirectory accounts, MemberProfileStore profiles, AuthorContactStore contacts,
-                                Mailer mail, Clock clock) {
-        return transactional.wrap(AuthorService.class, new AuthorServiceImpl(accounts, profiles, contacts, mail, clock));
+                                PublishedWorks works, Mailer mail, Clock clock) {
+        return transactional.wrap(AuthorService.class, new AuthorServiceImpl(accounts, profiles, contacts, works, mail, clock));
     }
 }

@@ -4,6 +4,7 @@ import com.grioteproject.platform.account.application.AccountDirectoryImpl;
 import com.grioteproject.platform.account.application.InMemoryAccountStore;
 import com.grioteproject.platform.account.domain.model.Account;
 import com.grioteproject.platform.account.domain.model.Role;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.mail.domain.AuthorContactEmail;
 import com.grioteproject.platform.mail.domain.Mailer;
 import com.grioteproject.platform.member.domain.model.MemberProfile;
@@ -19,6 +20,9 @@ import org.mockito.ArgumentCaptor;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -32,9 +36,10 @@ class AuthorServiceTest {
     private final InMemoryAccountStore accounts = new InMemoryAccountStore();
     private final InMemoryMemberProfileStore profiles = new InMemoryMemberProfileStore();
     private final InMemoryAuthorContactStore contacts = new InMemoryAuthorContactStore();
+    private final Map<Long, Set<DepotKind>> works = new HashMap<>();
     private final Mailer mail = mock(Mailer.class);
     private final MutableClock clock = new MutableClock(Instant.parse("2026-06-01T10:00:00Z"));
-    private final AuthorService service = new AuthorServiceImpl(new AccountDirectoryImpl(accounts), profiles, contacts, mail, clock);
+    private final AuthorService service = new AuthorServiceImpl(new AccountDirectoryImpl(accounts), profiles, contacts, owners -> works, mail, clock);
 
     private final Account author = account("awa@example.com", "Awa", Role.AUTHOR);
     private final Account reader = account("paul@example.com", "Paul", Role.USER);
@@ -49,12 +54,22 @@ class AuthorServiceTest {
     void findsOnlyAuthors() {
         profiles.save(MemberProfile.builder().accountId(author.getId()).bio("Historienne").country("Cameroun").build());
 
-        MemberView view = service.find(author.getId());
+        AuthorView view = service.find(author.getId());
 
         assertThat(view.account().firstName()).isEqualTo("Awa");
         assertThat(view.profile().getBio()).isEqualTo("Historienne");
         assertThatThrownBy(() -> service.find(reader.getId())).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> service.find(99L)).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("someone with a paper online has a page and can be written to, without the author role")
+    void anAuthorByTheirWorks() {
+        works.put(reader.getId(), Set.of(DepotKind.PUBLICATION));
+
+        assertThat(service.find(reader.getId()).badges()).containsExactly(DepotKind.PUBLICATION);
+        service.contact(author.getId(), reader.getId(), "Bravo pour votre article");
+        assertThat(contacts.count()).isEqualTo(1);
     }
 
     @Test

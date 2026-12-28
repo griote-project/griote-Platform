@@ -11,6 +11,8 @@ import com.grioteproject.platform.storage.domain.Upload;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -119,6 +121,38 @@ class DepotDocumentServiceTest {
         assertThatThrownBy(() -> f.documents.download(f.viewer(f.other), published, added.getId())).isInstanceOf(NotFoundException.class);
         assertThat(f.depots.downloads(draft)).isZero();
         assertThat(f.events.downloaded).isEmpty();
+    }
+
+    @Test
+    @DisplayName("a ticket opens its own document for two minutes, and counts like any download")
+    void ticket() throws Exception {
+        Long id = f.published(f.owner, "T").depot().getId();
+        Long document = f.depots.stored(id).getDocuments().get(0).getId();
+        Long another = f.published(f.owner, "U").depot().getId();
+        String ticket = f.documents.issueTicket(f.viewer(f.other), id, document);
+
+        f.documents.downloadWith(ticket, id, document).content().close();
+
+        assertThat(f.depots.downloads(id)).isEqualTo(1);
+        assertThatThrownBy(() -> f.documents.downloadWith(ticket, another, document)).isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> f.documents.downloadWith("made-up", id, document)).isInstanceOf(ForbiddenException.class);
+        f.clock.advance(Duration.ofMinutes(2));
+        assertThatThrownBy(() -> f.documents.downloadWith(ticket, id, document)).isInstanceOf(ForbiddenException.class);
+    }
+
+    @Test
+    @DisplayName("nobody gets a ticket for what they may not read, and a ticket stops working when the thesis goes offline")
+    void ticketGuards() {
+        Long draft = f.draft(f.owner, "T").depot().getId();
+        Long hidden = f.documents.add(f.viewer(f.owner), draft, DepotFixture.pdf("a.pdf")).getId();
+        Long id = f.published(f.owner, "U").depot().getId();
+        Long document = f.depots.stored(id).getDocuments().get(0).getId();
+        String ticket = f.documents.issueTicket(f.viewer(f.other), id, document);
+        f.review.archive(id);
+
+        assertThatThrownBy(() -> f.documents.issueTicket(f.viewer(f.other), draft, hidden)).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> f.documents.issueTicket(f.viewer(f.owner), draft, document)).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> f.documents.downloadWith(ticket, id, document)).isInstanceOf(NotFoundException.class);
     }
 
     @Test

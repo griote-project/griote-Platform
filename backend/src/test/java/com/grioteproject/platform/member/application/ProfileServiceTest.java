@@ -153,4 +153,16 @@ class ProfileServiceTest {
         assertThat(service.allowContact(id, true).profile().isContactable()).isTrue();
         assertThatThrownBy(() -> service.allowContact(99L, false)).isInstanceOf(NotFoundException.class);
     }
+
+    @Test
+    @DisplayName("an address stays hidden until the member shows it, and can be hidden again")
+    void emailVisibility() {
+        Long id = member();
+        assertThat(service.find(id).profile().isEmailPublic()).isFalse();
+
+        service.showEmail(id, true);
+        assertThat(profiles.stored(id).isEmailPublic()).isTrue();
+        assertThat(service.showEmail(id, false).profile().isEmailPublic()).isFalse();
+        assertThatThrownBy(() -> service.showEmail(99L, true)).isInstanceOf(NotFoundException.class);
+    }
 }

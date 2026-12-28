@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
@@ -20,6 +21,7 @@ import java.util.List;
  * {@code /api/auth} routes read.
  */
 @Configuration
+@EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
 
@@ -73,6 +75,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/categories", "/api/tags", "/api/institutions").permitAll()
                 // What describes a thesis is public; its full text, the download, asks for a signed-in member.
                 .requestMatchers(HttpMethod.GET, "/api/depots", "/api/depots/*", "/api/depots/*/documents").permitAll()
+                // The browser saves a document from a plain link, which carries a signed ticket instead of the token.
+                .requestMatchers(HttpMethod.GET, "/api/depots/*/documents/*/file").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/announcements", "/api/announcements/*").permitAll()
                 .requestMatchers("/api/announcements/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/articles/mine").hasRole("ADMIN")

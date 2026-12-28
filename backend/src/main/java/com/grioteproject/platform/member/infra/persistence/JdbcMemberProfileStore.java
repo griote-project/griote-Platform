@@ -21,7 +21,8 @@ import static com.grioteproject.platform.shared.persistence.JdbcValues.instant;
 class JdbcMemberProfileStore implements MemberProfileStore {
 
     private static final String COLUMNS =
-            "account_id, bio, date_of_birth, linkedin_url, github_url, website_url, country, picture_key, contactable, updated_at";
+            "account_id, bio, date_of_birth, linkedin_url, github_url, website_url, country, picture_key, contactable, email_public,"
+            + " updated_at";
 
     private static final RowMapper<MemberProfile> ROW = (row, number) -> MemberProfile.builder()
             .accountId(row.getLong("account_id"))
@@ -33,6 +34,7 @@ class JdbcMemberProfileStore implements MemberProfileStore {
             .country(row.getString("country"))
             .pictureKey(row.getString("picture_key"))
             .contactable(row.getBoolean("contactable"))
+            .emailPublic(row.getBoolean("email_public"))
             .updatedAt(instant(row, "updated_at"))
             .build();
 
@@ -62,12 +64,14 @@ class JdbcMemberProfileStore implements MemberProfileStore {
     public MemberProfile save(MemberProfile profile) {
         jdbc.sql("""
                 INSERT INTO member_profiles (account_id, bio, date_of_birth, linkedin_url, github_url, website_url,
-                                             country, picture_key, contactable, updated_at)
-                VALUES (:account, :bio, :birth, :linkedin, :github, :website, :country, :picture, :contactable, :updatedAt)
+                                             country, picture_key, contactable, email_public, updated_at)
+                VALUES (:account, :bio, :birth, :linkedin, :github, :website, :country, :picture, :contactable, :emailPublic,
+                        :updatedAt)
                 ON CONFLICT (account_id) DO UPDATE SET bio = EXCLUDED.bio, date_of_birth = EXCLUDED.date_of_birth,
                        linkedin_url = EXCLUDED.linkedin_url, github_url = EXCLUDED.github_url,
                        website_url = EXCLUDED.website_url, country = EXCLUDED.country,
                        picture_key = EXCLUDED.picture_key, contactable = EXCLUDED.contactable,
+                       email_public = EXCLUDED.email_public,
                        updated_at = EXCLUDED.updated_at""")
                 .param("account", profile.getAccountId())
                 .param("bio", profile.getBio())
@@ -78,6 +82,7 @@ class JdbcMemberProfileStore implements MemberProfileStore {
                 .param("country", profile.getCountry())
                 .param("picture", profile.getPictureKey())
                 .param("contactable", profile.isContactable())
+                .param("emailPublic", profile.isEmailPublic())
                 .param("updatedAt", at(profile.getUpdatedAt()))
                 .update();
         return profile.toBuilder().build();

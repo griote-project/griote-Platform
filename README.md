@@ -8,7 +8,7 @@ submitted and follow the activity of the platform from a back office.
 
 | | |
 | --- | --- |
-| `backend/` | REST API: Spring Boot 3, Java 21, PostgreSQL, MinIO |
+| `backend/` | REST API: Spring Boot 4, Java 21, PostgreSQL, MinIO |
 | `frontend/` | Web app: React, TypeScript, Vite, Tailwind |
 | `monitoring/` | Prometheus, Loki and Grafana configuration, see [monitoring/README.md](monitoring/README.md) |
 

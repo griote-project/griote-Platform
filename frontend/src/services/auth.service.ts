@@ -15,6 +15,10 @@ export interface User {
   github_url?: string;
   website_url?: string;
   country?: string;
+  /** Whether readers may write to this member through the platform. */
+  contactable?: boolean;
+  /** Whether the address is shown on the member's public page. */
+  email_public?: boolean;
 }
 
 export interface LoginResponse {

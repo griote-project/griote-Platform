@@ -1,10 +1,12 @@
 import { useState } from "react"
-import { Link, useParams } from "react-router-dom"
+import { Link, useLocation, useParams } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 import { m } from "motion/react"
 import { toast } from "sonner"
 
 import { useAuth } from "@/auth/useAuth"
+import { AuthorCard } from "@/components/author/AuthorCard"
+import { AuthorName } from "@/components/author/AuthorName"
 import { DetailBand } from "@/components/content/DetailBand"
 import { EmptyState } from "@/components/content/EmptyState"
 import { Download, Lock, Page } from "@/components/icons"
@@ -13,6 +15,7 @@ import { EASE, Reveal, SplitWords } from "@/components/motion/primitives"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { usePageMeta } from "@/hooks/usePageMeta"
+import { apiMessage } from "@/lib/errors"
 import { formatDate, formatSize, fullName, institutionTypeLabel, levelLabel } from "@/lib/format"
 import { downloadDepotDocument, getDepotById } from "@/services/depot.service"
 import { DetailSkeleton } from "@/components/skeletons/ContentSkeletons"
@@ -39,6 +42,7 @@ function Fact({ label, value, href }: FactProps) {
 export default function DepotDetail() {
   const { id = "" } = useParams()
   const { isAuthenticated } = useAuth()
+  const location = useLocation()
   const [busy, setBusy] = useState<string | null>(null)
   const { data: depot, isLoading, isError } = useQuery({ queryKey: ["depot", id], queryFn: () => getDepotById(id) })
 
@@ -60,12 +64,13 @@ export default function DepotDetail() {
   const documents = depot.documents ?? []
   const first = documents[0]
 
-  const download = async (documentId: string, filename: string) => {
+  const download = async (documentId: string) => {
     setBusy(documentId)
     try {
-      await downloadDepotDocument(depot.depot_id, documentId, filename)
-    } catch {
-      toast.error("Le téléchargement a échoué. Réessayez dans un instant.")
+      await downloadDepotDocument(depot.depot_id, documentId)
+      toast.success("Téléchargement lancé : le fichier arrive dans vos téléchargements.")
+    } catch (error) {
+      toast.error(apiMessage(error, "Le téléchargement a échoué. Réessayez dans un instant."))
     } finally {
       setBusy(null)
     }
@@ -83,10 +88,10 @@ export default function DepotDetail() {
               {depot.category && <Badge variant="gold">{depot.category.name}</Badge>}
             </div>
             <SplitWords text={depot.title} as="h1" className="text-[1.9rem] leading-[1.03] text-white sm:text-[2.8rem]" />
-            {author && (
+            {author && depot.owner && (
               <p className="flex items-center gap-3">
                 <span className="grid size-9 place-items-center rounded-full bg-white text-sm font-semibold text-ink">{depot.owner?.first_name?.[0]}{depot.owner?.last_name?.[0]}</span>
-                <span className="font-medium">{author}</span>
+                <AuthorName person={depot.owner} className="min-w-0 font-medium" />
               </p>
             )}
           </div>
@@ -100,12 +105,12 @@ export default function DepotDetail() {
           </div>
           {first &&
             (isAuthenticated ? (
-              <Button size="lg" className="mt-6 w-full rounded-full" onClick={() => download(first.document_id, first.filename)} disabled={busy === first.document_id}>
+              <Button size="lg" className="mt-6 w-full rounded-full" onClick={() => download(first.document_id)} disabled={busy === first.document_id}>
                 <Download /> {busy === first.document_id ? "Téléchargement…" : "Télécharger le texte"}
               </Button>
             ) : (
               <Button asChild size="lg" className="mt-6 w-full rounded-full">
-                <Link to="/connexion"><Lock /> Se connecter pour lire</Link>
+                <Link to="/connexion" state={{ from: location }}><Lock /> Se connecter pour lire</Link>
               </Button>
             ))}
         </m.aside>
@@ -156,7 +161,7 @@ export default function DepotDetail() {
                       <p className="text-sm text-muted-foreground">{formatSize(doc.file_size)}</p>
                     </div>
                     {isAuthenticated ? (
-                      <Button size="icon" variant="outline" className="rounded-full" aria-label={`Télécharger ${doc.filename}`} onClick={() => download(doc.document_id, doc.filename)} disabled={busy === doc.document_id}>
+                      <Button size="icon" variant="outline" className="rounded-full" aria-label={`Télécharger ${doc.filename}`} onClick={() => download(doc.document_id)} disabled={busy === doc.document_id}>
                         <Download />
                       </Button>
                     ) : (
@@ -165,6 +170,13 @@ export default function DepotDetail() {
                   </li>
                 ))}
               </ul>
+            </Reveal>
+          )}
+
+          {depot.owner && !!depot.owner.badges?.length && (
+            <Reveal>
+              <h2 className="mb-4 text-2xl">{publication ? "Publié par" : "L'auteur"}</h2>
+              <AuthorCard person={depot.owner} />
             </Reveal>
           )}
         </div>

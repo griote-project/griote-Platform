@@ -11,6 +11,7 @@ import { DepositStory } from "@/components/home/DepositStory"
 import { Figures } from "@/components/home/Figures"
 import { HeroBackdrop } from "@/components/home/HeroBackdrop"
 import { SearchDemo } from "@/components/home/SearchDemo"
+import { AuthorBadges } from "@/components/author/AuthorBadges"
 import { ThesisCover } from "@/components/media/ThesisCover"
 import { EASE, Magnetic, Reveal, SplitWords, Stagger, StaggerItem } from "@/components/motion/primitives"
 import { SectionFx } from "@/components/motion/SectionFx"
@@ -97,7 +98,10 @@ function Shelf() {
                 <ThesisCover title={depot.title} year={depot.defense_year} level={levelLabel(depot.level)} institution={depot.institution} seed={String(depot.category_id ?? depot.depot_id)} />
               </m.div>
               <p className="mt-4 line-clamp-2 leading-snug font-semibold transition-colors group-hover:text-accent">{depot.title}</p>
-              <p className="mt-1 truncate text-sm text-muted-foreground">{fullName(depot.owner)}</p>
+              <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
+                <span className="truncate">{fullName(depot.owner)}</span>
+                <AuthorBadges badges={depot.owner?.badges} />
+              </p>
             </Link>
           </m.div>
         ))}

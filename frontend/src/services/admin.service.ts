@@ -1,6 +1,7 @@
 // src/services/admin.service.ts
 import api from '../lib/axios';
 import type { User } from './auth.service';
+import type { WorkBadge } from '@/types/author';
 import type { Document } from '@/types/document';
 
 export interface AdminFilters {
@@ -76,7 +77,7 @@ export interface Depot {
   published_at?: string | null;
   cover_image_url?: string | null;
   /** The person who wrote the thesis; absent from older API versions. */
-  owner?: { user_id: number | string; first_name: string; last_name: string };
+  owner?: { user_id: number | string; first_name: string; last_name: string; badges?: WorkBadge[] };
 }
 
 // ============ Types for new stats ============

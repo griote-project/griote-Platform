@@ -86,6 +86,14 @@ public class ProfileServiceImpl implements ProfileService {
     }
 
     @Override
+    public MemberView showEmail(Long accountId, boolean shown) {
+        require(accountId);
+        MemberProfile profile = profiles.find(accountId).orElseGet(() -> MemberProfile.empty(accountId));
+        profile.setEmailPublic(shown);
+        return view(accountId, profiles.save(profile));
+    }
+
+    @Override
     public void open(Long accountId, ProfileSeed seed) {
         MemberProfile profile = MemberProfile.empty(accountId);
         profile.apply(new ProfileChanges(seed.bio(), seed.dateOfBirth(), seed.linkedinUrl(), seed.githubUrl(),

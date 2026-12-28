@@ -16,8 +16,8 @@ import com.grioteproject.platform.analytics.domain.model.RequestFailure;
 import com.grioteproject.platform.analytics.domain.port.AnalyticsEventStore;
 import com.grioteproject.platform.analytics.domain.port.AnalyticsReport;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -81,7 +81,7 @@ class JdbcAnalyticsEvents implements AnalyticsEventStore, AnalyticsReport {
     private String metadata(AnalyticsEvent event) {
         try {
             return json.writeValueAsString(event.metadata());
-        } catch (JsonProcessingException unwritable) {
+        } catch (JacksonException unwritable) {
             return "{}";
         }
     }

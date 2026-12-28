@@ -13,6 +13,7 @@ import com.grioteproject.platform.depot.application.ReviewChecklist;
 import com.grioteproject.platform.depot.domain.model.AcademicDetails;
 import com.grioteproject.platform.depot.domain.model.AcademicLevel;
 import com.grioteproject.platform.depot.domain.model.Depot;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.depot.domain.model.InstitutionType;
 import com.grioteproject.platform.shared.exception.GlobalExceptionHandler;
 import com.grioteproject.platform.shared.publication.Viewer;
@@ -27,7 +28,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -37,6 +38,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.util.ArrayList;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -48,6 +50,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -81,7 +84,7 @@ class DepotApiTest {
         Depot depot = Depot.builder().id(5L).ownerId(3L).title("Titre").slug("titre").details(details)
                 .review(new Reviewed(ReviewStatus.DRAFT, null, null)).build();
         return new DepotView(depot, null, new ArrayList<>(),
-                new AccountSummary(3L, "awa@example.com", "Awa", "Ndiaye", Role.USER, true, null, null));
+                new AccountSummary(3L, "awa@example.com", "Awa", "Ndiaye", Role.USER, true, null, null), Set.of(DepotKind.PUBLICATION));
     }
 
     @Test
@@ -261,5 +264,23 @@ class DepotApiTest {
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(content().bytes(new byte[]{1, 2, 3}));
         verify(documents).download(new Viewer(3L, false), 5L, 9L);
+    }
+
+    @Test
+    @DisplayName("a member asks for a ticket, then the browser saves the file from a plain link without a token")
+    void downloadLink() throws Exception {
+        when(documents.issueTicket(any(), eq(5L), eq(9L))).thenReturn("t.1");
+        when(documents.downloadWith("t.1", 5L, 9L)).thenReturn(
+                new DocumentDownload("thèse.pdf", "application/pdf", 3, new java.io.ByteArrayInputStream(new byte[]{1, 2, 3})));
+
+        mvc.perform(post("/api/depots/5/documents/9/download-ticket")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/depots/5/documents/9/download-ticket").with(member(3)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.ticket").value("t.1"));
+        verify(documents).issueTicket(new Viewer(3L, false), 5L, 9L);
+
+        mvc.perform(get("/api/depots/5/documents/9/file").param("ticket", "t.1"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.startsWith("attachment;")))
+                .andExpect(content().bytes(new byte[]{1, 2, 3}));
     }
 }

@@ -3,8 +3,7 @@ package com.grioteproject.platform.account.infra.web;
 import com.grioteproject.platform.account.infra.security.InMemoryAttemptThrottle;
 import com.grioteproject.platform.account.infra.web.ClientRateLimitFilter.Limit;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,7 +23,7 @@ class ClientRateLimitFilterTest {
     private final ClientRateLimitFilter filter = new ClientRateLimitFilter(Map.of(
             "/api/auth/login", new Limit(new InMemoryAttemptThrottle(2, Duration.ofMinutes(15)), true),
             "/api/auth/register", new Limit(new InMemoryAttemptThrottle(2, Duration.ofHours(1)), false)),
-            new ObjectMapper().registerModule(new JavaTimeModule()),
+            new ObjectMapper(),
             Clock.fixed(Instant.parse("2026-06-01T10:00:00Z"), ZoneOffset.UTC));
 
     private int post(String path, String client, int answer) throws Exception {

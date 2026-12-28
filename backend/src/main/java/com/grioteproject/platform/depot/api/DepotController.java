@@ -4,6 +4,7 @@ import com.grioteproject.platform.depot.api.dto.ChecklistRequest;
 import com.grioteproject.platform.depot.api.dto.DepotDetailsRequest;
 import com.grioteproject.platform.depot.api.dto.DepotResponse;
 import com.grioteproject.platform.depot.api.dto.DocumentResponse;
+import com.grioteproject.platform.depot.api.dto.DownloadTicketResponse;
 import com.grioteproject.platform.depot.api.dto.ReadinessResponse;
 import com.grioteproject.platform.depot.api.dto.SubmissionRequest;
 import com.grioteproject.platform.depot.application.DepotChanges;
@@ -200,11 +201,27 @@ public class DepotController {
         return new MessageResponse("Document supprimé avec succès.");
     }
 
-    /** The full text is for signed-in members: the page fetches it with its token, a bare link does not work. */
+    /** The full text is for signed-in members: the page reads it with its token, to show it. */
     @GetMapping("/{id}/documents/{documentId}/download")
     public void download(@PathVariable Long id, @PathVariable Long documentId, Authentication authentication,
                          HttpServletResponse response) throws IOException {
-        DocumentDownload file = documents.download(CurrentAccount.viewer(authentication), id, documentId);
+        send(documents.download(CurrentAccount.viewer(authentication), id, documentId), response);
+    }
+
+    /** What the page puts in the link below: the browser then saves the file itself, whatever its size. */
+    @PostMapping("/{id}/documents/{documentId}/download-ticket")
+    public DownloadTicketResponse downloadTicket(@PathVariable Long id, @PathVariable Long documentId, Authentication authentication) {
+        return new DownloadTicketResponse(documents.issueTicket(CurrentAccount.viewer(authentication), id, documentId));
+    }
+
+    /** Open to a request without an access token: the ticket says who is downloading. */
+    @GetMapping("/{id}/documents/{documentId}/file")
+    public void file(@PathVariable Long id, @PathVariable Long documentId, @RequestParam(required = false) String ticket,
+                     HttpServletResponse response) throws IOException {
+        send(documents.downloadWith(ticket, id, documentId), response);
+    }
+
+    private static void send(DocumentDownload file, HttpServletResponse response) throws IOException {
         response.setContentType(file.contentType() != null ? file.contentType() : MediaType.APPLICATION_OCTET_STREAM_VALUE);
         response.setContentLengthLong(file.size());
         // Member-only content must not sit in a shared cache, and a browser must not guess a type for it.

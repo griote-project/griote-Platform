@@ -28,6 +28,7 @@ public record MemberResponse(
         String country,
         @JsonProperty("profile_picture") String profilePicture,
         boolean contactable,
+        @JsonProperty("email_public") boolean emailPublic,
         @JsonProperty("created_at") Instant createdAt,
         @JsonProperty("updated_at") Instant updatedAt) {
 
@@ -38,6 +39,6 @@ public record MemberResponse(
                 account.role().name(), account.emailVerified(), account.emailVerified(),
                 profile.getBio(), profile.getDateOfBirth(), profile.getLinkedinUrl(), profile.getGithubUrl(),
                 profile.getWebsiteUrl(), profile.getCountry(), StoredFiles.publicPath(profile.getPictureKey()),
-                profile.isContactable(), account.createdAt(), account.updatedAt());
+                profile.isContactable(), profile.isEmailPublic(), account.createdAt(), account.updatedAt());
     }
 }

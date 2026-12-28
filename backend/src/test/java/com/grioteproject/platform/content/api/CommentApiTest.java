@@ -6,6 +6,7 @@ import com.grioteproject.platform.content.application.CommentService;
 import com.grioteproject.platform.content.application.CommentView;
 import com.grioteproject.platform.content.application.ReportedCommentView;
 import com.grioteproject.platform.content.domain.model.Comment;
+import com.grioteproject.platform.depot.domain.model.DepotKind;
 import com.grioteproject.platform.shared.exception.GlobalExceptionHandler;
 import com.grioteproject.platform.shared.exception.TooManyRequestsException;
 import com.grioteproject.platform.shared.paging.PageQuery;
@@ -19,7 +20,7 @@ import com.grioteproject.platform.shared.security.SecurityErrorWriter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -30,6 +31,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -66,7 +68,7 @@ class CommentApiTest {
 
     private static CommentView view() {
         AccountSummary author = new AccountSummary(3L, "awa@example.com", "Awa", "Diop", Role.USER, true, Instant.now(), Instant.now());
-        return new CommentView(new Comment(11L, 7L, 3L, "Bravo", Instant.parse("2026-06-01T10:00:00Z")), author);
+        return new CommentView(new Comment(11L, 7L, 3L, "Bravo", Instant.parse("2026-06-01T10:00:00Z")), author, Set.of(DepotKind.THESIS));
     }
 
     @Test
@@ -79,6 +81,7 @@ class CommentApiTest {
                 .andExpect(jsonPath("$.content[0].comment_id").value(11))
                 .andExpect(jsonPath("$.content[0].content").value("Bravo"))
                 .andExpect(jsonPath("$.content[0].author.first_name").value("Awa"))
+                .andExpect(jsonPath("$.content[0].author.badges[0]").value("THESIS"))
                 .andExpect(jsonPath("$.content[0].author.email").doesNotExist())
                 .andExpect(jsonPath("$.totalElements").value(1));
 
