@@ -21,7 +21,7 @@ final class SeoDocuments {
 
     /** Pages worth indexing that no content owns; the account, sign-in and back-office pages are left out. */
     private static final List<String> STATIC_PATHS = List.of("/", "/depots", "/articles", "/annonces", "/a-propos",
-            "/a-propos/bureau-executif", "/cgu", "/confidentialite", "/mentions-legales");
+            "/a-propos/bureau-executif", "/cgu", "/confidentialite", "/securite", "/mentions-legales");
 
     private static final List<String> PRIVATE_PATHS = List.of("/admin", "/mon-compte", "/connexion", "/inscription",
             "/mot-de-passe-oublie", "/reset-password", "/verify-email");

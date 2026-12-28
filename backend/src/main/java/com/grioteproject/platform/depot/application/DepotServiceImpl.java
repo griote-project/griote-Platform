@@ -6,6 +6,7 @@ import com.grioteproject.platform.depot.domain.model.DepotDocument;
 import com.grioteproject.platform.depot.domain.model.DepotSearch;
 import com.grioteproject.platform.depot.domain.model.DepotViewed;
 import com.grioteproject.platform.depot.domain.model.DocumentUploaded;
+import com.grioteproject.platform.depot.domain.model.SupervisorEmail;
 import com.grioteproject.platform.depot.domain.port.DepotEvents;
 import com.grioteproject.platform.depot.domain.port.DepotStore;
 import com.grioteproject.platform.shared.exception.BadRequestException;
@@ -61,7 +62,7 @@ public class DepotServiceImpl implements DepotService {
         try {
             Depot depot = depots.save(Depot.builder().ownerId(ownerId).categoryId(draft.categoryId()).title(title)
                     .kind(draft.kind()).slug(Slugs.uniqueFrom(title, depots::slugTaken)).description(blankToNull(draft.description()))
-                    .coverImage(coverImage).details(draft.details()).review(Reviewed.draft())
+                    .coverImage(coverImage).details(draft.details()).supervisorEmail(draft.supervisorEmail()).review(Reviewed.draft())
                     .tagIds(distinct(draft.tagIds())).build());
             for (Upload upload : uploads) stored.add(depots.addDocument(files.store(depot.getId(), ownerId, upload)));
             stored.forEach(document -> events.uploaded(new DocumentUploaded(depot.getId(), document.getId(), ownerId)));
@@ -85,6 +86,7 @@ public class DepotServiceImpl implements DepotService {
         if (changes.categoryId() != null) depot.setCategoryId(changes.categoryId());
         if (changes.tagIds() != null) depot.setTagIds(distinct(changes.tagIds()));
         depot.setDetails(depot.getDetails().overriddenBy(changes.details()));
+        if (changes.supervisorEmail() != null) depot.setSupervisorEmail(SupervisorEmail.clean(changes.supervisorEmail()));
         List<Upload> uploads = files.checked(documents);
         String previous = depot.getCoverImage();
         String coverImage = CoverImages.resolveOptional(storage, cover, null, previous);

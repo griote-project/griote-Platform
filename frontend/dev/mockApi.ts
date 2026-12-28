@@ -316,7 +316,11 @@ function route(method: string, path: string, query: URLSearchParams, body: Row, 
       const doc = depot.documents.find((x: Row) => x.document_id === seg[3])
       return [200, pdf(String(doc?.filename ?? "Document"), [String(depot.title), "", "Extrait de démonstration du document déposé.", "Introduction, problématique, méthode, résultats et conclusion."])]
     }
-    if (b === "submit") depot.status = "PENDING"
+    if (b === "submit") {
+      if (!body.rights_confirmed) return [400, { message: "Confirmez que vous détenez les droits sur ce travail et que vous avez l'accord de votre encadreur." }]
+      depot.status = "PENDING"
+      depot.rights_confirmed_at = iso(0)
+    }
     else if (b === "approve") {
       if (!(body.identity_checked && body.proofs_checked && body.originality_checked)) return [400, { message: "Les trois vérifications doivent être cochées avant de publier." }]
       depot.status = "PUBLISHED"

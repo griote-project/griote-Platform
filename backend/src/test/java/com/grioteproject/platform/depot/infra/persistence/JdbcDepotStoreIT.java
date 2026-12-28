@@ -341,4 +341,22 @@ class JdbcDepotStoreIT extends PostgresIT {
     private static List<Long> ids(List<Depot> found) {
         return found.stream().map(Depot::getId).toList();
     }
+
+    @Test
+    @DisplayName("the supervisor's address and the date of the rights declaration round-trip through an insert and an update")
+    void rightsDeclaration() {
+        java.time.Instant at = java.time.Instant.parse("2026-12-28T10:00:00Z");
+        Depot saved = depot(account("rights@example.com"), "Droits", ReviewStatus.DRAFT);
+        assertThat(depots.findById(saved.getId()).orElseThrow().getRightsConfirmedAt()).isNull();
+
+        saved.setSupervisorEmail("prof@univ.cm");
+        saved.setRightsConfirmedAt(at);
+        depots.save(saved);
+        Depot read = depots.findById(saved.getId()).orElseThrow();
+        assertThat(read.getSupervisorEmail()).isEqualTo("prof@univ.cm");
+        assertThat(read.getRightsConfirmedAt()).isEqualTo(at);
+
+        Long copy = depots.save(read.toBuilder().id(null).slug("droits-2").build()).getId();
+        assertThat(depots.findById(copy).orElseThrow().getSupervisorEmail()).isEqualTo("prof@univ.cm");
+    }
 }

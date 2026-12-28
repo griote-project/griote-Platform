@@ -11,6 +11,7 @@ import { TagPicker } from "@/components/depot/TagPicker"
 import { Check, Trash, Upload } from "@/components/icons"
 import { EASE } from "@/components/motion/primitives"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useCategories, useInstitutions, useTags } from "@/hooks/useContent"
@@ -71,12 +72,13 @@ interface FormState {
   defense_year: string
   language: string
   supervisor: string
+  supervisor_email: string
   research_unit: string
   doi: string
   venue: string
 }
 
-type Errors = Partial<Record<keyof FormState | "document", string>>
+type Errors = Partial<Record<keyof FormState | "document" | "rights", string>>
 
 const empty: FormState = {
   title: "",
@@ -88,6 +90,7 @@ const empty: FormState = {
   defense_year: "",
   language: "Français",
   supervisor: "",
+  supervisor_email: "",
   research_unit: "",
   doi: "",
   venue: "",
@@ -104,6 +107,7 @@ function fromDepot(depot: Depot): FormState {
     defense_year: depot.defense_year ? String(depot.defense_year) : "",
     language: depot.language ?? "Français",
     supervisor: depot.supervisor ?? "",
+    supervisor_email: depot.supervisor_email ?? "",
     research_unit: depot.research_unit ?? "",
     doi: depot.doi ?? "",
     venue: depot.venue ?? "",
@@ -122,7 +126,10 @@ function check(id: StepId, kind: Kind, form: FormState, documents: number): Erro
     if (kind === "PUBLICATION") {
       if (!form.research_unit.trim()) errors.research_unit = "Indiquez votre laboratoire, centre ou institut de recherche."
       if (form.doi.trim() && !/^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*)?10\.\d{4,9}\/\S+$/i.test(form.doi.trim())) errors.doi = "Ce DOI n'est pas valide. Exemple : 10.1000/xyz123"
-    } else if (!form.institution) errors.institution = "Choisissez votre établissement, ou ajoutez-le."
+    } else {
+      if (!form.institution) errors.institution = "Choisissez votre établissement, ou ajoutez-le."
+      if (form.supervisor_email.trim() && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(form.supervisor_email.trim())) errors.supervisor_email = "Cette adresse e-mail n'est pas valide."
+    }
     const year = Number(form.defense_year)
     if (!/^\d{4}$/.test(form.defense_year)) errors.defense_year = "Indiquez l'année sur quatre chiffres."
     else if (year < FIRST_YEAR || year > new Date().getFullYear()) errors.defense_year = kind === "PUBLICATION" ? `Entre ${FIRST_YEAR} et ${new Date().getFullYear()}.` : `Entre ${FIRST_YEAR} et ${new Date().getFullYear()} : seuls les travaux soutenus sont acceptés.`
@@ -163,7 +170,9 @@ export default function DepotCreation() {
   const typeParam = params.get("type")
   const [chosen, setChosen] = useState<Kind | null>(typeParam === "publication" ? "PUBLICATION" : typeParam === "memoire" ? "THESIS" : null)
   const [form, setForm] = useState<FormState>(empty)
-  const [step, setStep] = useState(0)
+  // "Mes mémoires" opens a finished draft straight on its last step.
+  const [wantedStep, setStep] = useState(params.get("etape") === "envoi" ? FLOWS.THESIS.length - 1 : 0)
+  const [rightsConfirmed, setRightsConfirmed] = useState(false)
   const [direction, setDirection] = useState(1)
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
@@ -171,6 +180,7 @@ export default function DepotCreation() {
   const [errors, setErrors] = useState<Errors>({})
   const fileInput = useRef<HTMLInputElement>(null)
   const proofInput = useRef<HTMLInputElement>(null)
+  const rightsBox = useRef<HTMLDivElement>(null)
   const pendingProof = useRef<ProofKind | null>(null)
   const categoriesQuery = useCategories()
   const tagsQuery = useTags()
@@ -185,7 +195,8 @@ export default function DepotCreation() {
   const publication = kind === "PUBLICATION"
   const flow = FLOWS[kind]
   const labels = flow.map((id) => STEP_LABELS[kind][id])
-  const stepId = flow[Math.min(step, flow.length - 1)]
+  const step = Math.min(wantedStep, flow.length - 1)
+  const stepId = flow[step]
   const lastStep = flow.length - 1
   usePageMeta(publication ? "Déposer une publication — Griote Project" : "Déposer un mémoire — Griote Project")
   const proofs = useQuery({ queryKey: ["proofs", depotId], queryFn: () => getDepotProofs(depotId!), enabled: !!depotId && !publication && (stepId === "proofs" || stepId === "send") })
@@ -233,7 +244,7 @@ export default function DepotCreation() {
   const save = async (): Promise<boolean> => {
     setBusy(true)
     try {
-      const payload = { title: form.title.trim(), description: form.description.trim(), category_id: form.category_id, tags: form.tags, ...academic }
+      const payload = { title: form.title.trim(), description: form.description.trim(), category_id: form.category_id, tags: form.tags, ...academic, ...(publication ? {} : { supervisor_email: form.supervisor_email.trim() }) }
       if (depotId) await updateDepot(depotId, payload)
       else setDepotId((await createDepot({ ...payload, status: "DRAFT", kind })).depot_id)
       return true
@@ -309,9 +320,15 @@ export default function DepotCreation() {
 
   const submit = async () => {
     if (!depotId) return
+    if (!rightsConfirmed) {
+      setErrors({ rights: "Cochez cette case pour envoyer votre travail." })
+      // On a phone the box may be above the fold while the button never leaves the screen.
+      rightsBox.current?.scrollIntoView({ block: "start" })
+      return
+    }
     setBusy(true)
     try {
-      await submitDepotForReview(depotId)
+      await submitDepotForReview(depotId, rightsConfirmed)
       toast.success(publication ? "Votre publication est envoyée, nous la vérifions." : "Votre mémoire est envoyé, nous le vérifions.")
       navigate("/mon-compte?onglet=memoires")
     } catch (err) {
@@ -495,6 +512,9 @@ export default function DepotCreation() {
                 <Field label="Direction de recherche" hint="Facultatif. Le nom de votre directeur ou directrice de mémoire.">
                   {(id) => <Input id={id} value={form.supervisor} onChange={text("supervisor")} className="h-11 text-base" />}
                 </Field>
+                <Field label="E-mail de l'encadreur" error={errors.supervisor_email} hint="Facultatif, jamais public. Il nous permet de vérifier son accord : prévenez cette personne avant de donner son adresse.">
+                  {(id) => <Input id={id} type="email" inputMode="email" autoComplete="off" maxLength={255} value={form.supervisor_email} onChange={text("supervisor_email")} aria-invalid={!!errors.supervisor_email} className="h-11 text-base" />}
+                </Field>
               </>
             )}
 
@@ -620,6 +640,34 @@ export default function DepotCreation() {
                       </li>
                     ))}
                   </ul>
+                )}
+                {readiness.data?.ready && (
+                  <div ref={rightsBox} className={cn("scroll-mt-24","rounded-2xl border p-4", errors.rights ? "border-destructive bg-destructive/5" : "border-border bg-card")}>
+                    <label className="flex items-start gap-3 text-[0.95rem] leading-relaxed">
+                      <Checkbox
+                        required
+                        checked={rightsConfirmed}
+                        onCheckedChange={(value) => {
+                          setRightsConfirmed(value === true)
+                          setErrors({})
+                        }}
+                        aria-invalid={!!errors.rights}
+                        className="mt-0.5 size-5 rounded-[5px]"
+                      />
+                      <span>
+                        {publication
+                          ? "Je certifie être l'un des auteurs de cette publication, avoir l'accord de mes coauteurs et de mon unité de recherche pour la déposer et, si elle a déjà paru, avoir le droit de la diffuser."
+                          : "Je certifie être l'auteur de ce mémoire, en détenir les droits, et avoir obtenu l'accord de mon encadreur pour le déposer et le mettre en ligne."}
+                        <span aria-hidden className="ml-0.5 text-destructive">*</span>
+                        <span className="sr-only"> (obligatoire)</span>
+                      </span>
+                    </label>
+                    {errors.rights && <p className="mt-2 text-sm text-destructive" role="alert">{errors.rights}</p>}
+                    <p className="mt-3 text-sm text-muted-foreground">
+                      Vous restez propriétaire de votre travail.{" "}
+                      <Link to="/securite" target="_blank" className="font-medium text-primary underline underline-offset-4">Où il est stocké et comment il est protégé</Link>
+                    </p>
+                  </div>
                 )}
                 <dl className="grid gap-3 rounded-2xl border border-border bg-card p-4 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-6">
                   <dt className="text-muted-foreground">Titre</dt>

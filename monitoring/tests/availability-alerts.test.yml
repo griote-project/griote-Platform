@@ -1,0 +1,94 @@
+rule_files:
+  - ../prometheus-rules.yml
+
+evaluation_interval: 15s
+
+tests:
+  # --- BackendDown (for: 1m) ---
+  - interval: 15s
+    input_series:
+      - series: 'up{job="griote-backend", instance="griote-backend:9090"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: BackendDown
+        exp_alerts: []
+      - eval_time: 1m30s
+        alertname: BackendDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: griote-backend
+              instance: griote-backend:9090
+            exp_annotations:
+              summary: "Backend injoignable"
+              description: "Prometheus ne parvient plus à scraper l'API depuis plus d'une minute."
+
+  - interval: 15s
+    input_series:
+      - series: 'up{job="griote-backend", instance="griote-backend:9090"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: BackendDown
+        exp_alerts: []
+
+  - interval: 15s
+    input_series:
+      - series: 'up{job="griote-backend", instance="griote-backend:9090"}'
+        values: '0 0 0 1 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 1m30s
+        alertname: BackendDown
+        exp_alerts: []
+
+  # --- PostgresDown (for: 1m) ---
+  - interval: 15s
+    input_series:
+      - series: 'up{job="postgres", instance="postgres-exporter:9187"}'
+        values: '0x10'
+    alert_rule_test:
+      - eval_time: 45s
+        alertname: PostgresDown
+        exp_alerts: []
+      - eval_time: 1m30s
+        alertname: PostgresDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: postgres
+              instance: postgres-exporter:9187
+            exp_annotations:
+              summary: "PostgreSQL injoignable"
+              description: "L'exporteur ne répond plus : la base est probablement tombée."
+
+  - interval: 15s
+    input_series:
+      - series: 'up{job="postgres", instance="postgres-exporter:9187"}'
+        values: '1x10'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: PostgresDown
+        exp_alerts: []
+
+  # --- PublicEndpointDown (for: 2m) ---
+  - interval: 15s
+    input_series:
+      - series: 'probe_success{job="blackbox-public", instance="https://griote-project.org"}'
+        values: '0x14'
+      - series: 'probe_success{job="blackbox-public", instance="https://api.griote-project.org/api/categories"}'
+        values: '1x14'
+    alert_rule_test:
+      - eval_time: 1m30s
+        alertname: PublicEndpointDown
+        exp_alerts: []
+      - eval_time: 2m30s
+        alertname: PublicEndpointDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: blackbox-public
+              instance: https://griote-project.org
+            exp_annotations:
+              summary: "Endpoint public inaccessible"
+              description: "https://griote-project.org ne répond plus en 2xx depuis l'extérieur."

@@ -22,6 +22,7 @@ jobs:
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
+      monitoring: ${{ steps.filter.outputs.monitoring }}
 
     steps:
       - uses: actions/checkout@v7
@@ -35,6 +36,9 @@ jobs:
               - '.github/workflows/ci.yml'
             frontend:
               - 'frontend/**'
+              - '.github/workflows/ci.yml'
+            monitoring:
+              - 'monitoring/**'
               - '.github/workflows/ci.yml'
 
   backend:
@@ -134,3 +138,154 @@ jobs:
           push: false
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,scope=frontend,mode=max
+
+  monitoring:
+    name: Monitoring checks
+    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.monitoring == 'true'
+
+    # Keep these tags aligned with docker-compose.prod.yml.
+    env:
+      PROMETHEUS_IMAGE: prom/prometheus:v2.55.1
+      LOKI_IMAGE: grafana/loki:2.9.10
+      PROMTAIL_IMAGE: grafana/promtail:2.9.10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Validate Prometheus config and alert rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint promtool \
+            -v "$PWD/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro" \
+            -v "$PWD/monitoring/prometheus-rules.yml:/etc/prometheus/rules.yml:ro" \
+            "$PROMETHEUS_IMAGE" check config /etc/prometheus/prometheus.yml
+          docker run --rm --entrypoint promtool \
+            -v "$PWD/monitoring/prometheus-rules.yml:/etc/prometheus/rules.yml:ro" \
+            "$PROMETHEUS_IMAGE" check rules /etc/prometheus/rules.yml
+
+      - name: Run Prometheus alert rule unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          test_files=(monitoring/tests/*.yml)
+          if [[ ${#test_files[@]} -eq 0 ]]; then
+            echo "::error::No alert rule test files found under monitoring/tests/."
+            exit 1
+          fi
+          container_args=()
+          for file in "${test_files[@]}"; do
+            container_args+=("/etc/prometheus/tests/$(basename "$file")")
+          done
+          docker run --rm --entrypoint promtool \
+            -v "$PWD/monitoring:/etc/prometheus:ro" \
+            "$PROMETHEUS_IMAGE" test rules "${container_args[@]}"
+
+      - name: Validate Grafana dashboards
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, json, sys
+
+          files = sorted(glob.glob("monitoring/grafana/dashboards/*.json"))
+          if not files:
+              print("ERROR: no dashboard JSON files found under monitoring/grafana/dashboards/", file=sys.stderr)
+              sys.exit(1)
+
+          seen_uids = {}
+          errors = []
+
+          def valid_grid_pos(gp):
+              return (
+                  isinstance(gp, dict)
+                  and all(type(gp.get(k)) is int for k in ("x", "y", "w", "h"))
+                  and gp["x"] >= 0
+                  and gp["y"] >= 0
+                  and gp["w"] > 0
+                  and gp["h"] > 0
+              )
+
+          for path in files:
+              file_errors = []
+              try:
+                  with open(path, encoding="utf-8") as fh:
+                      data = json.load(fh)
+              except Exception as exc:
+                  errors.append(f"{path}: invalid JSON ({exc})")
+                  continue
+
+              if not isinstance(data, dict):
+                  errors.append(f"{path}: top-level JSON value must be an object")
+                  continue
+
+              uid = data.get("uid")
+              title = data.get("title")
+
+              if not isinstance(uid, str) or not uid.strip():
+                  file_errors.append(f"{path}: missing or empty string 'uid'")
+              elif uid in seen_uids:
+                  file_errors.append(f"{path}: duplicate uid '{uid}' (already used in {seen_uids[uid]})")
+              else:
+                  seen_uids[uid] = path
+
+              if not isinstance(title, str) or not title.strip():
+                  file_errors.append(f"{path}: missing or empty string 'title'")
+
+              panels = data.get("panels")
+              if panels is not None:
+                  if not isinstance(panels, list):
+                      file_errors.append(f"{path}: 'panels' must be a list")
+                  else:
+                      positioned = []
+                      for panel in panels:
+                          if not isinstance(panel, dict) or "gridPos" not in panel:
+                              continue
+                          gp = panel["gridPos"]
+                          if not valid_grid_pos(gp):
+                              file_errors.append(f"{path}: invalid gridPos on panel {panel.get('id')}: {gp!r}")
+                          else:
+                              positioned.append(panel)
+                      for i, a in enumerate(positioned):
+                          ga = a["gridPos"]
+                          for b in positioned[i + 1:]:
+                              gb = b["gridPos"]
+                              if (
+                                  ga["x"] < gb["x"] + gb["w"]
+                                  and ga["x"] + ga["w"] > gb["x"]
+                                  and ga["y"] < gb["y"] + gb["h"]
+                                  and ga["y"] + ga["h"] > gb["y"]
+                              ):
+                                  file_errors.append(
+                                      f"{path}: overlapping gridPos between panel {a.get('id')} and {b.get('id')}"
+                                  )
+
+              if file_errors:
+                  errors.extend(file_errors)
+              else:
+                  print(f"OK: {path} (uid={uid!r}, title={title!r})")
+
+          if errors:
+              for err in errors:
+                  print(f"ERROR: {err}", file=sys.stderr)
+              sys.exit(1)
+          PY
+
+      - name: Validate Loki config
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$PWD/monitoring/loki.yml:/etc/loki/local-config.yaml:ro" \
+            "$LOKI_IMAGE" -verify-config -config.file=/etc/loki/local-config.yaml
+
+      - name: Validate Promtail config
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$PWD/monitoring/promtail.yml:/etc/promtail/config.yml:ro" \
+            "$PROMTAIL_IMAGE" -check-syntax -config.file=/etc/promtail/config.yml

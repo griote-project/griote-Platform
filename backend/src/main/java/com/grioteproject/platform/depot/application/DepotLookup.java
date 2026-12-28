@@ -36,8 +36,8 @@ final class DepotLookup {
 
     /**
      * For a change to what the depot contains. An admin may always correct it. Its author may while it is
-     * theirs to finish; not while it is under review or archived; and changing a published one takes it
-     * back to review, so what readers see was always seen by the team. The caller saves the depot.
+     * theirs to finish; not while it is under review or archived; and changing a published one makes it
+     * a draft again, to be sent back to review, so what readers see was always seen by the team. The caller saves the depot.
      */
     Depot changeableBy(Viewer viewer, Long id) {
         Depot depot = editableBy(viewer, id);

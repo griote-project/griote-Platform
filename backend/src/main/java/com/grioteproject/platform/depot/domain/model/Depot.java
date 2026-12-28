@@ -42,6 +42,12 @@ public class Depot {
     @Builder.Default
     private AcademicDetails details = AcademicDetails.none();
 
+    /** Read by the depositor and the team only: it belongs to someone who never signed up. */
+    private String supervisorEmail;
+
+    /** When the depositor last declared holding the rights and the supervisor's agreement; null if never asked. */
+    private Instant rightsConfirmedAt;
+
     @Builder.Default
     private Reviewed review = Reviewed.draft();
 

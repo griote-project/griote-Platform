@@ -25,6 +25,7 @@ const APropos = lazy(() => import("@/pages/a-propos/APropos"))
 const ExecutiveBoard = lazy(() => import("@/pages/a-propos/ExecutiveBoard"))
 const Cgu = lazy(() => import("@/pages/legal/Cgu"))
 const Confidentialite = lazy(() => import("@/pages/legal/Confidentialite"))
+const Securite = lazy(() => import("@/pages/legal/Securite"))
 const MentionsLegales = lazy(() => import("@/pages/legal/MentionsLegales"))
 const NotFound = lazy(() => import("@/pages/common/NotFound"))
 
@@ -80,6 +81,7 @@ export default function PublicRoutes() {
         <Route path="/a-propos/contributeurs"     element={<Navigate to="/a-propos/bureau-executif" replace />} />
         <Route path="/cgu"                        element={<Cgu />} />
         <Route path="/confidentialite"            element={<Confidentialite />} />
+        <Route path="/securite"                   element={<Securite />} />
         <Route path="/mentions-legales"           element={<MentionsLegales />} />
         <Route path="*" element={<NotFound />} />
 

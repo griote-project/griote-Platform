@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom"
+
 import { usePageMeta } from "@/hooks/usePageMeta"
 import { useSite } from "@/lib/site/content"
 import { LegalPage, Section, TeamAddress } from "./LegalPage"
@@ -18,6 +20,10 @@ export default function Confidentialite() {
           <li>Votre compte : prénom, nom, adresse e-mail et mot de passe. Le mot de passe est chiffré : personne ne peut le lire.</li>
           <li>Votre profil, si vous le remplissez : pays, date de naissance, présentation, liens et photo.</li>
           <li>Vos mémoires : leur description, leurs fichiers, l'établissement, l'année et l'encadrement.</li>
+          <li>
+            L'adresse e-mail de votre encadreur, si vous la donnez. Prévenez cette personne : l'adresse sert seulement à vérifier son accord,
+            et elle peut nous demander de l'effacer.
+          </li>
           <li>Vos justificatifs : pièce d'identité, preuve d'inscription et preuve du travail.</li>
           <li>Vos commentaires, vos signalements et les messages que vous envoyez à un auteur.</li>
         </ul>
@@ -34,7 +40,7 @@ export default function Confidentialite() {
         <ul>
           <li>Tout le monde : la description des mémoires en ligne, et la page publique des auteurs vérifiés (nom, photo, pays, présentation, liens).</li>
           <li>Les membres connectés : le texte des mémoires en ligne.</li>
-          <li>Vous et les administrateurs seulement : vos justificatifs.</li>
+          <li>Vous et les administrateurs seulement : vos justificatifs et l'adresse de votre encadreur.</li>
           <li>
             Un auteur à qui vous écrivez reçoit votre message, votre nom et votre adresse e-mail, pour pouvoir vous répondre. La sienne ne
             vous est pas communiquée. Nous ne conservons pas le texte du message, seulement qui a écrit à qui et quand.
@@ -42,7 +48,7 @@ export default function Confidentialite() {
         </ul>
         <p>
           Nos prestataires d'hébergement et d'envoi d'e-mails traitent les données pour notre compte. Ils peuvent se trouver hors de votre
-          pays. Nous ne vendons pas vos données et il n'y a pas de publicité.
+          pays : la page <Link to="/securite">Sécurité et droits d'auteur</Link> dit où. Nous ne vendons pas vos données et il n'y a pas de publicité.
         </p>
       </Section>
 
@@ -59,7 +65,7 @@ export default function Confidentialite() {
 
       <Section title="Cookies">
         <p>
-          Un seul cookie, nécessaire pour vous garder connecté pendant 7 jours. Votre navigateur garde aussi les informations de votre
+          Un seul cookie, nécessaire pour vous garder connecté pendant 30 jours après votre dernière visite. Votre navigateur garde aussi les informations de votre
           session. Aucun cookie publicitaire ni traceur d'un autre site : c'est pourquoi aucun bandeau ne vous demande de les accepter.
         </p>
       </Section>

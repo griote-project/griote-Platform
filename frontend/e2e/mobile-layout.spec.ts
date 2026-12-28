@@ -11,6 +11,7 @@ const PAGES = [
   "/a-propos",
   "/cgu",
   "/confidentialite",
+  "/securite",
   "/mentions-legales",
   "/connexion",
   "/inscription",

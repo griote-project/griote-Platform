@@ -106,3 +106,24 @@ groups:
         annotations:
           summary: "Mémoire JVM élevée"
           description: "Le backend utilise plus de 85 % de son tas Java."
+
+  - name: griote-tls
+    interval: 15s
+    rules:
+      - alert: TlsCertificateExpiringSoon
+        expr: probe_ssl_earliest_cert_expiry{job="blackbox-public"} - time() < 14 * 86400
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Certificat TLS bientôt expiré"
+          description: "Le certificat TLS de {{ $labels.instance }} expire dans moins de 14 jours."
+
+      - alert: TlsCertificateExpiryCritical
+        expr: probe_ssl_earliest_cert_expiry{job="blackbox-public"} - time() < 3 * 86400
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Expiration imminente du certificat TLS"
+          description: "Le certificat TLS de {{ $labels.instance }} expire dans moins de 3 jours."

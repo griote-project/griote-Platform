@@ -6,7 +6,7 @@ import { useSite } from "@/lib/site/content"
 import { legalPages } from "./pages"
 
 /** The day the texts below last changed: move it with them. */
-const UPDATED = "12 décembre 2026"
+const UPDATED = "28 décembre 2026"
 
 interface LegalPageProps {
   title: string

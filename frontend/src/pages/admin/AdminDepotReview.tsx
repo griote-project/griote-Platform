@@ -281,6 +281,8 @@ export default function AdminDepotReview() {
               )}
               <Field label="Langue">{depot.language}</Field>
               {depot.kind !== "PUBLICATION" && <div className="col-span-2"><Field label="Direction de recherche">{depot.supervisor}</Field></div>}
+              {depot.supervisor_email && <div className="col-span-2"><Field label="E-mail de l'encadreur"><a href={`mailto:${depot.supervisor_email}`} className="break-all underline underline-offset-4">{depot.supervisor_email}</a></Field></div>}
+              <div className="col-span-2"><Field label="Droits et accord de l'encadreur">{depot.rights_confirmed_at ? `Certifiés le ${formatDate(depot.rights_confirmed_at)}` : 'Non demandés à l\'époque de l\'envoi, ou pas encore envoyé'}</Field></div>
               <Field label="Domaine">{depot.category?.name}</Field>
               <Field label="Documents">{depot.documents?.length ? `${depot.documents.length} (${formatSize(depot.total_size)})` : 'Aucun'}</Field>
             </dl>

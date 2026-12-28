@@ -1,0 +1,145 @@
+rule_files:
+  - ../prometheus-rules.yml
+
+evaluation_interval: 15s
+
+tests:
+  # --- HighErrorRate (for: 2m, ratio > 0.05) ---
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="griote-backend", status="500"}'
+        values: '0+1x10'
+      - series: 'http_server_requests_seconds_count{job="griote-backend", status="200"}'
+        values: '0+9x10'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: HighErrorRate
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: HighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "Taux d'erreurs 5xx élevé"
+              description: "Plus de 5 % des requêtes backend renvoient une erreur 5xx."
+
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="griote-backend", status="500"}'
+        values: '0+1x10'
+      - series: 'http_server_requests_seconds_count{job="griote-backend", status="200"}'
+        values: '0+99x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: HighErrorRate
+        exp_alerts: []
+
+  # --- UnauthorizedSpike (for: 3m, rate > 0.2 req/s = 12 req/min) ---
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="griote-backend", status="401"}'
+        values: '0+10x12'
+      - series: 'http_server_requests_seconds_count{job="griote-backend", status="403"}'
+        values: '0+5x12'
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: UnauthorizedSpike
+        exp_alerts: []
+      - eval_time: 8m30s
+        alertname: UnauthorizedSpike
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Pic de requêtes refusées"
+              description: "Beaucoup de réponses 401/403 : possible scan ou problème d'authentification."
+
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="griote-backend", status="401"}'
+        values: '0+3x10'
+      - series: 'http_server_requests_seconds_count{job="griote-backend", status="403"}'
+        values: '0+2x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: UnauthorizedSpike
+        exp_alerts: []
+
+  # --- SlowResponses (for: 3m, p95 > 2s) ---
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_bucket{job="griote-backend", le="0.5"}'
+        values: '0+5x10'
+      - series: 'http_server_requests_seconds_bucket{job="griote-backend", le="1"}'
+        values: '0+5x10'
+      - series: 'http_server_requests_seconds_bucket{job="griote-backend", le="2"}'
+        values: '0+5x10'
+      - series: 'http_server_requests_seconds_bucket{job="griote-backend", le="5"}'
+        values: '0+10x10'
+      - series: 'http_server_requests_seconds_bucket{job="griote-backend", le="+Inf"}'
+        values: '0+10x10'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: SlowResponses
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: SlowResponses
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Requêtes lentes"
+              description: "Le 95e percentile du temps de réponse dépasse 2 secondes."
+
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_bucket{job="griote-backend", le="0.5"}'
+        values: '0+96x10'
+      - series: 'http_server_requests_seconds_bucket{job="griote-backend", le="1"}'
+        values: '0+100x10'
+      - series: 'http_server_requests_seconds_bucket{job="griote-backend", le="2"}'
+        values: '0+100x10'
+      - series: 'http_server_requests_seconds_bucket{job="griote-backend", le="5"}'
+        values: '0+100x10'
+      - series: 'http_server_requests_seconds_bucket{job="griote-backend", le="+Inf"}'
+        values: '0+100x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: SlowResponses
+        exp_alerts: []
+
+  # --- HighMemoryUsage (for: 2m, heap > 0.85, ignores nonheap) ---
+  - interval: 1m
+    input_series:
+      - series: 'jvm_memory_used_bytes{job="griote-backend", area="heap"}'
+        values: '900x8'
+      - series: 'jvm_memory_max_bytes{job="griote-backend", area="heap"}'
+        values: '1000x8'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: HighMemoryUsage
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: HighMemoryUsage
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "Mémoire JVM élevée"
+              description: "Le backend utilise plus de 85 % de son tas Java."
+
+  - interval: 1m
+    input_series:
+      - series: 'jvm_memory_used_bytes{job="griote-backend", area="heap"}'
+        values: '700x8'
+      - series: 'jvm_memory_max_bytes{job="griote-backend", area="heap"}'
+        values: '1000x8'
+      - series: 'jvm_memory_used_bytes{job="griote-backend", area="nonheap"}'
+        values: '950x8'
+      - series: 'jvm_memory_max_bytes{job="griote-backend", area="nonheap"}'
+        values: '1000x8'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: HighMemoryUsage
+        exp_alerts: []

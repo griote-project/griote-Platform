@@ -5,6 +5,7 @@ import com.grioteproject.platform.depot.api.dto.DepotDetailsRequest;
 import com.grioteproject.platform.depot.api.dto.DepotResponse;
 import com.grioteproject.platform.depot.api.dto.DocumentResponse;
 import com.grioteproject.platform.depot.api.dto.ReadinessResponse;
+import com.grioteproject.platform.depot.api.dto.SubmissionRequest;
 import com.grioteproject.platform.depot.application.DepotChanges;
 import com.grioteproject.platform.depot.application.DepotDocumentService;
 import com.grioteproject.platform.depot.application.DepotDraft;
@@ -75,14 +76,16 @@ public class DepotController {
                                 @RequestParam(name = "tag_ids", required = false) String tagIds,
                                 @RequestParam(required = false) String status,
                                 @RequestParam(required = false) String kind,
+                                @RequestParam(name = "supervisor_email", required = false) String supervisorEmail,
                                 @ModelAttribute DepotDetailsRequest details,
                                 @RequestPart(name = "preview_image", required = false) MultipartFile previewImage,
                                 @RequestPart(name = "documents", required = false) List<MultipartFile> files,
                                 Authentication authentication) {
         DepotDraft draft = new DepotDraft(title, description, FormFields.id(categoryId, "category_id"),
                 FormFields.ids(tagIds), details.toDetails(), FormFields.status(status),
-                FormFields.choice(kind, DepotKind.class, "kind"));
-        return DepotResponse.of(depots.create(CurrentAccount.id(authentication), draft, Uploads.of(previewImage), uploads(files)));
+                FormFields.choice(kind, DepotKind.class, "kind"), supervisorEmail);
+        return DepotResponse.of(depots.create(CurrentAccount.id(authentication), draft, Uploads.of(previewImage), uploads(files)),
+                CurrentAccount.viewer(authentication));
     }
 
     @GetMapping
@@ -101,7 +104,8 @@ public class DepotController {
 
     @GetMapping("/{id}")
     public DepotResponse get(@PathVariable Long id, Authentication authentication) {
-        return DepotResponse.of(depots.read(CurrentAccount.viewer(authentication), id));
+        Viewer viewer = CurrentAccount.viewer(authentication);
+        return DepotResponse.of(depots.read(viewer, id), viewer);
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -110,14 +114,15 @@ public class DepotController {
                                 @RequestParam(required = false) String description,
                                 @RequestParam(name = "category_id", required = false) String categoryId,
                                 @RequestParam(name = "tag_ids", required = false) String tagIds,
+                                @RequestParam(name = "supervisor_email", required = false) String supervisorEmail,
                                 @ModelAttribute DepotDetailsRequest details,
                                 @RequestPart(name = "preview_image", required = false) MultipartFile previewImage,
                                 @RequestPart(name = "documents", required = false) List<MultipartFile> files,
                                 Authentication authentication) {
         DepotChanges changes = new DepotChanges(title, description, FormFields.id(categoryId, "category_id"),
-                FormFields.ids(tagIds), details.toDetails());
-        return DepotResponse.of(depots.update(CurrentAccount.viewer(authentication), id, changes,
-                Uploads.of(previewImage), uploads(files)));
+                FormFields.ids(tagIds), details.toDetails(), supervisorEmail);
+        Viewer viewer = CurrentAccount.viewer(authentication);
+        return DepotResponse.of(depots.update(viewer, id, changes, Uploads.of(previewImage), uploads(files)), viewer);
     }
 
     @DeleteMapping("/{id}")
@@ -133,8 +138,10 @@ public class DepotController {
     }
 
     @PatchMapping("/{id}/submit")
-    public DepotResponse submit(@PathVariable Long id, Authentication authentication) {
-        return DepotResponse.of(reviews.submit(CurrentAccount.id(authentication), id));
+    public DepotResponse submit(@PathVariable Long id, @RequestBody(required = false) SubmissionRequest declaration,
+                                Authentication authentication) {
+        return DepotResponse.of(reviews.submit(CurrentAccount.id(authentication), id,
+                declaration != null && declaration.rightsConfirmed()), CurrentAccount.viewer(authentication));
     }
 
     @PatchMapping("/{id}/approve")

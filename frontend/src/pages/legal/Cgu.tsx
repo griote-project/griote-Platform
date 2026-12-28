@@ -30,6 +30,7 @@ export default function Cgu() {
         <p>En déposant un mémoire, vous confirmez que :</p>
         <ul>
           <li>vous en êtes l'auteur ou l'autrice, et vous avez l'accord des éventuels coauteurs ;</li>
+          <li>votre encadreur est d'accord pour que vous le déposiez et qu'il soit mis en ligne ;</li>
           <li>il a été soutenu ;</li>
           <li>
             vous avez le droit de le diffuser : il ne contient pas d'informations confidentielles d'une entreprise ou d'un établissement

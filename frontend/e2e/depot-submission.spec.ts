@@ -55,6 +55,10 @@ test.describe("thesis submission", () => {
     await page.getByLabel("Année de soutenance").fill("2024")
     await expect(page.getByLabel("Langue")).toHaveValue("Français")
     await page.getByLabel("Langue").selectOption("Anglais")
+    await page.getByLabel("E-mail de l'encadreur").fill("pas une adresse")
+    await next(page)
+    await expect(page.getByText("Cette adresse e-mail n'est pas valide.")).toBeVisible()
+    await page.getByLabel("E-mail de l'encadreur").fill("prof@univ.cm")
     await expectNoHorizontalScroll(page)
     await next(page)
 
@@ -72,7 +76,16 @@ test.describe("thesis submission", () => {
     await expect(page.getByRole("heading", { name: "Tout est prêt" })).toBeVisible()
     await expect(page.getByText("Informatique quantique")).toBeVisible()
     await expect(page.getByText("Aucun pour l'instant")).toBeVisible()
-    await expect(page.getByRole("button", { name: "Envoyer pour vérification" })).toBeEnabled()
+
+    // Nothing leaves without the declaration of rights and of the supervisor's agreement.
+    const send = page.getByRole("button", { name: "Envoyer pour vérification" })
+    await send.click()
+    await expect(page.getByText("Cochez cette case pour envoyer votre travail.")).toBeInViewport()
+    await expectNoHorizontalScroll(page)
+    await page.getByRole("checkbox", { name: /l'accord de mon encadreur/ }).check()
+    await send.click()
+    await page.waitForURL(/mon-compte\?onglet=memoires/)
+    await expect(page.getByText("Détection d'intrusions par apprentissage profond")).toBeVisible()
   })
 
   test("the member chooses what to file, and a publication asks for a research unit instead of a school", async ({ page }) => {

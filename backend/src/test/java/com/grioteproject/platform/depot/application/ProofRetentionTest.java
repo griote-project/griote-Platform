@@ -19,7 +19,7 @@ class ProofRetentionTest {
 
     private Long publishedWithProofs(String title, Instant decidedAt) {
         Long id = f.ready(f.owner, title).depot().getId();
-        f.review.submit(f.owner.getId(), id);
+        f.review.submit(f.owner.getId(), id, true);
         f.review.approve(f.admin.getId(), id, DepotFixture.ALL_CHECKED);
         var depot = f.depots.stored(id);
         depot.setVerification(new Verification(f.admin.getId(), decidedAt, true, true, true));
@@ -32,7 +32,7 @@ class ProofRetentionTest {
     @DisplayName("proofs older than the retention are erased, rows and private files, and the depot itself is untouched")
     void erasesTheOldProofs() {
         Long old = f.ready(f.owner, "Ancien").depot().getId();
-        f.review.submit(f.owner.getId(), old);
+        f.review.submit(f.owner.getId(), old, true);
         f.review.approve(f.admin.getId(), old, DepotFixture.ALL_CHECKED);
         var depot = f.depots.stored(old);
         depot.setVerification(new Verification(f.admin.getId(), f.clock.instant().minus(Duration.ofDays(31)), true, true, true));
@@ -50,13 +50,13 @@ class ProofRetentionTest {
     @DisplayName("recent decisions and theses still under review keep their proofs")
     void keepsTheRecentOnes() {
         Long recent = f.ready(f.owner, "Récent").depot().getId();
-        f.review.submit(f.owner.getId(), recent);
+        f.review.submit(f.owner.getId(), recent, true);
         f.review.approve(f.admin.getId(), recent, DepotFixture.ALL_CHECKED);
         var depot = f.depots.stored(recent);
         depot.setVerification(new Verification(f.admin.getId(), f.clock.instant().minus(Duration.ofDays(5)), true, true, true));
         f.depots.save(depot);
         Long pending = f.ready(f.other, "En attente").depot().getId();
-        f.review.submit(f.other.getId(), pending);
+        f.review.submit(f.other.getId(), pending, true);
 
         int purged = retention.purgeDecidedMoreThan(30);
 

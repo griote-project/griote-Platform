@@ -36,7 +36,7 @@ class JdbcDepotStore implements DepotStore {
             id, owner_id, category_id, title, slug, description, cover_image, status, rejection_reason,
             view_count, download_count, published_at, created_at, updated_at,
             level, institution_type, institution, discipline, defense_year, language, supervisor,
-            kind, research_unit, doi, venue,
+            kind, research_unit, doi, venue, supervisor_email, rights_confirmed_at,
             reviewed_by, reviewed_at, identity_checked, proofs_checked, originality_checked""";
 
     private static final String DOCUMENT_COLUMNS = """
@@ -56,6 +56,8 @@ class JdbcDepotStore implements DepotStore {
                     row.getString("discipline"), intOrNull(row, "defense_year"), row.getString("language"),
                     row.getString("supervisor"), row.getString("research_unit"), row.getString("doi"), row.getString("venue")))
             .kind(DepotKind.valueOf(row.getString("kind")))
+            .supervisorEmail(row.getString("supervisor_email"))
+            .rightsConfirmedAt(instant(row, "rights_confirmed_at"))
             .review(new Reviewed(enumOf(row, "status", ReviewStatus.class), row.getString("rejection_reason"),
                     instant(row, "published_at")))
             .verification(new Verification(longOrNull(row, "reviewed_by"), instant(row, "reviewed_at"),
@@ -180,6 +182,8 @@ class JdbcDepotStore implements DepotStore {
         params.put("researchUnit", details.researchUnit());
         params.put("doi", details.doi());
         params.put("venue", details.venue());
+        params.put("supervisorEmail", depot.getSupervisorEmail());
+        params.put("rightsConfirmedAt", at(depot.getRightsConfirmedAt()));
         Verification verification = depot.getVerification();
         params.put("reviewedBy", verification.reviewedBy());
         params.put("reviewedAt", at(verification.reviewedAt()));
@@ -195,10 +199,10 @@ class JdbcDepotStore implements DepotStore {
                     INSERT INTO depots (owner_id, category_id, title, slug, description, cover_image, status,
                                         rejection_reason, published_at, created_at, updated_at, level,
                                         institution_type, institution, discipline, defense_year, language, supervisor,
-                                        kind, research_unit, doi, venue, reviewed_by, reviewed_at, identity_checked, proofs_checked, originality_checked)
+                                        kind, research_unit, doi, venue, supervisor_email, rights_confirmed_at, reviewed_by, reviewed_at, identity_checked, proofs_checked, originality_checked)
                     VALUES (:owner, :category, :title, :slug, :description, :cover, :status, :reason, :publishedAt,
                             :createdAt, :updatedAt, :level, :institutionType, :institution, :discipline,
-                            :defenseYear, :language, :supervisor, :kind, :researchUnit, :doi, :venue, :reviewedBy, :reviewedAt, :identityChecked, :proofsChecked,
+                            :defenseYear, :language, :supervisor, :kind, :researchUnit, :doi, :venue, :supervisorEmail, :rightsConfirmedAt, :reviewedBy, :reviewedAt, :identityChecked, :proofsChecked,
                             :originalityChecked)
                     RETURNING id""").params(params).query(Long.class).single();
         } else {
@@ -212,6 +216,7 @@ class JdbcDepotStore implements DepotStore {
                            institution_type = :institutionType, institution = :institution,
                            discipline = :discipline, defense_year = :defenseYear, language = :language,
                            supervisor = :supervisor, research_unit = :researchUnit, doi = :doi, venue = :venue,
+                           supervisor_email = :supervisorEmail, rights_confirmed_at = :rightsConfirmedAt,
                            reviewed_by = :reviewedBy, reviewed_at = :reviewedAt,
                            identity_checked = :identityChecked, proofs_checked = :proofsChecked,
                            originality_checked = :originalityChecked

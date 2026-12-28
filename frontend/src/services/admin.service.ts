@@ -69,6 +69,9 @@ export interface Depot {
   defense_year?: number | null;
   language?: string | null;
   supervisor?: string | null;
+  /** For the depositor and admins only: the API leaves both empty for anyone else. */
+  supervisor_email?: string | null;
+  rights_confirmed_at?: string | null;
   rejection_reason?: string | null;
   published_at?: string | null;
   cover_image_url?: string | null;
