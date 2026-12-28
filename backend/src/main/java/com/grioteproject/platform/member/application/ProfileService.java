@@ -20,6 +20,9 @@ public interface ProfileService {
     /** Lets readers write to this member through the platform, or stops them. */
     MemberView allowContact(Long accountId, boolean allowed);
 
+    /** Puts the address of this member on their public page, or takes it off. */
+    MemberView showEmail(Long accountId, boolean shown);
+
     /** Opens the profile of a new account from what it gave at sign-up. */
     void open(Long accountId, ProfileSeed seed);
 

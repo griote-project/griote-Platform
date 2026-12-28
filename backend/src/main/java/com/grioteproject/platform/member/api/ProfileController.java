@@ -1,6 +1,7 @@
 package com.grioteproject.platform.member.api;
 
 import com.grioteproject.platform.member.api.dto.ContactPreferenceRequest;
+import com.grioteproject.platform.member.api.dto.EmailVisibilityRequest;
 import com.grioteproject.platform.member.api.dto.MemberPictureResponse;
 import com.grioteproject.platform.member.api.dto.MemberResponse;
 import com.grioteproject.platform.member.api.dto.ProfileUpdateRequest;
@@ -47,6 +48,11 @@ public class ProfileController {
     @PutMapping("/contact-preference")
     public MemberResponse allowContact(@Valid @RequestBody ContactPreferenceRequest request, Authentication authentication) {
         return MemberResponse.of(profiles.allowContact(CurrentAccount.id(authentication), request.contactable()));
+    }
+
+    @PutMapping("/email-visibility")
+    public MemberResponse showEmail(@Valid @RequestBody EmailVisibilityRequest request, Authentication authentication) {
+        return MemberResponse.of(profiles.showEmail(CurrentAccount.id(authentication), request.emailPublic()));
     }
 
     @PostMapping(value = "/profile-picture", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
