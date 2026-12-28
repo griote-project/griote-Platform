@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 import { StatusBadge } from "@/components/brand/StatusBadge"
 import { EmptyState } from "@/components/content/EmptyState"
@@ -9,10 +8,9 @@ import { Plus } from "@/components/icons"
 import { Stagger, StaggerItem } from "@/components/motion/primitives"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { apiMessage } from "@/lib/errors"
 import { formatDate } from "@/lib/format"
 import type { Depot } from "@/services/admin.service"
-import { deleteDepot, getMyDepots, submitDepotForReview } from "@/services/depot.service"
+import { deleteDepot, getMyDepots } from "@/services/depot.service"
 
 export function MyMemoires() {
   const client = useQueryClient()
@@ -20,14 +18,6 @@ export function MyMemoires() {
   const { data: depots = [], isLoading } = useQuery({ queryKey: ["my-depots"], queryFn: getMyDepots })
   const refresh = () => client.invalidateQueries({ queryKey: ["my-depots"] })
 
-  const submit = useMutation({
-    mutationFn: (id: string) => submitDepotForReview(id),
-    onSuccess: () => {
-      toast.success("Envoyé, nous le vérifions.")
-      refresh()
-    },
-    onError: (err: unknown) => toast.error(apiMessage(err, "Il manque encore des éléments : ouvrez le mémoire pour les voir.")),
-  })
   const remove = useMutation({
     mutationFn: (id: string) => deleteDepot(id),
     onSuccess: () => {
@@ -89,8 +79,8 @@ export function MyMemoires() {
                     <Button asChild size="sm" variant="outline">
                       <Link to={`/mon-compte/depot-creation?id=${depot.depot_id}`}>Compléter</Link>
                     </Button>
-                    <Button size="sm" onClick={() => submit.mutate(depot.depot_id)} disabled={submit.isPending}>
-                      Envoyer pour vérification
+                    <Button asChild size="sm">
+                      <Link to={`/mon-compte/depot-creation?id=${depot.depot_id}&etape=envoi`}>Envoyer pour vérification</Link>
                     </Button>
                   </>
                 )}

@@ -36,9 +36,12 @@ export interface CreateDepotData extends AcademicFields {
   documents?: File[];
   status?: 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'REJECTED' | 'ARCHIVED';
   kind?: 'THESIS' | 'PUBLICATION';
+  supervisor_email?: string;
 }
 
 export interface UpdateDepotData extends AcademicFields {
+  /** Empty removes the address. */
+  supervisor_email?: string;
   title?: string;
   description?: string;
   category_id?: string;
@@ -98,6 +101,7 @@ export async function createDepot(data: CreateDepotData): Promise<Depot> {
       formData.append('documents', doc);
     });
   }
+  if (data.supervisor_email !== undefined) formData.append('supervisor_email', data.supervisor_email);
   appendAcademicFields(formData, data);
 
   const response = await api.post('/depots', formData, {
@@ -130,6 +134,7 @@ export async function updateDepot(id: string, data: UpdateDepotData): Promise<De
       formData.append('documents', doc);
     });
   }
+  if (data.supervisor_email !== undefined) formData.append('supervisor_email', data.supervisor_email);
   appendAcademicFields(formData, data);
 
   const response = await api.put(`/depots/${id}`, formData, {
@@ -154,8 +159,9 @@ export async function deleteDepotDocument(depotId: string, documentId: string): 
   await api.delete(`/depots/${depotId}/documents/${documentId}`);
 }
 
-export async function submitDepotForReview(depotId: string): Promise<Depot> {
-  const response = await api.patch(`/depots/${depotId}/submit`);
+/** The API refuses a submission whose author has not declared their rights and their supervisor's agreement. */
+export async function submitDepotForReview(depotId: string, rightsConfirmed: boolean): Promise<Depot> {
+  const response = await api.patch(`/depots/${depotId}/submit`, { rights_confirmed: rightsConfirmed });
   return response.data;
 }
 
