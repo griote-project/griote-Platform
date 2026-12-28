@@ -14,6 +14,16 @@ export async function updateProfile(data: Partial<User>): Promise<User> {
   return res.data;
 }
 
+export async function setContactable(contactable: boolean): Promise<User> {
+  const res = await api.put<User>('/users/me/contact-preference', { contactable });
+  return res.data;
+}
+
+export async function setEmailPublic(emailPublic: boolean): Promise<User> {
+  const res = await api.put<User>('/users/me/email-visibility', { email_public: emailPublic });
+  return res.data;
+}
+
 // Changer le mot de passe
 export async function changePassword(data: { oldPassword: string; newPassword: string }): Promise<{ message: string }> {
   const res = await api.post<{ message: string }>('/users/me/change-password', data);
