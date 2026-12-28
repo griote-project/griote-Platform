@@ -3,9 +3,9 @@ package com.grioteproject.platform.shared.web;
 import com.grioteproject.platform.shared.exception.BadRequestException;
 import com.grioteproject.platform.shared.publication.ReviewStatus;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,7 +61,7 @@ public final class FormFields {
                 return parts.stream().map(part -> id(String.valueOf(part), "tag_ids")).toList();
             }
             return List.of(text.split(",")).stream().map(part -> id(part, "tag_ids")).toList();
-        } catch (JsonProcessingException malformed) {
+        } catch (JacksonException malformed) {
             throw new BadRequestException("tag_ids doit être une liste d'identifiants.");
         }
     }

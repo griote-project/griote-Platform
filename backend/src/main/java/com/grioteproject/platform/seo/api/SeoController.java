@@ -4,7 +4,7 @@ import com.grioteproject.platform.seo.application.SeoCatalog;
 import com.grioteproject.platform.seo.domain.model.SeoKind;
 import com.grioteproject.platform.shared.exception.NotFoundException;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
