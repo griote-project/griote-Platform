@@ -38,12 +38,12 @@ export default function Confidentialite() {
 
       <Section title="Qui voit quoi">
         <ul>
-          <li>Tout le monde : la description des mémoires en ligne, et la page publique des auteurs vérifiés (nom, photo, pays, présentation, liens).</li>
+          <li>Tout le monde : la description des mémoires en ligne, et la page publique de ceux qui ont un travail en ligne (nom, photo, pays, présentation, liens). Votre adresse e-mail n'y figure que si vous le demandez dans votre profil.</li>
           <li>Les membres connectés : le texte des mémoires en ligne.</li>
           <li>Vous et les administrateurs seulement : vos justificatifs et l'adresse de votre encadreur.</li>
           <li>
             Un auteur à qui vous écrivez reçoit votre message, votre nom et votre adresse e-mail, pour pouvoir vous répondre. La sienne ne
-            vous est pas communiquée. Nous ne conservons pas le texte du message, seulement qui a écrit à qui et quand.
+            vous est pas communiquée, sauf s'il a choisi de la montrer. Nous ne conservons pas le texte du message, seulement qui a écrit à qui et quand.
           </li>
         </ul>
         <p>
