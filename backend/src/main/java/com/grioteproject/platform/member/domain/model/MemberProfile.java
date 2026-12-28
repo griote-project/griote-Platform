@@ -37,10 +37,12 @@ public class MemberProfile {
     /** Where the picture lives in object storage; null when there is none. */
     private String pictureKey;
 
-    /** Whether readers may write to this member through the platform; only verified authors are ever written to. */
+    /** Whether readers may write to this member through the platform; only authors are ever written to. */
     @Builder.Default
     private boolean contactable = true;
 
+    /** Whether the member chose to show their address on their public page; never the case unless they asked. */
+    private boolean emailPublic;
     @Builder.Default
     private Instant updatedAt = Instant.now();
 
