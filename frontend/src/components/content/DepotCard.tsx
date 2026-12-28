@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 import { m } from "motion/react"
 
+import { AuthorBadges } from "@/components/author/AuthorBadges"
 import { ThesisCover } from "@/components/media/ThesisCover"
 import { fullName, levelLabel } from "@/lib/format"
 import type { Depot } from "@/services/admin.service"
@@ -22,7 +23,12 @@ export function DepotCard({ depot }: DepotCardProps) {
         <ThesisCover title={depot.title} year={depot.defense_year} level={level} institution={place} seed={String(depot.category_id ?? depot.depot_id)} />
       </m.div>
       <h3 className="mt-3 line-clamp-2 text-[0.95rem] leading-snug font-semibold tracking-normal transition-colors group-hover:text-accent">{depot.title}</h3>
-      {author && <p className="mt-0.5 truncate text-sm">{author}</p>}
+      {author && (
+        <p className="mt-0.5 flex items-center gap-1 text-sm">
+          <span className="truncate">{author}</span>
+          <AuthorBadges badges={depot.owner?.badges} />
+        </p>
+      )}
       {meta && <p className="truncate text-xs text-muted-foreground">{meta}</p>}
     </Link>
   )
