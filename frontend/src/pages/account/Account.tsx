@@ -1,16 +1,19 @@
 import { useRef, useState, type ChangeEvent } from "react"
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom"
+import { useQuery } from "@tanstack/react-query"
 import { m } from "motion/react"
 import { toast } from "sonner"
 
 import { useAuth } from "@/auth/useAuth"
-import { AccountForm, AccountOverview, MyMemoires, SecurityTab } from "@/components/account"
+import { AccountForm, AccountOverview, ContactPreferences, MyMemoires, SecurityTab } from "@/components/account"
+import { AuthorBadges } from "@/components/author/AuthorBadges"
 import { SitePhoto } from "@/components/site/SitePhoto"
 import { Badge } from "@/components/ui/badge"
 import { Camera, LogOut } from "@/components/icons"
 import { usePageMeta } from "@/hooks/usePageMeta"
 import { assetUrl, initials } from "@/lib/assets"
 import { cn } from "@/lib/utils"
+import { getMyDepots } from "@/services/depot.service"
 import { getProfile, setProfilePicture } from "@/services/user.service"
 
 const tabs = [
@@ -28,6 +31,8 @@ export default function Account() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const picture = useRef<HTMLInputElement>(null)
+  const { data: depots = [] } = useQuery({ queryKey: ["my-depots"], queryFn: getMyDepots, enabled: !!user })
+  const badges = depots.filter((depot) => depot.status === "PUBLISHED").map((depot) => depot.kind ?? "THESIS")
   const [uploading, setUploading] = useState(false)
 
   if (isLoading) return null
@@ -90,8 +95,9 @@ export default function Account() {
             <input ref={picture} type="file" accept="image/*" hidden onChange={upload} />
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-2xl sm:text-3xl">
-              {user.first_name} {user.last_name}
+            <h1 className="flex items-center gap-2 text-2xl sm:text-3xl">
+              <span className="truncate">{user.first_name} {user.last_name}</span>
+              <AuthorBadges badges={badges} className="text-[0.85em]" />
             </h1>
             <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-white/70">
               <Badge variant={user.role === "USER" ? "secondary" : "gold"} className="border-0">{roleLabel[user.role]}</Badge>
@@ -123,7 +129,12 @@ export default function Account() {
       <div className="mx-auto max-w-4xl px-5 py-8 sm:px-8 sm:py-10">
         {active === "apercu" && <AccountOverview user={user} />}
         {active === "memoires" && <MyMemoires />}
-        {active === "profil" && <AccountForm user={user} onProfileUpdate={refresh} />}
+        {active === "profil" && (
+          <>
+            <AccountForm user={user} onProfileUpdate={refresh} />
+            <ContactPreferences />
+          </>
+        )}
         {active === "securite" && <SecurityTab onLogout={leave} />}
       </div>
     </>

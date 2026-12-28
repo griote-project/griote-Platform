@@ -13,7 +13,7 @@ export function AccountOverview({ user }: { user: User }) {
   const published = depots.filter((depot) => depot.status === "PUBLISHED").length
   const pending = depots.filter((depot) => depot.status === "PENDING").length
   const latest = depots[0]
-  const verified = user.role === "AUTHOR" || user.role === "ADMIN"
+  const verified = user.role === "AUTHOR" || published > 0
 
   return (
     <Stagger className="grid gap-4 md:grid-cols-2">
@@ -57,6 +57,11 @@ export function AccountOverview({ user }: { user: User }) {
           <p className="mt-1 text-sm text-muted-foreground">
             {verified ? "Votre page publique est en ligne : les lecteurs peuvent vous écrire par la plateforme." : "Votre premier mémoire accepté vous donne une page publique à votre nom."}
           </p>
+          {verified && (
+            <Link to={`/auteurs/${user.user_id}`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+              Voir ma page <ArrowRight className="size-4" />
+            </Link>
+          )}
         </div>
       </StaggerItem>
     </Stagger>
