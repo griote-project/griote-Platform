@@ -12,6 +12,7 @@ import Home from "@/pages/home"
 // page is fetched when someone goes there.
 const ExploreDepots = lazy(() => import("@/pages/depots/ExploreDepots"))
 const DepotDetail = lazy(() => import("@/pages/depots/DepotDetail"))
+const AuthorPage = lazy(() => import("@/pages/auteurs/AuthorPage"))
 const Annonces = lazy(() => import("@/pages/annonces/Annonces"))
 const AnnouncementDetail = lazy(() => import("@/pages/annonces/AnnouncementDetail"))
 const Articles = lazy(() => import("@/pages/articles/Articles"))
@@ -78,6 +79,7 @@ export default function PublicRoutes() {
 
         {/* Detail pages — public: the description of a thesis is open, its full text is for members */}
         <Route path="/depots/:id" element={<DepotDetail />} />
+        <Route path="/auteurs/:id" element={<AuthorPage />} />
         <Route path="/articles/:id" element={<ArticleDetail />} />
         <Route path="/annonces/:id" element={<AnnouncementDetail />} />
 
