@@ -95,7 +95,7 @@ export function MyMemoires() {
                   </Button>
                 )}
               </div>
-              {depot.status === "PUBLISHED" && <p className="mt-3 text-xs text-muted-foreground">Une modification repasse le mémoire en vérification.</p>}
+              {depot.status === "PUBLISHED" && <p className="mt-3 text-xs text-muted-foreground">Le modifier le retire du site : renvoyez-le ensuite pour qu'il soit vérifié et remis en ligne.</p>}
             </StaggerItem>
           )
         })}
