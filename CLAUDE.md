@@ -79,8 +79,8 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
 - **Depot**: a deposit by a member, in practice a thesis (title, category, tags, files, plus
   level, institution, defence year, language, supervisor). Master's theses in technology
   only, defended works only. It goes through review: `DRAFT` → `PENDING` → `PUBLISHED`, `REJECTED` or
-  `CHANGES_REQUESTED` (the reviewer asks to complete it), then `ARCHIVED`. A published or pending
-  one that its author changes goes back to review
+  `CHANGES_REQUESTED` (the reviewer asks to complete it), then `ARCHIVED`. A published one that
+  its author changes becomes a draft again, offline until it is sent back to review
 - **Publication**: a depot of kind `PUBLICATION`, a research paper by someone attached to a research
   unit (laboratory, centre, institute), with or without a university: research unit, year, language,
   optional venue and DOI, no level, school or proofs. Same review as a thesis. Not to be confused
