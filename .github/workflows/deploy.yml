@@ -473,6 +473,13 @@ jobs:
               alertmanager prometheus loki promtail grafana ||
               echo "WARNING: the observability stack did not start; the release is unaffected."
 
+            # Compose does not recreate a container when only a mounted file changed, so the
+            # new rules and alert routes are ignored until these two read them again.
+            docker kill -s HUP griote-prometheus ||
+              echo "WARNING: Prometheus did not reload its configuration."
+            docker restart griote-alertmanager ||
+              echo "WARNING: Alertmanager did not reload its configuration."
+
             # 6. Persist version after successful health checks.
             if grep -q '^IMAGE_TAG=' .env; then
               sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=$VERSION/" .env
