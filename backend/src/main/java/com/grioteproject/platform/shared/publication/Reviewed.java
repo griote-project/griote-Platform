@@ -63,12 +63,16 @@ public record Reviewed(ReviewStatus status, String rejectionReason, Instant publ
         return new Reviewed(ReviewStatus.CHANGES_REQUESTED, note.strip(), publishedAt);
     }
 
-    /** A published piece the author changed goes back to review, keeping the date it was first published. */
+    /**
+     * A published piece its author starts to change is theirs again: a draft, offline, until they send it back to
+     * review. Not straight to review, which would lock it after the first of several changes. Its first publication
+     * date is kept.
+     */
     public Reviewed reopen() {
         if (status != ReviewStatus.PUBLISHED) {
             throw new BadRequestException("Seul un contenu publié peut être remis en vérification.");
         }
-        return new Reviewed(ReviewStatus.PENDING, null, publishedAt);
+        return new Reviewed(ReviewStatus.DRAFT, null, publishedAt);
     }
 
     public Reviewed archive() {

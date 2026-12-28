@@ -120,13 +120,17 @@ class DepotServiceTest {
     }
 
     @Test
-    @DisplayName("an author who changes a published thesis sends it back to review, and cannot change one under review or archived")
+    @DisplayName("an author who changes a published thesis gets a draft back that stays editable until it is sent, and cannot change one under review or archived")
     void editingFollowsTheReviewState() {
         Long id = f.published(f.owner, "Publié").depot().getId();
 
         DepotView edited = f.service.update(f.viewer(f.owner), id, new DepotChanges("Titre corrigé", null, null, null, null), null, null);
 
-        assertThat(edited.depot().getReview().status()).isEqualTo(ReviewStatus.PENDING);
+        assertThat(edited.depot().getReview().status()).isEqualTo(ReviewStatus.DRAFT);
+        // The form saves at each step: the second save used to be refused.
+        f.service.update(f.viewer(f.owner), id, new DepotChanges(null, "Résumé corrigé", null, null, null), null, List.of());
+        assertThat(f.depots.stored(id).getDescription()).isEqualTo("Résumé corrigé");
+        f.review.submit(f.owner.getId(), id, true);
         assertThat(f.depots.stored(id).getReview().status()).isEqualTo(ReviewStatus.PENDING);
         assertThatThrownBy(() -> f.service.update(f.viewer(f.owner), id, new DepotChanges("Encore", null, null, null, null), null, null))
                 .isInstanceOf(BadRequestException.class).hasMessageContaining("vérification");

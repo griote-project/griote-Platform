@@ -133,18 +133,18 @@ class DepotDocumentServiceTest {
     }
 
     @Test
-    @DisplayName("adding or removing a document of a published depot takes it back to review, so readers never see an unseen change")
+    @DisplayName("adding or removing a document of a published depot makes it a draft again, so readers never see an unseen change")
     void changingAPublishedDepotReopensIt() {
         Long id = f.published(f.owner, "Publié").depot().getId();
 
         f.documents.add(f.viewer(f.owner), id, DepotFixture.pdf("annexe.pdf"));
-        assertThat(f.depots.stored(id).getReview().status()).isEqualTo(ReviewStatus.PENDING);
+        assertThat(f.depots.stored(id).getReview().status()).isEqualTo(ReviewStatus.DRAFT);
         assertThat(f.depots.stored(id).getReview().publishedAt()).isNotNull();
 
         Long second = f.published(f.owner, "Autre").depot().getId();
         Long documentId = f.depots.stored(second).getDocuments().get(0).getId();
         f.documents.remove(f.viewer(f.owner), second, documentId);
-        assertThat(f.depots.stored(second).getReview().status()).isEqualTo(ReviewStatus.PENDING);
+        assertThat(f.depots.stored(second).getReview().status()).isEqualTo(ReviewStatus.DRAFT);
     }
 
     @Test
