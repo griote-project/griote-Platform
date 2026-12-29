@@ -39,7 +39,7 @@ class JdbcDepotStore implements DepotStore {
             id, owner_id, category_id, title, slug, description, cover_image, status, rejection_reason,
             view_count, download_count, published_at, created_at, updated_at,
             level, institution_type, institution, discipline, defense_year, language, supervisor,
-            kind, research_unit, doi, venue, supervisor_email, rights_confirmed_at,
+            kind, research_unit, doi, venue, supervisor_email, rights_confirmed_at, downloadable,
             reviewed_by, reviewed_at, identity_checked, proofs_checked, originality_checked""";
 
     private static final String DOCUMENT_COLUMNS = """
@@ -61,6 +61,7 @@ class JdbcDepotStore implements DepotStore {
             .kind(DepotKind.valueOf(row.getString("kind")))
             .supervisorEmail(row.getString("supervisor_email"))
             .rightsConfirmedAt(instant(row, "rights_confirmed_at"))
+            .downloadable(row.getBoolean("downloadable"))
             .review(new Reviewed(enumOf(row, "status", ReviewStatus.class), row.getString("rejection_reason"),
                     instant(row, "published_at")))
             .verification(new Verification(longOrNull(row, "reviewed_by"), instant(row, "reviewed_at"),
@@ -95,6 +96,18 @@ class JdbcDepotStore implements DepotStore {
     public Optional<Depot> findById(Long id) {
         List<Depot> found = jdbc.sql("SELECT " + DEPOT_COLUMNS + " FROM depots WHERE id = :id").param("id", id).query(DEPOT_ROW).list();
         return found.isEmpty() ? Optional.empty() : Optional.of(withChildren(found).get(0));
+    }
+
+    @Override
+    public Optional<Depot> findBySlug(String slug) {
+        List<Depot> found = jdbc.sql("SELECT " + DEPOT_COLUMNS + " FROM depots WHERE slug = :slug").param("slug", slug).query(DEPOT_ROW).list();
+        return found.isEmpty() ? Optional.empty() : Optional.of(withChildren(found).get(0));
+    }
+
+    @Override
+    public void setDownloadable(Long depotId, boolean downloadable) {
+        jdbc.sql("UPDATE depots SET downloadable = :downloadable WHERE id = :id")
+                .param("downloadable", downloadable).param("id", depotId).update();
     }
 
     @Override
