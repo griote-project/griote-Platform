@@ -24,11 +24,11 @@ class SlugsTest {
     }
 
     @Test
-    @DisplayName("a long title is cut to 140 characters and never ends on a dash")
+    @DisplayName("a long title is cut on a word, within 80 characters")
     void cutsLongTitlesWithoutLeavingATrailingDash() {
-        String slug = Slugs.from("a".repeat(100) + " " + "b".repeat(80));
-
-        assertThat(slug).hasSize(140).doesNotEndWith("-");
+        assertThat(Slugs.from("a".repeat(60) + " " + "b".repeat(40))).isEqualTo("a".repeat(60));
+        assertThat(Slugs.from("a".repeat(80) + " b")).isEqualTo("a".repeat(80));
+        assertThat(Slugs.from("a".repeat(100))).hasSize(80);
     }
 
     @Test

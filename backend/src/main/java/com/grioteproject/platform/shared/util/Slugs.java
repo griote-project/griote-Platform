@@ -15,7 +15,7 @@ public final class Slugs {
 
     private static final Pattern NON_ALPHANUMERIC = Pattern.compile("[^a-z0-9]+");
     private static final Pattern EDGE_DASHES = Pattern.compile("(^-+)|(-+$)");
-    private static final int MAX_LENGTH = 140;
+    private static final int MAX_LENGTH = 80;
 
     private Slugs() {
     }
@@ -25,7 +25,11 @@ public final class Slugs {
         String ascii = Normalizer.normalize(text, Normalizer.Form.NFD)
                 .replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
         String dashed = NON_ALPHANUMERIC.matcher(ascii.toLowerCase(Locale.ROOT)).replaceAll("-");
-        String cut = dashed.length() > MAX_LENGTH ? dashed.substring(0, MAX_LENGTH) : dashed;
+        String cut = dashed;
+        if (dashed.length() > MAX_LENGTH) {
+            int word = dashed.lastIndexOf('-', MAX_LENGTH);
+            cut = dashed.substring(0, word > 0 ? word : MAX_LENGTH);
+        }
         // Trimmed after cutting, not before: the cut itself can land on a dash.
         return EDGE_DASHES.matcher(cut).replaceAll("");
     }
