@@ -5,6 +5,8 @@ import com.grioteproject.platform.account.application.AuthorRecognition;
 import com.grioteproject.platform.depot.application.DepotDocumentService;
 import com.grioteproject.platform.depot.application.DepotDocumentServiceImpl;
 import com.grioteproject.platform.depot.application.DepotReviewService;
+import com.grioteproject.platform.depot.application.DepotPages;
+import com.grioteproject.platform.depot.application.DepotPagesImpl;
 import com.grioteproject.platform.depot.application.DepotProofService;
 import com.grioteproject.platform.depot.application.DepotProofServiceImpl;
 import com.grioteproject.platform.depot.application.DepotReviewServiceImpl;
@@ -17,6 +19,7 @@ import com.grioteproject.platform.depot.application.PublishedWorksImpl;
 import com.grioteproject.platform.depot.domain.port.DepotEvents;
 import com.grioteproject.platform.depot.domain.port.DepotStore;
 import com.grioteproject.platform.depot.domain.port.DownloadTickets;
+import com.grioteproject.platform.depot.domain.port.PageRenderer;
 import com.grioteproject.platform.depot.domain.port.ProofStore;
 import com.grioteproject.platform.mail.domain.Mailer;
 import com.grioteproject.platform.shared.config.TransactionalServices;
@@ -64,6 +67,13 @@ public class DepotServices {
                                               DownloadTickets tickets, Clock clock) {
         return transactional.wrap(DepotDocumentService.class,
                 new DepotDocumentServiceImpl(depots, storage, events, tickets, clock));
+    }
+
+    /** No transaction around it: drawing a page takes time and must not hold a connection. */
+    @Bean
+    DepotPages depotPages(DepotDocumentService documents, PrivateStorage storage, AccountDirectory accounts,
+                          PageRenderer renderer, Clock clock) {
+        return new DepotPagesImpl(documents, storage, accounts, renderer, clock);
     }
 
     @Bean

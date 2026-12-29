@@ -26,7 +26,8 @@ ENTRYPOINT ["java", "-jar", "app.jar", "--spring.profiles.active=dev"]
 FROM eclipse-temurin:21-jre-alpine AS prod
 WORKDIR /app
 # wget is not in the alpine JRE image and the compose healthcheck needs it.
-RUN apk add --no-cache wget
+# Drawing (pages of a thesis, pictures of shared links) needs fontconfig, and the fonts PDFs do not embed.
+RUN apk add --no-cache wget fontconfig ttf-dejavu ttf-liberation
 COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar", "--spring.profiles.active=prod"]

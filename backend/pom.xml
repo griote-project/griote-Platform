@@ -61,6 +61,19 @@
 			<version>1.24.1</version>
 		</dependency>
 
+		<!-- Pictures of the pages of a PDF; the second one reads the images of scanned documents -->
+		<dependency>
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>pdfbox</artifactId>
+			<version>3.0.8</version>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>jbig2-imageio</artifactId>
+			<version>3.0.5</version>
+			<scope>runtime</scope>
+		</dependency>
+
 		<!-- MinIO: S3-compatible object storage for uploaded files -->
 		<dependency>
 			<groupId>io.minio</groupId>
