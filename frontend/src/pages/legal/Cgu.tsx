@@ -40,8 +40,8 @@ export default function Cgu() {
         </ul>
         <p>
           Vous restez propriétaire de votre travail. Vous accordez à Griote Project le droit, gratuit et non exclusif, de le conserver, de
-          montrer sa description à tous et de permettre aux membres de lire et télécharger son texte, tant qu'il reste sur la plateforme.
-          Pour le retirer, écrivez à <TeamAddress />.
+          montrer sa description à tous et de permettre aux membres de lire son texte, et de le télécharger si vous l'autorisez, tant
+          qu'il reste sur la plateforme. Pour le retirer, écrivez à <TeamAddress />.
         </p>
       </Section>
 

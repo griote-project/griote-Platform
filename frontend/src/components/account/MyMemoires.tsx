@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { toast } from "sonner"
 
 import { StatusBadge } from "@/components/brand/StatusBadge"
 import { EmptyState } from "@/components/content/EmptyState"
@@ -8,9 +9,12 @@ import { Plus } from "@/components/icons"
 import { Stagger, StaggerItem } from "@/components/motion/primitives"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
+import { Switch } from "@/components/ui/switch"
+import { apiMessage } from "@/lib/errors"
 import { formatDate } from "@/lib/format"
+import { depotPath } from "@/lib/share"
 import type { Depot } from "@/services/admin.service"
-import { deleteDepot, getMyDepots } from "@/services/depot.service"
+import { deleteDepot, getMyDepots, setDepotDownloadable } from "@/services/depot.service"
 
 export function MyMemoires() {
   const client = useQueryClient()
@@ -24,6 +28,16 @@ export function MyMemoires() {
       setToDelete(null)
       refresh()
     },
+  })
+
+  const allow = useMutation({
+    mutationFn: ({ id, downloadable }: { id: string; downloadable: boolean }) => setDepotDownloadable(id, downloadable),
+    onSuccess: (_, { downloadable }) => {
+      toast.success(downloadable ? "Le téléchargement est autorisé." : "Le téléchargement est désactivé.")
+      void client.invalidateQueries({ queryKey: ["depot"] })
+      return refresh()
+    },
+    onError: (error) => toast.error(apiMessage(error, "Votre choix n'a pas été enregistré. Réessayez.")),
   })
 
   return (
@@ -58,7 +72,7 @@ export function MyMemoires() {
             <StaggerItem key={depot.depot_id} className="rounded-2xl border border-border bg-card p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <Link to={`/depots/${depot.depot_id}`} className="text-lg leading-snug font-semibold transition-colors hover:text-primary">
+                  <Link to={depotPath(depot)} className="text-lg leading-snug font-semibold transition-colors hover:text-primary">
                     {depot.title}
                   </Link>
                   <p className="mt-1 text-sm text-muted-foreground">Modifié le {formatDate(depot.updated_at)}</p>
@@ -72,6 +86,22 @@ export function MyMemoires() {
                   {depot.rejection_reason}
                 </p>
               )}
+
+              <label className="mt-4 flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-secondary/60 p-4">
+                <span className="min-w-0">
+                  <span className="block font-medium">Autoriser le téléchargement</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {depot.downloadable === false
+                      ? "Les membres lisent en ligne, avec leur nom sur chaque page, ou vous écrivent."
+                      : "Les membres peuvent enregistrer le fichier."}
+                  </span>
+                </span>
+                <Switch
+                  checked={depot.downloadable !== false}
+                  disabled={allow.isPending}
+                  onCheckedChange={(downloadable) => allow.mutate({ id: depot.depot_id, downloadable })}
+                />
+              </label>
 
               <div className="mt-4 flex flex-wrap gap-2">
                 {editable && (
