@@ -103,6 +103,16 @@ class AnalyticsRequestFilterTest {
     }
 
     @Test
+    @DisplayName("our own uptime checks are left out, unless they fail")
+    void uptimeChecks() throws Exception {
+        MockHttpServletRequest check = request("GET", "/api/categories");
+        check.addHeader("User-Agent", "Blackbox Exporter/0.25.0");
+
+        assertThat(run(check, 200)).isEmpty();
+        assertThat(run(check, 503)).hasSize(1);
+    }
+
+    @Test
     @DisplayName("a refused sign-in records no sign-in event")
     void refusedLogin() throws Exception {
         assertThat(run(request("POST", "/api/auth/login"), 401)).extracting(AnalyticsEvent::type)

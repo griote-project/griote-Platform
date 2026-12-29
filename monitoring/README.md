@@ -39,6 +39,15 @@ Alertmanager delivers alerts on `griote-internal` only (no public port).
 - **Inhibition:** `BackendDown` suppresses `HighErrorRate`, `SlowResponses`, `ConnectionPoolSaturated`, `UnauthorizedSpike` and `HighMemoryUsage`. `PostgresDown` suppresses `ConnectionPoolSaturated`, `HighErrorRate` and `SlowResponses`.
 - **Optional Telegram channel:** to add Telegram later, add `ALERT_TELEGRAM_BOT_TOKEN` and `ALERT_TELEGRAM_CHAT_ID` to `.env` and `docker-compose.prod.yml`, extend `alertmanager-entrypoint.sh`, and add a `telegram_configs` entry on the target receiver in `monitoring/alertmanager.yml`.
 
+### Scanners
+
+Robots look for `.env`, `.git` and configuration files on every public server. Five such requests in
+fifteen minutes and the API answers `429` to that address (`ScannerFilter`) until they are fifteen minutes old. In Grafana:
+
+```logql
+{job="griote-backend"} |= "Scanner blocked"
+```
+
 ### Test or silence an alert
 
 Send a synthetic test alert from the server:

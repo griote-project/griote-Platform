@@ -4,9 +4,11 @@ import com.grioteproject.platform.account.domain.port.AttemptThrottle;
 import com.grioteproject.platform.account.infra.security.InMemoryAttemptThrottle;
 import com.grioteproject.platform.account.infra.web.ClientRateLimitFilter;
 import com.grioteproject.platform.account.infra.web.ClientRateLimitFilter.Limit;
+import com.grioteproject.platform.account.infra.web.ScannerFilter;
 
 import tools.jackson.databind.ObjectMapper;
 
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -35,5 +37,14 @@ class ThrottleConfig {
                 "/api/auth/resend-verification", mail,
                 "/api/auth/reset-password", new Limit(new InMemoryAttemptThrottle(20, hour), false)),
                 json, clock);
+    }
+
+    /** Five looks for a secret in a quarter of an hour. Before analytics (-101): a blocked flood must not fill its table. */
+    @Bean
+    FilterRegistrationBean<ScannerFilter> scannerFilter(ObjectMapper json, Clock clock) {
+        FilterRegistrationBean<ScannerFilter> registration = new FilterRegistrationBean<>(
+                new ScannerFilter(new InMemoryAttemptThrottle(5, Duration.ofMinutes(15)), json, clock));
+        registration.setOrder(-102);
+        return registration;
     }
 }

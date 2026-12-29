@@ -124,6 +124,10 @@ services:
       - "traefik.http.routers.griote-api.rule=Host(`api-griote.lescracks.com`) || Host(`api.griote-project.org`)"
       - "traefik.http.routers.griote-api.entrypoints=websecure"
       - "traefik.http.routers.griote-api.tls.certresolver=le"
+      # Per address, and wide: a campus or a mobile network shares one between many members.
+      - "traefik.http.routers.griote-api.middlewares=griote-api-ratelimit"
+      - "traefik.http.middlewares.griote-api-ratelimit.ratelimit.average=30"
+      - "traefik.http.middlewares.griote-api-ratelimit.ratelimit.burst=150"
       - "traefik.http.services.griote-api.loadbalancer.server.port=3000"
     networks:
       - griote-internal
