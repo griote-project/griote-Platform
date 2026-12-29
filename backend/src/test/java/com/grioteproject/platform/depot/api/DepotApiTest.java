@@ -146,6 +146,15 @@ class DepotApiTest {
     }
 
     @Test
+    @DisplayName("a work is found by the words of its address as by its id")
+    void readsBySlug() throws Exception {
+        when(depots.readBySlug(any(), eq("titre"))).thenReturn(view(AcademicDetails.none()));
+
+        mvc.perform(get("/api/depots/titre")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.depot_id").value(5)).andExpect(jsonPath("$.downloadable").value(true));
+    }
+
+    @Test
     @DisplayName("the supervisor's address and the rights declaration are for the owner and admins, never for a visitor, another member or a list")
     void supervisorAddressIsNotPublic() throws Exception {
         DepotView stored = view(AcademicDetails.none());

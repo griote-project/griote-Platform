@@ -21,6 +21,11 @@ final class DepotLookup {
         return depots.findById(id).orElseThrow(() -> new NotFoundException("Dépôt", "id", id));
     }
 
+    Depot visibleTo(Viewer viewer, String slug) {
+        return depots.findBySlug(slug).filter(depot -> viewer.canSee(depot.getOwnerId(), depot.getReview()))
+                .orElseThrow(() -> new NotFoundException("Dépôt", "adresse", slug));
+    }
+
     /** What an outsider may not see does not exist for them: not found, never forbidden. */
     Depot visibleTo(Viewer viewer, Long id) {
         Depot depot = required(id);
