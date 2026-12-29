@@ -17,7 +17,7 @@ final class SeoDocuments {
 
     private static final String NAME = "Griote Project";
     private static final String TAGLINE = "Valorisons la recherche tech africaine : mémoires de master en technologies, blog et annonces.";
-    private static final String DEFAULT_IMAGE = "/og-image.jpg";
+    private static final String DEFAULT_IMAGE = "/apercu-site.jpg";
 
     /** Pages worth indexing that no content owns; the account, sign-in and back-office pages are left out. */
     private static final List<String> STATIC_PATHS = List.of("/", "/depots", "/articles", "/annonces", "/a-propos",
@@ -99,6 +99,12 @@ final class SeoDocuments {
         tag(html, "property", "og:title", title);
         tag(html, "property", "og:description", description);
         tag(html, "property", "og:image", image);
+        if (page.imagePath() != null && page.imagePath().startsWith(SeoPage.DRAWN)) {
+            // Without its size, a network shows the first shared link before it has measured the picture: small, or none.
+            tag(html, "property", "og:image:type", "image/jpeg");
+            tag(html, "property", "og:image:width", "1200");
+            tag(html, "property", "og:image:height", "630");
+        }
         tag(html, "property", "og:image:alt", page.title());
         if (page.published() != null) tag(html, "property", "article:published_time", page.published().toString());
         if (page.modified() != null) tag(html, "property", "article:modified_time", page.modified().toString());

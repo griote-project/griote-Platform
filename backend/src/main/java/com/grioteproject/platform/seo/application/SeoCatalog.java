@@ -11,6 +11,6 @@ public interface SeoCatalog {
     /** Every published thesis, article and announcement, the most recently changed first. */
     List<SeoPage> listPages();
 
-    /** A published page, or nothing: a draft, a rejected work or an unknown id looks the same. */
-    Optional<SeoPage> findPage(SeoKind kind, Long id);
+    /** A published page, or nothing: a draft, a rejected work or an unknown id or slug looks the same. */
+    Optional<SeoPage> findPage(SeoKind kind, String ref);
 }

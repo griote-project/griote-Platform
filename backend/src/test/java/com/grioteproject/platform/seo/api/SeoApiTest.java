@@ -1,6 +1,7 @@
 package com.grioteproject.platform.seo.api;
 
 import com.grioteproject.platform.seo.application.SeoCatalog;
+import com.grioteproject.platform.seo.application.SharePreviews;
 import com.grioteproject.platform.seo.domain.model.SeoKind;
 import com.grioteproject.platform.seo.domain.model.SeoPage;
 import com.grioteproject.platform.shared.exception.GlobalExceptionHandler;
@@ -39,6 +40,8 @@ class SeoApiTest {
     private MockMvc mvc;
     @MockitoBean
     private SeoCatalog catalog;
+    @MockitoBean
+    private SharePreviews previews;
 
     private static SeoPage thesis(String title) {
         return new SeoPage(SeoKind.DEPOT, 5L, title, "Un mémoire sur la cybersécurité.", "/api/files/covers/5.webp",
@@ -86,7 +89,7 @@ class SeoApiTest {
     @Test
     @DisplayName("a published page gets its own title, description, image, canonical address and structured data")
     void snapshot() throws Exception {
-        when(catalog.findPage(SeoKind.DEPOT, 5L)).thenReturn(Optional.of(thesis("Détection d'intrusions")));
+        when(catalog.findPage(SeoKind.DEPOT, "5")).thenReturn(Optional.of(thesis("Détection d'intrusions")));
 
         mvc.perform(get("/api/seo/depots/5"))
                 .andExpect(status().isOk())
@@ -101,7 +104,7 @@ class SeoApiTest {
     @Test
     @DisplayName("a title cannot close the page's own markup")
     void escapesTheTitle() throws Exception {
-        when(catalog.findPage(SeoKind.DEPOT, 5L)).thenReturn(Optional.of(thesis("</script><script>alert(1)</script>\"><img src=x>")));
+        when(catalog.findPage(SeoKind.DEPOT, "5")).thenReturn(Optional.of(thesis("</script><script>alert(1)</script>\"><img src=x>")));
 
         mvc.perform(get("/api/seo/depots/5"))
                 .andExpect(status().isOk())
@@ -112,9 +115,20 @@ class SeoApiTest {
     @Test
     @DisplayName("an unpublished, unknown or misspelt page is a 404")
     void unknown() throws Exception {
-        when(catalog.findPage(SeoKind.DEPOT, 6L)).thenReturn(Optional.empty());
+        when(catalog.findPage(SeoKind.DEPOT, "6")).thenReturn(Optional.empty());
 
         mvc.perform(get("/api/seo/depots/6")).andExpect(status().isNotFound());
         mvc.perform(get("/api/seo/comptes/1")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("the picture of a shared link is public and kept a day; an unknown page has none")
+    void image() throws Exception {
+        when(previews.findImage(SeoKind.DEPOT, "5")).thenReturn(Optional.of(new byte[]{1, 2}));
+
+        mvc.perform(get("/api/seo/depots/5/image")).andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "image/jpeg"))
+                .andExpect(header().string("Cache-Control", containsString("max-age=86400")));
+        mvc.perform(get("/api/seo/depots/6/image")).andExpect(status().isNotFound());
     }
 }
