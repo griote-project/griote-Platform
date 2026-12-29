@@ -5,6 +5,7 @@ import com.grioteproject.platform.depot.api.dto.DepotDetailsRequest;
 import com.grioteproject.platform.depot.api.dto.DepotResponse;
 import com.grioteproject.platform.depot.api.dto.DocumentResponse;
 import com.grioteproject.platform.depot.api.dto.DownloadTicketResponse;
+import com.grioteproject.platform.depot.api.dto.DownloadableRequest;
 import com.grioteproject.platform.depot.api.dto.ReadinessResponse;
 import com.grioteproject.platform.depot.api.dto.SubmissionRequest;
 import com.grioteproject.platform.depot.application.DepotChanges;
@@ -55,6 +56,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/depots")
 public class DepotController {
@@ -103,10 +106,18 @@ public class DepotController {
         return depots.list(viewer, filter).stream().map(DepotResponse::of).toList();
     }
 
-    @GetMapping("/{id}")
-    public DepotResponse get(@PathVariable Long id, Authentication authentication) {
+    /** By the words of its address, or by its id: links shared before addresses had words keep working. */
+    @GetMapping("/{ref}")
+    public DepotResponse get(@PathVariable String ref, Authentication authentication) {
         Viewer viewer = CurrentAccount.viewer(authentication);
-        return DepotResponse.of(depots.read(viewer, id), viewer);
+        boolean id = ref.matches("[0-9]{1,18}");
+        return DepotResponse.of(id ? depots.read(viewer, Long.valueOf(ref)) : depots.readBySlug(viewer, ref), viewer);
+    }
+
+    @PatchMapping("/{id}/downloadable")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void allowDownloads(@PathVariable Long id, @Valid @RequestBody DownloadableRequest choice, Authentication authentication) {
+        documents.allowDownloads(CurrentAccount.viewer(authentication), id, choice.downloadable());
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

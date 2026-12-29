@@ -118,11 +118,19 @@ public class DepotServiceImpl implements DepotService {
 
     @Override
     public DepotView read(Viewer viewer, Long id) {
-        Depot depot = lookup.visibleTo(viewer, id);
+        return opened(viewer, lookup.visibleTo(viewer, id));
+    }
+
+    @Override
+    public DepotView readBySlug(Viewer viewer, String slug) {
+        return opened(viewer, lookup.visibleTo(viewer, slug));
+    }
+
+    private DepotView opened(Viewer viewer, Depot depot) {
         if (depot.isPublished() && !viewer.isOwner(depot.getOwnerId())) {
-            depots.incrementViews(id);
+            depots.incrementViews(depot.getId());
             depot.setViewCount(depot.getViewCount() + 1);
-            events.viewed(new DepotViewed(id, viewer.accountId()));
+            events.viewed(new DepotViewed(depot.getId(), viewer.accountId()));
         }
         return views.of(depot);
     }

@@ -12,7 +12,7 @@ test.describe("downloading a thesis", () => {
     await page.getByLabel("Adresse e-mail").fill("membre@exemple.org")
     await page.locator('input[autocomplete="current-password"]').fill(PASSWORD)
     await page.getByRole("button", { name: /Se connecter/ }).click()
-    await expect(page).toHaveURL(/\/depots\/1\/lire$/)
+    await expect(page).toHaveURL(/\/depots\/[a-z][a-z0-9-]+\/lire$/)
     await page.getByRole("link", { name: "Revenir à la présentation" }).click()
 
     const download = page.waitForEvent("download")
@@ -20,6 +20,6 @@ test.describe("downloading a thesis", () => {
     const file = await download
     expect(file.suggestedFilename()).toBe("memoire.pdf")
     expect(await file.failure()).toBeNull()
-    await expect(page).toHaveURL(/\/depots\/1$/)
+    await expect(page).toHaveURL(/\/depots\/[a-z][a-z0-9-]+$/)
   })
 })

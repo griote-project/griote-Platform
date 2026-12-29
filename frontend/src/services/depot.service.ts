@@ -69,6 +69,7 @@ export async function getPublicDepots(): Promise<Depot[]> {
   return response.data;
 }
 
+/** By the words of its address or by its number. */
 export async function getDepotById(id: string): Promise<Depot> {
   const response = await api.get(`/depots/${id}`);
   return response.data;
@@ -204,6 +205,23 @@ export async function downloadDepotDocument(depotId: string, documentId: string)
 /** A document or a proof read from memory, to show it in the page instead of saving it. */
 export async function fetchDepotDocument(depotId: string, documentId: string): Promise<Blob> {
   const response = await api.get(`/depots/${depotId}/documents/${documentId}/content`, { responseType: 'blob' });
+  return response.data;
+}
+
+/** The author's choice, applied at once: a published work stays online. */
+export async function setDepotDownloadable(depotId: string, downloadable: boolean): Promise<void> {
+  await api.patch(`/depots/${depotId}/downloadable`, { downloadable });
+}
+
+/** How many pages a protected document has, and the height over the width of the first. */
+export async function getDepotPages(depotId: string, documentId: string): Promise<{ count: number; ratio: number }> {
+  const response = await api.get(`/depots/${depotId}/documents/${documentId}/pages`);
+  return response.data;
+}
+
+/** One page of a protected document, as a picture that carries the reader's name. */
+export async function fetchDepotPage(depotId: string, documentId: string, page: number): Promise<Blob> {
+  const response = await api.get(`/depots/${depotId}/documents/${documentId}/pages/${page}`, { responseType: 'blob' });
   return response.data;
 }
 

@@ -49,6 +49,16 @@ public class InMemoryDepotStore implements DepotStore {
     }
 
     @Override
+    public Optional<Depot> findBySlug(String slug) {
+        return depots.values().stream().filter(depot -> slug.equals(depot.getSlug())).findFirst().map(this::copy);
+    }
+
+    @Override
+    public void setDownloadable(Long depotId, boolean downloadable) {
+        depots.get(depotId).setDownloadable(downloadable);
+    }
+
+    @Override
     public List<Depot> search(DepotSearch search) {
         return depots.values().stream()
                 .filter(depot -> search.everything() || depot.getReview().status() == ReviewStatus.PUBLISHED
@@ -79,7 +89,11 @@ public class InMemoryDepotStore implements DepotStore {
     public Depot save(Depot depot) {
         Depot row = depot.toBuilder().documents(new ArrayList<>()).tagIds(new ArrayList<>(depot.getTagIds())).build();
         if (row.getId() == null) row.setId(depotIds.incrementAndGet());
-        else row.setSlug(depots.get(row.getId()).getSlug());
+        else {
+            // Neither is written by an update, as in the database.
+            row.setSlug(depots.get(row.getId()).getSlug());
+            row.setDownloadable(depots.get(row.getId()).isDownloadable());
+        }
         depots.put(row.getId(), row);
         return copy(row);
     }

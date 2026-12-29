@@ -16,6 +16,9 @@ public interface DepotStore {
     /** With its tag ids and its documents. */
     Optional<Depot> findById(Long id);
 
+    /** The same, by the words of its address. */
+    Optional<Depot> findBySlug(String slug);
+
     /** Newest first, each with its tag ids and documents: three queries whatever the number of depots. */
     List<Depot> search(DepotSearch search);
 
@@ -26,6 +29,9 @@ public interface DepotStore {
 
     /** Inserts a depot without an id, updates one with an id, and replaces its tags. Documents are not touched. */
     Depot save(Depot depot);
+
+    /** Only this choice: it is no change to the work, so neither its review nor its date moves. */
+    void setDownloadable(Long depotId, boolean downloadable);
 
     /** Removes the depot; its documents and tag links go with it. */
     void delete(Long id);

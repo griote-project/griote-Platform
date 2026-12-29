@@ -95,6 +95,21 @@ class JdbcDepotStoreIT extends PostgresIT {
     }
 
     @Test
+    @DisplayName("a depot is found by its slug, and forbidding downloads changes nothing else, nor is undone by a save")
+    void slugAndDownloads() {
+        Depot thesis = depot(account("slug@example.com"), "Un memoire", ReviewStatus.PUBLISHED);
+        assertThat(depots.findBySlug("un-memoire").orElseThrow().isDownloadable()).isTrue();
+        assertThat(depots.findBySlug("inconnu")).isEmpty();
+
+        depots.setDownloadable(thesis.getId(), false);
+        depots.save(thesis);
+
+        Depot read = depots.findBySlug("un-memoire").orElseThrow();
+        assertThat(read.isDownloadable()).isFalse();
+        assertThat(read.isPublished()).isTrue();
+    }
+
+    @Test
     @DisplayName("the published kinds of several people come together; a draft counts for nothing")
     void publishedKinds() {
         Long both = account("both@example.com");

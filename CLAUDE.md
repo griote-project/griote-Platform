@@ -98,6 +98,11 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
   page (`/depots/{id}/lire`, the `content` route, not counted) or saved from a ticketed link (counted as
   a download). The oldest PDF is the work itself, the later ones are its annexes. The description of a
   thesis is public, its full text is not
+- **Downloadable**: the author's choice, per depot (`downloadable`, true by default). When it is false
+  the API refuses the file to everyone but the owner and admins, and serves the pages one by one as
+  pictures marked with the reader's name (`…/documents/{id}/pages/{page}`); readers write to the author
+- **Address of a depot**: `/depots/{slug}`, the words of its title. A number still works and redirects.
+  Its share picture is drawn for it (`/apercu/depots/{id}.jpg`), never the one of the site
 - **Verified author**: the role `AUTHOR`, given when a member's first thesis is accepted. A verified
   author, and anyone with a work online, has a public page (`/auteurs/{id}`, `/api/authors/{id}`) and
   can be written to through the platform, unless they turn it off. Their address is on that page only

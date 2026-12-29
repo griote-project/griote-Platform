@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react"
 import type { PDFDocumentProxy } from "pdfjs-dist"
 
+import { useNear } from "@/hooks/useNear"
+
 /** Phones refuse to draw a canvas much larger than this. */
 const MAX_PIXELS = 12_000_000
 
@@ -14,22 +16,9 @@ interface PdfPageProps {
 
 /** One page, drawn when the reader comes near it and released once far: a long thesis stays light on a phone. */
 export function PdfPage({ pdf, number, width, ratio: guess }: PdfPageProps) {
-  const holder = useRef<HTMLDivElement>(null)
+  const { holder, near } = useNear()
   const canvas = useRef<HTMLCanvasElement>(null)
-  const [near, setNear] = useState(false)
   const [ratio, setRatio] = useState(guess)
-
-  useEffect(() => {
-    const element = holder.current
-    if (!element) return
-    const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), {
-      // The margin only applies to the element that scrolls, not to the window around it.
-      root: element.closest("[data-scroller]"),
-      rootMargin: "1000px 0px",
-    })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
 
   useEffect(() => {
     const target = canvas.current

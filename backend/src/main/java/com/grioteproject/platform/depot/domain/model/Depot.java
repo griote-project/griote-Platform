@@ -48,6 +48,10 @@ public class Depot {
     /** When the depositor last declared holding the rights and the supervisor's agreement; null if never asked. */
     private Instant rightsConfirmedAt;
 
+    /** Whether readers may save the files; if not, they read the pages on the site. The author's choice, at any time. */
+    @Builder.Default
+    private boolean downloadable = true;
+
     @Builder.Default
     private Reviewed review = Reviewed.draft();
 

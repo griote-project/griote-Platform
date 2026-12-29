@@ -46,7 +46,7 @@ class SeoCatalogTest {
             Instant.EPOCH, Instant.EPOCH);
 
     private void published() {
-        Depot depot = Depot.builder().id(5L).title("Détection d'intrusions par apprentissage").description("<p>Un mémoire sur la cybersécurité.</p>")
+        Depot depot = Depot.builder().id(5L).slug("detection-d-intrusions").title("Détection d'intrusions par apprentissage").description("<p>Un mémoire sur la cybersécurité.</p>")
                 .updatedAt(Instant.parse("2026-12-01T00:00:00Z")).build();
         Article article = Article.builder().id(7L).title("Publier sa recherche").content("<p>Pourquoi et comment.</p>")
                 .updatedAt(Instant.parse("2026-12-10T00:00:00Z")).build();
@@ -65,7 +65,7 @@ class SeoCatalogTest {
 
         List<SeoPage> pages = catalog.listPages();
 
-        assertThat(pages).extracting(SeoPage::path).containsExactly("/articles/7", "/annonces/9", "/depots/5");
+        assertThat(pages).extracting(SeoPage::path).containsExactly("/articles/7", "/annonces/9", "/depots/detection-d-intrusions");
         assertThat(pages.get(2).description()).isEqualTo("Un mémoire sur la cybersécurité.");
         assertThat(pages.get(2).author()).isEqualTo("Awa Diop");
         assertThat(pages.get(2).section()).isEqualTo("Cybersécurité");
@@ -78,9 +78,10 @@ class SeoCatalogTest {
     void findsAPage() {
         published();
 
-        assertThat(catalog.findPage(SeoKind.DEPOT, 5L)).isPresent();
-        assertThat(catalog.findPage(SeoKind.DEPOT, 7L)).isEmpty();
-        assertThat(catalog.findPage(SeoKind.ARTICLE, 7L)).isPresent();
+        assertThat(catalog.findPage(SeoKind.DEPOT, "5")).isPresent();
+        assertThat(catalog.findPage(SeoKind.DEPOT, "detection-d-intrusions")).isPresent();
+        assertThat(catalog.findPage(SeoKind.DEPOT, "7")).isEmpty();
+        assertThat(catalog.findPage(SeoKind.ARTICLE, "7")).isPresent();
     }
 
     @Test
@@ -89,11 +90,23 @@ class SeoCatalogTest {
         published();
 
         catalog.listPages();
-        catalog.findPage(SeoKind.DEPOT, 5L);
+        catalog.findPage(SeoKind.DEPOT, "5");
         verify(depots, times(1)).list(any(), any());
 
         clock.advance(Duration.ofMinutes(6));
         catalog.listPages();
         verify(depots, times(2)).list(any(), any());
+    }
+
+    @Test
+    @DisplayName("a page put online since the last reading is found within seconds: links are shared at once")
+    void findsAPageJustPublished() {
+        when(depots.list(any(), any())).thenReturn(List.of());
+        catalog.listPages();
+        published();
+
+        assertThat(catalog.findPage(SeoKind.DEPOT, "5")).isEmpty();
+        clock.advance(Duration.ofSeconds(11));
+        assertThat(catalog.findPage(SeoKind.DEPOT, "5")).isPresent();
     }
 }

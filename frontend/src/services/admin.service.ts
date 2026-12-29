@@ -73,6 +73,8 @@ export interface Depot {
   /** For the depositor and admins only: the API leaves both empty for anyone else. */
   supervisor_email?: string | null;
   rights_confirmed_at?: string | null;
+  /** False when the author only allows reading on the site; absent from older API versions (allowed). */
+  downloadable?: boolean;
   rejection_reason?: string | null;
   published_at?: string | null;
   cover_image_url?: string | null;

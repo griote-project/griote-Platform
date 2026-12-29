@@ -19,6 +19,9 @@ public interface DepotService {
     /** A depot the viewer may see, or not found. Opening a published depot counts one view. */
     DepotView read(Viewer viewer, Long id);
 
+    /** The same, by the words of its address. */
+    DepotView readBySlug(Viewer viewer, String slug);
+
     /** Visitors see what is published, authors their own work too, admins everything. */
     List<DepotView> list(Viewer viewer, DepotFilter filter);
 

@@ -171,6 +171,37 @@ class DepotDocumentServiceTest {
     }
 
     @Test
+    @DisplayName("when the author forbids downloads, a member gets no file by any route but still reads the pages; the owner and admins keep the file")
+    void forbiddenDownloads() throws Exception {
+        Long id = f.published(f.owner, "T").depot().getId();
+        Long document = f.depots.stored(id).getDocuments().get(0).getId();
+        String earlier = f.documents.issueTicket(f.viewer(f.other), id, document);
+
+        f.documents.allowDownloads(f.viewer(f.owner), id, false);
+
+        Viewer member = f.viewer(f.other);
+        assertThat(f.depots.stored(id).isPublished()).isTrue();
+        assertThatThrownBy(() -> f.documents.download(member, id, document)).isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> f.documents.open(member, id, document)).isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> f.documents.issueTicket(member, id, document)).isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> f.documents.downloadWith(earlier, id, document)).isInstanceOf(ForbiddenException.class);
+        assertThat(f.documents.requireReadable(member, id, document).getId()).isEqualTo(document);
+        f.documents.download(f.viewer(f.owner), id, document).content().close();
+        f.documents.open(f.viewer(f.admin), id, document).content().close();
+        assertThatThrownBy(() -> f.documents.allowDownloads(member, id, true)).isInstanceOf(ForbiddenException.class);
+    }
+
+    @Test
+    @DisplayName("the pages of a draft are for nobody, its owner included: they open the file itself")
+    void pagesOfADraft() {
+        Long id = f.ready(f.owner, "Brouillon").depot().getId();
+        Long document = f.depots.stored(id).getDocuments().get(0).getId();
+
+        assertThatThrownBy(() -> f.documents.requireReadable(f.viewer(f.owner), id, document)).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> f.documents.requireReadable(f.viewer(f.other), id, document)).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
     @DisplayName("the owner reading their own published thesis is not a download")
     void ownerDoesNotCount() throws Exception {
         Long id = f.published(f.owner, "T").depot().getId();
