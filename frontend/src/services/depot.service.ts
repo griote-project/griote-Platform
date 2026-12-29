@@ -203,7 +203,7 @@ export async function downloadDepotDocument(depotId: string, documentId: string)
 
 /** A document or a proof read from memory, to show it in the page instead of saving it. */
 export async function fetchDepotDocument(depotId: string, documentId: string): Promise<Blob> {
-  const response = await api.get(`/depots/${depotId}/documents/${documentId}/download`, { responseType: 'blob' });
+  const response = await api.get(`/depots/${depotId}/documents/${documentId}/content`, { responseType: 'blob' });
   return response.data;
 }
 

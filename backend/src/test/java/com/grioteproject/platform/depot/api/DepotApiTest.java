@@ -267,6 +267,22 @@ class DepotApiTest {
     }
 
     @Test
+    @DisplayName("the online reader asks for a signed-in member too, and never goes through the counted download")
+    void readingIsForMembers() throws Exception {
+        when(documents.open(any(), eq(5L), eq(9L))).thenReturn(
+                new DocumentDownload("these.pdf", "application/pdf", 3, new java.io.ByteArrayInputStream(new byte[]{1, 2, 3})));
+
+        mvc.perform(get("/api/depots/5/documents/9/content")).andExpect(status().isUnauthorized());
+        verifyNoInteractions(documents);
+
+        mvc.perform(get("/api/depots/5/documents/9/content").with(member(3)))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "private"))
+                .andExpect(content().bytes(new byte[]{1, 2, 3}));
+        verify(documents).open(new Viewer(3L, false), 5L, 9L);
+    }
+
+    @Test
     @DisplayName("a member asks for a ticket, then the browser saves the file from a plain link without a token")
     void downloadLink() throws Exception {
         when(documents.issueTicket(any(), eq(5L), eq(9L))).thenReturn("t.1");

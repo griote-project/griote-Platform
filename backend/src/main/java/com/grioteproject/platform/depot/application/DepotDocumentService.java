@@ -24,6 +24,9 @@ public interface DepotDocumentService {
      */
     DocumentDownload download(Viewer viewer, Long depotId, Long documentId);
 
+    /** The same document for the same people, shown in the page: reading online is a view, never a download. */
+    DocumentDownload open(Viewer viewer, Long depotId, Long documentId);
+
     /**
      * What a viewer who may download the document puts in a plain link, so that the browser saves the file itself:
      * a link cannot carry an access token. Good for this document only, for two minutes.

@@ -79,15 +79,22 @@ public class DepotDocumentServiceImpl implements DepotDocumentService {
 
     @Override
     public DocumentDownload download(Viewer viewer, Long depotId, Long documentId) {
-        // Not found rather than forbidden: what the viewer may not see does not exist for them.
         Depot depot = lookup.visibleTo(viewer, depotId);
-        DepotDocument document = document(depotId, documentId);
-        StorageService.StoredObject stored = storage.read(document.getStorageKey())
-                .orElseThrow(() -> new NotFoundException("Fichier", "clé", document.getStorageKey()));
+        DocumentDownload file = open(viewer, depotId, documentId);
         if (depot.isPublished() && !viewer.isOwner(depot.getOwnerId())) {
             depots.incrementDownloads(depotId, documentId);
             events.downloaded(new DocumentDownloaded(depotId, documentId));
         }
+        return file;
+    }
+
+    @Override
+    public DocumentDownload open(Viewer viewer, Long depotId, Long documentId) {
+        // Not found rather than forbidden: what the viewer may not see does not exist for them.
+        lookup.visibleTo(viewer, depotId);
+        DepotDocument document = document(depotId, documentId);
+        StorageService.StoredObject stored = storage.read(document.getStorageKey())
+                .orElseThrow(() -> new NotFoundException("Fichier", "clé", document.getStorageKey()));
         return new DocumentDownload(document.getFilename(),
                 stored.contentType() != null ? stored.contentType() : document.getFileType(), stored.size(), stored.content());
     }

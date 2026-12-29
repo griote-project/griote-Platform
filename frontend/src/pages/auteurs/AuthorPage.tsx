@@ -80,7 +80,7 @@ export default function AuthorPage() {
         {works.length > 0 && (
           <section className="min-w-0 lg:col-start-1">
             <h2 className="mb-5 text-2xl">Travaux en ligne</h2>
-            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4">
               {works.map((depot) => <DepotCard key={depot.depot_id} depot={depot} />)}
             </div>
           </section>

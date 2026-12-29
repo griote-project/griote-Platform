@@ -201,7 +201,14 @@ public class DepotController {
         return new MessageResponse("Document supprimé avec succès.");
     }
 
-    /** The full text is for signed-in members: the page reads it with its token, to show it. */
+    /** What the reader of the page shows, for signed-in members: not counted as a download. */
+    @GetMapping("/{id}/documents/{documentId}/content")
+    public void content(@PathVariable Long id, @PathVariable Long documentId, Authentication authentication,
+                        HttpServletResponse response) throws IOException {
+        send(documents.open(CurrentAccount.viewer(authentication), id, documentId), response);
+    }
+
+    /** The full text is for signed-in members. */
     @GetMapping("/{id}/documents/{documentId}/download")
     public void download(@PathVariable Long id, @PathVariable Long documentId, Authentication authentication,
                          HttpServletResponse response) throws IOException {

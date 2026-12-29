@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useCategories, useInstitutions, useTags } from "@/hooks/useContent"
 import { usePageMeta } from "@/hooks/usePageMeta"
 import { apiMessage, uploadMessage } from "@/lib/errors"
+import { splitDocuments } from "@/lib/documents"
 import { isPdf, MAX_DOCUMENT_MB, MAX_PROOF_MB, tooLarge, withPdfType } from "@/lib/files"
 import { formatSize } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -211,6 +212,7 @@ export default function DepotCreation() {
   }, [existing.data])
 
   const documents = existing.data?.documents ?? []
+  const mainDocument = splitDocuments(documents).main
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((previous) => ({ ...previous, [key]: value }))
     setErrors((previous) => ({ ...previous, [key]: undefined }))
@@ -546,6 +548,7 @@ export default function DepotCreation() {
                   <Upload className="size-8 text-primary" />
                   <span className="text-lg font-semibold">{busy ? "Envoi en cours…" : documents.length > 0 ? "Ajouter un autre fichier" : "Choisir le fichier PDF"}</span>
                   <span className="text-sm text-muted-foreground">Touchez ici, ou déposez le fichier dans ce cadre</span>
+                  <span className="text-sm text-muted-foreground">Le premier fichier est le texte complet, les suivants sont des annexes.</span>
                 </button>
                 {errors.document && <p className="text-sm text-destructive" role="alert">{errors.document}</p>}
                 <ul className="flex flex-col gap-2" aria-label="Fichiers ajoutés">
@@ -554,7 +557,7 @@ export default function DepotCreation() {
                       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-success/15 text-success"><Check className="size-5" /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{doc.filename}</span>
-                        <span className="block text-sm text-muted-foreground">Ajouté · {formatSize(doc.file_size)}</span>
+                        <span className="block text-sm text-muted-foreground">{doc === mainDocument ? (kind === "PUBLICATION" ? "Article" : "Mémoire") : "Annexe"} · {formatSize(doc.file_size)}</span>
                       </span>
                       <button
                         type="button"

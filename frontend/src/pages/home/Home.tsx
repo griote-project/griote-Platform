@@ -11,8 +11,7 @@ import { DepositStory } from "@/components/home/DepositStory"
 import { Figures } from "@/components/home/Figures"
 import { HeroBackdrop } from "@/components/home/HeroBackdrop"
 import { SearchDemo } from "@/components/home/SearchDemo"
-import { AuthorBadges } from "@/components/author/AuthorBadges"
-import { ThesisCover } from "@/components/media/ThesisCover"
+import { DepotCard } from "@/components/content/DepotCard"
 import { EASE, Magnetic, Reveal, SplitWords, Stagger, StaggerItem } from "@/components/motion/primitives"
 import { SectionFx } from "@/components/motion/SectionFx"
 import { EditBadge } from "@/components/site/editable"
@@ -21,7 +20,6 @@ import { SitePhoto } from "@/components/site/SitePhoto"
 import { Button } from "@/components/ui/button"
 import { useAnnouncements, useCategories, usePublishedArticles, usePublishedDepots } from "@/hooks/useContent"
 import { usePageMeta } from "@/hooks/usePageMeta"
-import { fullName, levelLabel } from "@/lib/format"
 import { readAccent } from "@/lib/site/accent"
 import { useSite } from "@/lib/site/content"
 import { ArticleGridSkeleton } from "@/components/skeletons/ContentSkeletons"
@@ -84,25 +82,16 @@ function Shelf() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div {...editable("home.shelf.title")}><SectionHeading title={t("home.shelf.title")} to="/depots" linkLabel="Tout voir" /></div>
       </div>
-      <div className="scrollbar-none flex snap-x gap-5 overflow-x-auto scroll-pl-5 px-5 pb-10 sm:scroll-pl-8 sm:gap-7 sm:px-8 xl:scroll-pl-[max(2rem,calc((100vw-80rem)/2+2rem))] xl:px-[max(2rem,calc((100vw-80rem)/2+2rem))]">
+      <div className="scrollbar-none flex snap-x gap-4 overflow-x-auto scroll-pl-5 px-5 pb-10 sm:scroll-pl-8 sm:gap-5 sm:px-8 xl:scroll-pl-[max(2rem,calc((100vw-80rem)/2+2rem))] xl:px-[max(2rem,calc((100vw-80rem)/2+2rem))]">
         {isLoading &&
           Array.from({ length: 5 }, (_, index) => (
-            <div key={index} className="w-44 shrink-0 sm:w-52">
+            <div key={index} className="w-[21rem] max-w-[85vw] shrink-0 sm:w-[22rem]">
               <CardSkeleton />
             </div>
           ))}
         {items.map((depot, index) => (
-          <m.div key={depot.depot_id} className="w-44 shrink-0 snap-start sm:w-52" initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -5% 0px" }} transition={{ duration: 0.8, ease: EASE, delay: index * 0.06 }}>
-            <Link to={`/depots/${depot.depot_id}`} className="group block">
-              <m.div whileHover={{ y: -10, rotate: -2 }} whileTap={{ scale: 0.97 }} transition={{ type: "spring", stiffness: 340, damping: 20 }}>
-                <ThesisCover title={depot.title} year={depot.defense_year} level={levelLabel(depot.level)} institution={depot.institution} seed={String(depot.category_id ?? depot.depot_id)} />
-              </m.div>
-              <p className="mt-4 line-clamp-2 leading-snug font-semibold transition-colors group-hover:text-accent">{depot.title}</p>
-              <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-                <span className="truncate">{fullName(depot.owner)}</span>
-                <AuthorBadges badges={depot.owner?.badges} />
-              </p>
-            </Link>
+          <m.div key={depot.depot_id} className="w-[21rem] max-w-[85vw] shrink-0 snap-start sm:w-[22rem]" initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -5% 0px" }} transition={{ duration: 0.8, ease: EASE, delay: index * 0.06 }}>
+            <DepotCard depot={depot} />
           </m.div>
         ))}
       </div>

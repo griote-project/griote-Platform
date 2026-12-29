@@ -156,6 +156,21 @@ class DepotDocumentServiceTest {
     }
 
     @Test
+    @DisplayName("reading online shows the document to whoever may download it, without counting a download")
+    void readingIsNotADownload() throws Exception {
+        Long id = f.published(f.owner, "T").depot().getId();
+        Long document = f.depots.stored(id).getDocuments().get(0).getId();
+
+        f.documents.open(f.viewer(f.other), id, document).content().close();
+
+        assertThat(f.depots.downloads(id)).isZero();
+        assertThat(f.events.downloaded).isEmpty();
+        Long draft = f.ready(f.owner, "Brouillon").depot().getId();
+        Long hidden = f.depots.stored(draft).getDocuments().get(0).getId();
+        assertThatThrownBy(() -> f.documents.open(f.viewer(f.other), draft, hidden)).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
     @DisplayName("the owner reading their own published thesis is not a download")
     void ownerDoesNotCount() throws Exception {
         Long id = f.published(f.owner, "T").depot().getId();
