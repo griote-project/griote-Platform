@@ -83,9 +83,9 @@ const pillars = [
 export const BOARD_SEATS = 8
 
 const board = [
-  { name: "Daniel Ekwel", role: "Président national", photo: "staff-daniel", email: "danielekwel4@gmail.com", linkedin: "https://www.linkedin.com/in/daniel-ekwel" },
+  { name: "Daniel Ekwel", role: "Président national", photo: "staff-daniel", email: "grioteprojectafrica@gmail.com", linkedin: "https://www.linkedin.com/in/daniel-ekwel" },
   { name: "Idriss Nango", role: "Vice-président", photo: "staff-idriss", email: "", linkedin: "https://www.linkedin.com/in/idriss-nango-706abb253" },
-  { name: "Brandon Kamga", role: "Vice-président", photo: "staff-brandon", email: "brandonkamga237@gmail.com", linkedin: "https://www.linkedin.com/in/brandon-duclerc-tamwa-kamga/" },
+  { name: "Brandon Kamga", role: "Vice-président", photo: "staff-brandon", email: "grioteprojectafrica@gmail.com", linkedin: "https://www.linkedin.com/in/brandon-duclerc-tamwa-kamga/" },
 ]
 
 const seats = Array.from({ length: BOARD_SEATS }, (_, index) => {
