@@ -155,6 +155,18 @@ class DepotApiTest {
     }
 
     @Test
+    @DisplayName("allowing or forbidding downloads asks for a signed-in member and an explicit choice")
+    void choosesDownloads() throws Exception {
+        mvc.perform(patch("/api/depots/5/downloadable").contentType("application/json").content("{\"downloadable\":false}"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(patch("/api/depots/5/downloadable").with(member(3)).contentType("application/json").content("{}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(patch("/api/depots/5/downloadable").with(member(3)).contentType("application/json").content("{\"downloadable\":false}"))
+                .andExpect(status().isNoContent());
+        verify(documents).allowDownloads(new Viewer(3L, false), 5L, false);
+    }
+
+    @Test
     @DisplayName("the supervisor's address and the rights declaration are for the owner and admins, never for a visitor, another member or a list")
     void supervisorAddressIsNotPublic() throws Exception {
         DepotView stored = view(AcademicDetails.none());

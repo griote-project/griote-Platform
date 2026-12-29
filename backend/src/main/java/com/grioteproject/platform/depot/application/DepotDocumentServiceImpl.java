@@ -91,7 +91,7 @@ public class DepotDocumentServiceImpl implements DepotDocumentService {
     @Override
     public DocumentDownload open(Viewer viewer, Long depotId, Long documentId) {
         // Not found rather than forbidden: what the viewer may not see does not exist for them.
-        lookup.visibleTo(viewer, depotId);
+        requireDownloadable(viewer, lookup.visibleTo(viewer, depotId));
         DepotDocument document = document(depotId, documentId);
         StorageService.StoredObject stored = storage.read(document.getStorageKey())
                 .orElseThrow(() -> new NotFoundException("Fichier", "clé", document.getStorageKey()));
@@ -101,7 +101,7 @@ public class DepotDocumentServiceImpl implements DepotDocumentService {
 
     @Override
     public String issueTicket(Viewer viewer, Long depotId, Long documentId) {
-        lookup.visibleTo(viewer, depotId);
+        requireDownloadable(viewer, lookup.visibleTo(viewer, depotId));
         document(depotId, documentId);
         return tickets.write(new DownloadTicket(viewer.accountId(), viewer.admin(), depotId, documentId,
                 clock.instant().plus(TICKET_LIFE)));
@@ -112,6 +112,26 @@ public class DepotDocumentServiceImpl implements DepotDocumentService {
         DownloadTicket valid = tickets.read(ticket).filter(read -> read.opens(depotId, documentId, clock.instant()))
                 .orElseThrow(() -> new ForbiddenException("Ce lien de téléchargement a expiré : revenez sur la page et recommencez."));
         return download(new Viewer(valid.accountId(), valid.admin()), depotId, documentId);
+    }
+
+    @Override
+    public void allowDownloads(Viewer viewer, Long depotId, boolean allowed) {
+        lookup.editableBy(viewer, depotId);
+        depots.setDownloadable(depotId, allowed);
+    }
+
+    @Override
+    public DepotDocument requireReadable(Viewer viewer, Long depotId, Long documentId) {
+        Depot depot = lookup.visibleTo(viewer, depotId);
+        DepotDocument document = document(depotId, documentId);
+        if (!depot.isPublished() || !"pdf".equals(document.fileExtension())) throw new NotFoundException("Document", "id", documentId);
+        return document;
+    }
+
+    private static void requireDownloadable(Viewer viewer, Depot depot) {
+        if (!depot.isDownloadable() && !viewer.canEdit(depot.getOwnerId())) {
+            throw new ForbiddenException("L'auteur n'autorise pas le téléchargement : lisez ce travail en ligne ou écrivez-lui.");
+        }
     }
 
     private DepotDocument document(Long depotId, Long documentId) {
