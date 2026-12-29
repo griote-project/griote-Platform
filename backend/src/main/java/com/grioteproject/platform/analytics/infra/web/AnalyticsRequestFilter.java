@@ -31,6 +31,7 @@ public class AnalyticsRequestFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(AnalyticsRequestFilter.class);
     private static final String BEARER = "Bearer ";
+    private static final String UPTIME_PROBE = "Blackbox Exporter/";
 
     private final AnalyticsRecorder recorder;
     private final JwtDecoder tokens;
@@ -63,8 +64,14 @@ public class AnalyticsRequestFilter extends OncePerRequestFilter {
             status = response.getStatus();
         } finally {
             long millis = (System.nanoTime() - started) / 1_000_000;
-            record(request, status, millis);
+            if (!uptimeCheck(request, status)) record(request, status, millis);
         }
+    }
+
+    /** Our own monitoring asks every few seconds: counted, it would drown the visitors. Its failures stay visible. */
+    private static boolean uptimeCheck(HttpServletRequest request, int status) {
+        String agent = request.getHeader(HttpHeaders.USER_AGENT);
+        return agent != null && agent.startsWith(UPTIME_PROBE) && status < HttpServletResponse.SC_BAD_REQUEST;
     }
 
     private void record(HttpServletRequest request, int status, long millis) {
