@@ -14,19 +14,23 @@ export function PageSkeleton() {
 }
 
 /** One card of a list of theses, as tall as the real one so that nothing jumps when it arrives. */
-export function CardSkeleton({ aspect = "aspect-[3/4]" }: { aspect?: string }) {
+export function CardSkeleton() {
   return (
-    <div className="flex flex-col gap-3">
-      <Skeleton className={`${aspect} rounded-lg`} />
-      <Skeleton className="h-4 w-4/5" />
-      <Skeleton className="h-3 w-2/5" />
+    <div className="flex h-full gap-4 rounded-2xl border border-border p-4">
+      <Skeleton className="aspect-[3/4] w-24 shrink-0 rounded-lg sm:w-28" />
+      <div className="flex flex-1 flex-col gap-3">
+        <Skeleton className="h-5 w-11/12" />
+        <Skeleton className="h-5 w-3/5" />
+        <Skeleton className="mt-1 h-4 w-1/2" />
+        <Skeleton className="h-4 w-2/3" />
+      </div>
     </div>
   )
 }
 
 export function CardGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {Array.from({ length: count }, (_, index) => (
         <CardSkeleton key={index} />
       ))}

@@ -165,7 +165,7 @@ export default function ExploreDepots({ kind = "THESIS" }: ExploreDepotsProps) {
           <p className="mb-4 text-sm text-muted-foreground">
             {isLoading ? "Chargement…" : `${results.length} résultat${results.length > 1 ? "s" : ""}`}
           </p>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {isLoading &&
               Array.from({ length: 8 }, (_, index) => <CardSkeleton key={index} />)}
             <AnimatePresence mode="popLayout" initial={false}>
