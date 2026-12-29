@@ -86,6 +86,7 @@ export {
   EmptyPage,
   HomeSimple,
   ShareIos,
+  X as XLogo,
   Telegram,
   Facebook,
   Instagram,
