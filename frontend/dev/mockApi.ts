@@ -49,6 +49,12 @@ const depotSeeds: Array<[string, number, string, string, string, string, number,
   ["Gouvernance des données dans les mutuelles de santé", 5, "MASTER", "Université Catholique d'Afrique centrale", "Systèmes d'information", "9", 2023, "Dr. Paul Nkoulou", ["7"]],
 ]
 
+/** A picture with a few words, where the API draws one. */
+function picture(width: number, height: number, lines: string[]): string {
+  const text = lines.map((line, i) => `<text x="40" y="${90 + i * 60}" font-family="sans-serif" font-size="${i ? 20 : 34}">${line.replace(/[<&]/g, " ").slice(0, 60)}</text>`).join("")
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#fff"/>${text}</svg>`
+}
+
 /** A small but valid PDF, so the reviewer's viewer has something real to open. */
 function pdf(title: string, lines: string[]): string {
   const text = [title, ...lines].map((line, i) => `BT /F1 ${i === 0 ? 20 : 12} Tf 56 ${760 - i * 26} Td (${line.normalize("NFD").replace(/[^\x20-\x7E]/g, "").replace(/[()\\]/g, "")}) Tj ET`).join("\n")
@@ -205,6 +211,7 @@ function route(method: string, path: string, query: URLSearchParams, body: Row, 
   const ok = (data: unknown): [number, unknown] => [200, data]
   const find = (list: Row[], key: string, id: string) => list.find((row) => String(row[key]) === id)
 
+  if (root === "seo" && a === "depots") return [200, picture(1200, 630, ["Aperçu", String(find(depots, "depot_id", b)?.title)])]
   if (root === "auth") {
     if (a === "login") {
       const admin = String(body.email ?? "").toLowerCase().includes("admin")
@@ -307,8 +314,15 @@ function route(method: string, path: string, query: URLSearchParams, body: Row, 
       const owner = asked === "me" ? (user?.user_id ?? "2") : asked
       return ok(depots.filter((d) => (!status || d.status === status) && (!owner || d.owner_id === owner)).map(withBadges))
     }
-    const depot = find(depots, "depot_id", a)
+    const depot = find(depots, "depot_id", a) ?? depots.find((d) => d.slug === a)
     if (!depot) return [404, { message: "Dépôt introuvable" }]
+    if (b === "downloadable") { depot.downloadable = body.downloadable; return ok({}) }
+    if (b === "documents" && seg[4] === "pages") {
+      if (!user) return [401, { message: "Connectez-vous." }]
+      return seg[5] ? [200, picture(620, 877, [`Page ${seg[5]}`, String(depot.title), `${user.first_name} ${user.last_name} · membre ${user.user_id}`])] : ok({ count: 12, ratio: 877 / 620 })
+    }
+    const outsider = depot.downloadable === false && user?.role !== "ADMIN" && user?.user_id !== depot.owner_id
+    if (outsider && ["download", "content", "file", "download-ticket"].includes(seg[4])) return [403, { message: "L'auteur n'autorise pas le téléchargement : lisez ce travail en ligne ou écrivez-lui." }]
     if (b === "readiness") {
       const missing: string[] = []
       if (!depot.documents?.length) missing.push("Ajoutez le texte intégral de votre mémoire.")
@@ -465,7 +479,7 @@ export function mockApi(): Plugin {
         res.statusCode = status
         await new Promise((resolve) => setTimeout(resolve, 120))
         if (typeof data === "string") {
-          res.setHeader("Content-Type", "application/pdf")
+          res.setHeader("Content-Type", data.startsWith("<svg") ? "image/svg+xml" : "application/pdf")
           if (url.pathname.endsWith("/file")) res.setHeader("Content-Disposition", 'attachment; filename="memoire.pdf"')
           res.end(data)
           return

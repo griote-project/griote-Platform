@@ -8,16 +8,17 @@ test.describe("reading a thesis", () => {
 
   test("a visitor finds a thesis by its reading count, signs in and lands in the reader", async ({ page }) => {
     await page.goto("/depots")
-    const card = page.getByRole("link", { name: /Architecture en microservices/ })
+    const card = page.getByRole("article").filter({ hasText: /Architecture en microservices/ })
     await expect(card).toContainText(/consultation/)
-    await card.click()
+    await card.getByRole("link").click()
+    await expect(page).toHaveURL(/\/depots\/architecture-en-microservices[a-z0-9-]*$/)
 
     await page.getByRole("link", { name: "Se connecter pour lire" }).click()
     await page.getByLabel("Adresse e-mail").fill("membre@exemple.org")
     await page.locator('input[autocomplete="current-password"]').fill(PASSWORD)
     await page.getByRole("button", { name: /Se connecter/ }).click()
 
-    await expect(page).toHaveURL(/\/depots\/2\/lire$/)
+    await expect(page).toHaveURL(/\/depots\/architecture-en-microservices[a-z0-9-]*\/lire$/)
     const first = page.getByRole("img", { name: "Page 1" })
     await expect(first).toBeVisible()
     // The page is really drawn: a canvas starts at 300 pixels, and is blank until then.
