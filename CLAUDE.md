@@ -94,8 +94,10 @@ Use `pnpm`, never `npm`. Before a commit, the checks of the area you touched mus
   it and keeps its date. The supervisor's e-mail is optional, returned to the owner and admins only
 - **Verification**: the admin's checklist (identity, enrolment, authenticity) with who decided and
   when; a depot cannot be approved until every check is ticked, and not by its own author
-- **Document**: one file of a depot, kept in the private bucket and read through the download
-  route by a signed-in member. The description of a thesis is public, its full text is not
+- **Document**: one file of a depot, kept in the private bucket, for signed-in members only: read in the
+  page (`/depots/{id}/lire`, the `content` route, not counted) or saved from a ticketed link (counted as
+  a download). The oldest PDF is the work itself, the later ones are its annexes. The description of a
+  thesis is public, its full text is not
 - **Verified author**: the role `AUTHOR`, given when a member's first thesis is accepted. A verified
   author, and anyone with a work online, has a public page (`/auteurs/{id}`, `/api/authors/{id}`) and
   can be written to through the platform, unless they turn it off. Their address is on that page only
