@@ -1,5 +1,6 @@
-import { Link, useLocation, useParams } from "react-router-dom"
-import { useQuery } from "@tanstack/react-query"
+import { useEffect } from "react"
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom"
+import { useQueryClient } from "@tanstack/react-query"
 
 import { useAuth } from "@/auth/useAuth"
 import { AuthorCard } from "@/components/author/AuthorCard"
@@ -8,15 +9,17 @@ import { Counts } from "@/components/content/Counts"
 import { DetailBand } from "@/components/content/DetailBand"
 import { EmptyState } from "@/components/content/EmptyState"
 import { ExpandableText } from "@/components/content/ExpandableText"
-import { BookOpen, Download, Lock } from "@/components/icons"
+import { BookOpen, Download, Lock, Mail } from "@/components/icons"
 import { Reveal, SplitWords } from "@/components/motion/primitives"
+import { ShareDepot } from "@/components/share/ShareDepot"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { useDepot } from "@/hooks/useDepot"
 import { useDocumentDownload } from "@/hooks/useDocumentDownload"
 import { usePageMeta } from "@/hooks/usePageMeta"
 import { canRead, splitDocuments } from "@/lib/documents"
 import { formatDate, formatSize, fullName, institutionTypeLabel, levelLabel } from "@/lib/format"
-import { getDepotById } from "@/services/depot.service"
+import { depotPath } from "@/lib/share"
 import { DetailSkeleton } from "@/components/skeletons/ContentSkeletons"
 
 interface FactProps {
@@ -42,13 +45,25 @@ export default function DepotDetail() {
   const { id = "" } = useParams()
   const { isAuthenticated } = useAuth()
   const location = useLocation()
-  const { download, busy } = useDocumentDownload(id)
-  const { data: depot, isLoading, isError } = useQuery({ queryKey: ["depot", id], queryFn: () => getDepotById(id) })
+  const navigate = useNavigate()
+  const client = useQueryClient()
+  const { depot, savable, isLoading, isError } = useDepot(id)
+  const { download, busy } = useDocumentDownload(String(depot?.depot_id ?? ""))
+
+  // A link by number still opens the work, then shows the address made of its title.
+  const path = depot && depotPath(depot)
+  const moving = !!path && path !== `/depots/${id}`
+  useEffect(() => {
+    if (!moving) return
+    client.setQueryData(["depot", path.slice("/depots/".length)], depot)
+    navigate(path, { replace: true })
+  }, [moving, path, depot, client, navigate])
 
   usePageMeta(depot ? `${depot.title} — Griote Project` : "Mémoire — Griote Project", depot?.description?.slice(0, 160))
   const publication = depot?.kind === "PUBLICATION"
 
-  if (isLoading) return <DetailSkeleton />
+  // The layout draws the page again at each address: only the final one is worth showing.
+  if (isLoading || moving) return <DetailSkeleton />
   if (isError || !depot) {
     return (
       <div className="pt-20"><EmptyState
@@ -61,7 +76,7 @@ export default function DepotDetail() {
 
   const author = fullName(depot.owner)
   const { main, annexes } = splitDocuments(depot.documents)
-  const reader = `/depots/${depot.depot_id}/lire`
+  const reader = `${depotPath(depot)}/lire`
 
   return (
     <article>
@@ -90,10 +105,19 @@ export default function DepotDetail() {
                 {canRead(main) && (
                   <Button asChild size="lg" className="w-full rounded-full"><Link to={reader}><BookOpen /> Lire en ligne</Link></Button>
                 )}
-                <Button size="lg" variant="outline" className="w-full rounded-full" onClick={() => download(main.document_id)} disabled={busy === main.document_id}>
-                  <Download /> {publication ? "Télécharger l'article" : "Télécharger le mémoire"}
-                </Button>
-                <p className="text-center text-sm text-muted-foreground">{["PDF", formatSize(main.file_size)].filter(Boolean).join(" · ")}</p>
+                {savable ? (
+                  <>
+                    <Button size="lg" variant="outline" className="w-full rounded-full" onClick={() => download(main.document_id)} disabled={busy === main.document_id}>
+                      <Download /> {publication ? "Télécharger l'article" : "Télécharger le mémoire"}
+                    </Button>
+                    <p className="text-center text-sm text-muted-foreground">{["PDF", formatSize(main.file_size)].filter(Boolean).join(" · ")}</p>
+                  </>
+                ) : (
+                  <>
+                    <Button asChild size="lg" variant="outline" className="w-full rounded-full"><Link to={`/auteurs/${depot.owner_id}`}><Mail /> Contacter l'auteur</Link></Button>
+                    <p className="text-center text-sm text-muted-foreground">L'auteur n'autorise pas le téléchargement.</p>
+                  </>
+                )}
               </>
             )}
             {main && !isAuthenticated && (
@@ -101,7 +125,8 @@ export default function DepotDetail() {
                 <Link to="/connexion" state={{ from: canRead(main) ? { pathname: reader } : location }}><Lock /> Se connecter pour lire</Link>
               </Button>
             )}
-            <Counts views={depot.view_count} downloads={depot.download_count} className="justify-center" />
+            {depot.status === "PUBLISHED" && <ShareDepot depot={depot} />}
+            <Counts views={depot.view_count} downloads={depot.download_count} readOnly={depot.downloadable === false} className="justify-center" />
           </div>
         </aside>
 
@@ -159,9 +184,12 @@ export default function DepotDetail() {
                         {canRead(doc) && (
                           <Button asChild size="icon" variant="outline" className="rounded-full"><Link to={`${reader}/${doc.document_id}`} aria-label={`Lire ${doc.filename}`}><BookOpen /></Link></Button>
                         )}
-                        <Button size="icon" variant="outline" className="rounded-full" aria-label={`Télécharger ${doc.filename}`} onClick={() => download(doc.document_id)} disabled={busy === doc.document_id}>
-                          <Download />
-                        </Button>
+                        {savable && (
+                          <Button size="icon" variant="outline" className="rounded-full" aria-label={`Télécharger ${doc.filename}`} onClick={() => download(doc.document_id)} disabled={busy === doc.document_id}>
+                            <Download />
+                          </Button>
+                        )}
+                        {!savable && !canRead(doc) && <span className="text-sm text-muted-foreground">Sur demande</span>}
                       </>
                     ) : (
                       <Lock className="size-5 text-muted-foreground" aria-label="Réservé aux membres" />
