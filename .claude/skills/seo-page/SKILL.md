@@ -9,7 +9,7 @@ description: Make a public Griote page visible to search engines. Use whenever a
 
 The site is a client-rendered SPA: a crawler that does not execute JavaScript receives the shell
 of `frontend/index.html` on every route. That file carries the title, description, Open Graph,
-canonical and JSON-LD tags that every page inherits, plus `public/og-image.jpg` (1200x630, under
+canonical and JSON-LD tags that every page inherits, plus `public/apercu-site.jpg` (2400x1260, a picture of the real home page, under
 300 KB so WhatsApp keeps it) and `public/favicon.svg`.
 
 For what the shell cannot say, the `seo` module of the backend writes, from the public lists of
