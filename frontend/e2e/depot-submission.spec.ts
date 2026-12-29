@@ -66,7 +66,7 @@ test.describe("thesis submission", () => {
     await next(page)
     await expect(page.getByText("Le texte intégral au format PDF est obligatoire.")).toBeVisible()
     await page.locator('input[type="file"][accept*="pdf"]').setInputFiles({ name: "memoire.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 test") })
-    await expect(page.getByRole("list", { name: "Fichiers ajoutés" })).toContainText("Ajouté")
+    await expect(page.getByRole("list", { name: "Fichiers ajoutés" })).toContainText("Mémoire · ")
     await expectNoHorizontalScroll(page)
     await next(page)
 
@@ -113,7 +113,7 @@ test.describe("thesis submission", () => {
     await next(page)
 
     await page.locator('input[type="file"][accept*="pdf"]').setInputFiles({ name: "papier.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 test") })
-    await expect(page.getByRole("list", { name: "Fichiers ajoutés" })).toContainText("Ajouté")
+    await expect(page.getByRole("list", { name: "Fichiers ajoutés" })).toContainText("Article · ")
     await next(page)
 
     // No proofs step for a publication: the next screen is the sending.
@@ -145,6 +145,6 @@ test.describe("thesis submission", () => {
     await expect(page.getByText("« enorme.pdf » est trop volumineux : 50 Mo au maximum.")).toBeVisible()
 
     await input.setInputFiles({ name: "memoire-sans-type.pdf", mimeType: "", buffer: Buffer.from("%PDF-1.4 test") })
-    await expect(page.getByRole("list", { name: "Fichiers ajoutés" })).toContainText("Ajouté")
+    await expect(page.getByRole("list", { name: "Fichiers ajoutés" })).toContainText("Mémoire · ")
   })
 })

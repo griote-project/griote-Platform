@@ -84,8 +84,9 @@ const depots: Row[] = depotSeeds.map(([title, owner, level, institution, discipl
   }
 })
 for (const depot of depots) {
-  const base = { depot_id: depot.depot_id, owner_id: depot.owner_id, url: "", file_type: "application/pdf", file_extension: "pdf", created_at: depot.created_at, updated_at: depot.created_at }
-  depot.documents.push(
+  const base = { depot_id: depot.depot_id, owner_id: depot.owner_id, url: "", file_type: "application/pdf", file_extension: "pdf", created_at: depot.documents[0].created_at, updated_at: depot.documents[0].created_at }
+  // Newest first, as the API gives them.
+  depot.documents.unshift(
     { ...base, document_id: `${depot.documents[0].document_id}-a`, filename: "Annexes et questionnaires.pdf", file_size: 640_000 },
     { ...base, document_id: `${depot.documents[0].document_id}-b`, filename: "Resume long.pdf", file_size: 180_000 },
   )
@@ -326,7 +327,7 @@ function route(method: string, path: string, query: URLSearchParams, body: Row, 
     if (b === "documents" && seg[4] === "download-ticket") return user ? ok({ ticket: "demo" }) : [401, { message: "Connectez-vous." }]
     if (b === "documents" && method === "POST") { depot.documents.push({ document_id: `d${Date.now()}`, depot_id: depot.depot_id, filename: "memoire.pdf", file_type: "application/pdf", file_size: 2_100_000, file_extension: "pdf", created_at: iso(0) }); return [201, depot] }
     if (b === "documents" && method === "DELETE") { depot.documents = depot.documents.filter((x: Row) => x.document_id !== seg[3]); return ok({ message: "ok" }) }
-    if (b === "documents" && (seg[4] === "download" || (seg[4] === "file" && query.get("ticket") === "demo"))) {
+    if (b === "documents" && (seg[4] === "download" || seg[4] === "content" || (seg[4] === "file" && query.get("ticket") === "demo"))) {
       const doc = depot.documents.find((x: Row) => x.document_id === seg[3])
       return [200, pdf(String(doc?.filename ?? "Document"), [String(depot.title), "", "Extrait de démonstration du document déposé.", "Introduction, problématique, méthode, résultats et conclusion."])]
     }
