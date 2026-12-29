@@ -66,6 +66,33 @@ tests:
         alertname: UnauthorizedSpike
         exp_alerts: []
 
+  # --- BlockedFlood (for: 5m, rate > 1 req/s = 60 req/min) ---
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="griote-backend", status="429"}'
+        values: '0+120x15'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: BlockedFlood
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: BlockedFlood
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Attaque en cours, bloquée"
+              description: "Plus d'une requête par seconde est bloquée (429) depuis 5 minutes. Chercher « Scanner blocked » dans les logs pour l'adresse."
+
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="griote-backend", status="429"}'
+        values: '0+20x15'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: BlockedFlood
+        exp_alerts: []
+
   # --- SlowResponses (for: 3m, p95 > 2s) ---
   - interval: 1m
     input_series:
