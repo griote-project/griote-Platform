@@ -12,6 +12,7 @@ import Home from "@/pages/home"
 // page is fetched when someone goes there.
 const ExploreDepots = lazy(() => import("@/pages/depots/ExploreDepots"))
 const DepotDetail = lazy(() => import("@/pages/depots/DepotDetail"))
+const DepotReader = lazy(() => import("@/pages/depots/DepotReader"))
 const AuthorPage = lazy(() => import("@/pages/auteurs/AuthorPage"))
 const Annonces = lazy(() => import("@/pages/annonces/Annonces"))
 const AnnouncementDetail = lazy(() => import("@/pages/annonces/AnnouncementDetail"))
@@ -64,6 +65,10 @@ export default function PublicRoutes() {
         <Route path="/reset-password" element={<NouveauMotDePasse />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
       </Route>
+
+      {/* ── Reading, full screen ── */}
+      <Route path="/depots/:id/lire" element={<DepotReader />} />
+      <Route path="/depots/:id/lire/:documentId" element={<DepotReader />} />
 
       {/* ── Public pages (with header/footer) ── */}
       <Route element={<MainLayout />}>
