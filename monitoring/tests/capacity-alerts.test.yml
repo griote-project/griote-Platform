@@ -33,6 +33,7 @@ tests:
             exp_annotations:
               summary: "Disque presque plein"
               description: "Il reste moins de 15 % d'espace sur /."
+              runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/DiskAlmostFull.md"
 
   - interval: 1m
     input_series:
@@ -65,6 +66,7 @@ tests:
             exp_annotations:
               summary: "Mémoire serveur élevée"
               description: "Le VPS utilise plus de 90 % de sa RAM."
+              runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/NodeMemoryHigh.md"
 
   - interval: 1m
     input_series:
@@ -96,6 +98,7 @@ tests:
             exp_annotations:
               summary: "Pool PostgreSQL saturé"
               description: "Des threads attendent une connexion : la base est un goulot d'étranglement."
+              runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/ConnectionPoolSaturated.md"
 
   - interval: 1m
     input_series:
@@ -128,3 +131,4 @@ tests:
             exp_annotations:
               summary: "Conteneur en boucle de redémarrage"
               description: "griote-backend a redémarré plus de 3 fois en 15 minutes."
+              runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/ContainerRestartingFrequently.md"

@@ -23,6 +23,7 @@ tests:
             exp_annotations:
               summary: "Backend injoignable"
               description: "Prometheus ne parvient plus à scraper l'API depuis plus d'une minute."
+              runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/BackendDown.md"
 
   - interval: 15s
     input_series:
@@ -61,6 +62,7 @@ tests:
             exp_annotations:
               summary: "PostgreSQL injoignable"
               description: "L'exporteur ne répond plus : la base est probablement tombée."
+              runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/PostgresDown.md"
 
   - interval: 15s
     input_series:
@@ -92,3 +94,4 @@ tests:
             exp_annotations:
               summary: "Endpoint public inaccessible"
               description: "https://griote-project.org ne répond plus en 2xx depuis l'extérieur."
+              runbook_url: "https://github.com/griote-project/griote-Platform/blob/main/monitoring/runbooks/PublicEndpointDown.md"
