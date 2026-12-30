@@ -2,6 +2,7 @@ package com.grioteproject.platform.account.application;
 
 import com.grioteproject.platform.account.domain.model.Account;
 import com.grioteproject.platform.account.domain.model.OneTimeTokens;
+import com.grioteproject.platform.account.domain.port.AccountMetrics;
 import com.grioteproject.platform.mail.domain.Mailer;
 import com.grioteproject.platform.mail.domain.VerificationEmail;
 import com.grioteproject.platform.shared.exception.BadRequestException;
@@ -24,7 +25,7 @@ class EmailVerificationServiceTest {
     private final InMemoryAccountTokenStore tokens = new InMemoryAccountTokenStore();
     private final Mailer mail = mock(Mailer.class);
     private final EmailVerificationService verification =
-            new EmailVerificationServiceImpl(accounts, tokens, new OneTimeTokens(), mail);
+            new EmailVerificationServiceImpl(accounts, tokens, new OneTimeTokens(), mail, AccountMetrics.noop());
 
     private Account member() {
         return accounts.save(Account.builder().email("awa@example.com").passwordHash("x").firstName("Awa").lastName("D").build());

@@ -3,6 +3,7 @@ package com.grioteproject.platform.account.application;
 import com.grioteproject.platform.account.domain.model.Account;
 import com.grioteproject.platform.account.domain.model.OneTimeTokens;
 import com.grioteproject.platform.account.domain.model.Role;
+import com.grioteproject.platform.account.domain.port.AccountMetrics;
 import com.grioteproject.platform.shared.exception.BadRequestException;
 import com.grioteproject.platform.shared.exception.EmailNotVerifiedException;
 import com.grioteproject.platform.shared.exception.TooManyRequestsException;
@@ -27,7 +28,7 @@ class SignInServiceTest {
     private final Instant now = Instant.parse("2026-01-01T10:00:00Z");
     private final SignInService signIn = new SignInServiceImpl(accounts, new Fakes.PlainHasher(), sessions, secrets,
             account -> "access-" + account.getId() + "-" + account.getRole(), new Fakes.TwoStrikes(), Duration.ofDays(7),
-            Clock.fixed(now, ZoneOffset.UTC));
+            Clock.fixed(now, ZoneOffset.UTC), AccountMetrics.noop());
 
     private Account member(boolean verified) {
         return accounts.save(Account.builder().email("awa@example.com").passwordHash("hashed:Passw0rd!x")
@@ -76,7 +77,7 @@ class SignInServiceTest {
         member(true);
         MutableClock clock = new MutableClock(now);
         SignInService service = new SignInServiceImpl(accounts, new Fakes.PlainHasher(), sessions, secrets,
-                account -> "access-" + account.getId(), new Fakes.TwoStrikes(), Duration.ofDays(7), clock);
+                account -> "access-" + account.getId(), new Fakes.TwoStrikes(), Duration.ofDays(7), clock, AccountMetrics.noop());
         Session first = service.login(new Credentials("awa@example.com", "Passw0rd!x"));
 
         Session second = service.refresh(first.refreshToken());
@@ -93,7 +94,7 @@ class SignInServiceTest {
         member(true);
         MutableClock clock = new MutableClock(now);
         SignInService service = new SignInServiceImpl(accounts, new Fakes.PlainHasher(), sessions, secrets,
-                account -> "access-" + account.getId(), new Fakes.TwoStrikes(), Duration.ofDays(7), clock);
+                account -> "access-" + account.getId(), new Fakes.TwoStrikes(), Duration.ofDays(7), clock, AccountMetrics.noop());
         Session first = service.login(new Credentials("awa@example.com", "Passw0rd!x"));
 
         Session a = service.refresh(first.refreshToken());
@@ -160,7 +161,8 @@ class SignInServiceTest {
         member(true);
         Session session = signIn.login(new Credentials("awa@example.com", "Passw0rd!x"));
         SignInService later = new SignInServiceImpl(accounts, new Fakes.PlainHasher(), sessions, secrets,
-                account -> "x", new Fakes.TwoStrikes(), Duration.ofDays(7), Clock.fixed(now.plus(Duration.ofDays(8)), ZoneOffset.UTC));
+                account -> "x", new Fakes.TwoStrikes(), Duration.ofDays(7), Clock.fixed(now.plus(Duration.ofDays(8)), ZoneOffset.UTC),
+                AccountMetrics.noop());
 
         assertThatThrownBy(() -> later.refresh(session.refreshToken())).isInstanceOf(UnauthenticatedException.class);
     }

@@ -1,0 +1,79 @@
+rule_files:
+  - ../prometheus-rules.yml
+
+evaluation_interval: 15s
+
+tests:
+  # --- ScheduledPublicationStalled (for: 2m, > 600s since last success) ---
+  # Series carry job="griote-backend" just as Prometheus attaches it at scrape time.
+  - interval: 1m
+    input_series:
+      - series: 'griote_job_last_success_timestamp_seconds{job="griote-backend", task="scheduled_publication"}'
+        values: '0x20'
+    alert_rule_test:
+      - eval_time: 11m
+        alertname: ScheduledPublicationStalled
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: ScheduledPublicationStalled
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: griote-backend
+              task: scheduled_publication
+            exp_annotations:
+              summary: "Publication planifiée à l'arrêt"
+              description: "Le job scheduled_publication n'a pas réussi depuis plus de 10 minutes."
+
+  - interval: 1m
+    input_series:
+      - series: 'griote_job_last_success_timestamp_seconds{job="griote-backend", task="scheduled_publication"}'
+        values: '0+60x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: ScheduledPublicationStalled
+        exp_alerts: []
+
+  # --- MailFailureRateHigh (for: 5m, > 20% over 1h and >= 5 messages) ---
+  - interval: 5m
+    input_series:
+      - series: 'griote_mail_total{job="griote-backend", outcome="sent"}'
+        values: '0+7x15'
+      - series: 'griote_mail_total{job="griote-backend", outcome="failed"}'
+        values: '0+3x15'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: MailFailureRateHigh
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: MailFailureRateHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Taux d'échec email élevé"
+              description: "Plus de 20 % des envois d'email échouent sur la dernière heure."
+
+  # Low failure rate (10%) stays quiet
+  - interval: 5m
+    input_series:
+      - series: 'griote_mail_total{job="griote-backend", outcome="sent"}'
+        values: '0+9x15'
+      - series: 'griote_mail_total{job="griote-backend", outcome="failed"}'
+        values: '0+1x15'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: MailFailureRateHigh
+        exp_alerts: []
+
+  # Low volume (1 failed out of 1 total) stays quiet
+  - interval: 1m
+    input_series:
+      - series: 'griote_mail_total{job="griote-backend", outcome="sent"}'
+        values: '0x60'
+      - series: 'griote_mail_total{job="griote-backend", outcome="failed"}'
+        values: '0 1x59'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: MailFailureRateHigh
+        exp_alerts: []

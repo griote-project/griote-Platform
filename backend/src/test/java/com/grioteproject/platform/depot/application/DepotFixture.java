@@ -15,6 +15,7 @@ import com.grioteproject.platform.depot.domain.model.DocumentUploaded;
 import com.grioteproject.platform.depot.domain.model.InstitutionType;
 import com.grioteproject.platform.depot.domain.model.ProofKind;
 import com.grioteproject.platform.depot.domain.port.DepotEvents;
+import com.grioteproject.platform.depot.domain.port.DepotMetrics;
 import com.grioteproject.platform.mail.domain.Mailer;
 import com.grioteproject.platform.shared.publication.Viewer;
 import com.grioteproject.platform.storage.domain.Upload;
@@ -51,9 +52,9 @@ final class DepotFixture {
     final InMemoryDownloadTickets tickets = new InMemoryDownloadTickets();
 
     final DepotReviewService review;
-    final DepotDocumentService documents = new DepotDocumentServiceImpl(depots, documentStorage, events, tickets, clock);
+    final DepotDocumentService documents = new DepotDocumentServiceImpl(depots, documentStorage, events, tickets, clock, DepotMetrics.noop());
     final DepotProofService proofService = new DepotProofServiceImpl(depots, proofs, privateStorage);
-    final DepotService service = new DepotServiceImpl(depots, taxonomy, directory, storage, documentStorage, events, proofService);
+    final DepotService service = new DepotServiceImpl(depots, taxonomy, directory, storage, documentStorage, events, proofService, DepotMetrics.noop());
 
     final Account owner = account("owner@example.com", Role.USER);
     final Account other = account("other@example.com", Role.USER);
@@ -64,7 +65,7 @@ final class DepotFixture {
     }
 
     DepotFixture(boolean proofsRequired) {
-        review = new DepotReviewServiceImpl(depots, taxonomy, directory, new AuthorRecognitionImpl(accounts), proofs, mail, clock, proofsRequired);
+        review = new DepotReviewServiceImpl(depots, taxonomy, directory, new AuthorRecognitionImpl(accounts), proofs, mail, clock, proofsRequired, DepotMetrics.noop());
     }
 
     Account account(String email, Role role) {

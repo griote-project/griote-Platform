@@ -6,6 +6,7 @@ import com.grioteproject.platform.depot.domain.model.DocumentDownloaded;
 import com.grioteproject.platform.depot.domain.model.DocumentUploaded;
 import com.grioteproject.platform.depot.domain.model.DownloadTicket;
 import com.grioteproject.platform.depot.domain.port.DepotEvents;
+import com.grioteproject.platform.depot.domain.port.DepotMetrics;
 import com.grioteproject.platform.depot.domain.port.DepotStore;
 import com.grioteproject.platform.depot.domain.port.DownloadTickets;
 import com.grioteproject.platform.shared.exception.BadRequestException;
@@ -27,16 +28,18 @@ public class DepotDocumentServiceImpl implements DepotDocumentService {
     private final DepotStore depots;
     private final PrivateStorage storage;
     private final DepotEvents events;
+    private final DepotMetrics metrics;
     private final DepotLookup lookup;
     private final DocumentFiles files;
     private final DownloadTickets tickets;
     private final Clock clock;
 
     public DepotDocumentServiceImpl(DepotStore depots, PrivateStorage storage, DepotEvents events,
-                                    DownloadTickets tickets, Clock clock) {
+                                    DownloadTickets tickets, Clock clock, DepotMetrics metrics) {
         this.depots = depots;
         this.storage = storage;
         this.events = events;
+        this.metrics = metrics;
         this.lookup = new DepotLookup(depots);
         this.files = new DocumentFiles(storage);
         this.tickets = tickets;
@@ -53,6 +56,7 @@ public class DepotDocumentServiceImpl implements DepotDocumentService {
             DepotDocument saved = depots.addDocument(stored);
             depots.save(depot);
             events.uploaded(new DocumentUploaded(depotId, saved.getId(), viewer.accountId()));
+            metrics.documentUploaded();
             return saved;
         } catch (RuntimeException failed) {
             files.discard(List.of(stored));
@@ -84,6 +88,7 @@ public class DepotDocumentServiceImpl implements DepotDocumentService {
         if (depot.isPublished() && !viewer.isOwner(depot.getOwnerId())) {
             depots.incrementDownloads(depotId, documentId);
             events.downloaded(new DocumentDownloaded(depotId, documentId));
+            metrics.documentDownloaded();
         }
         return file;
     }

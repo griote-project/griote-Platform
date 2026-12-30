@@ -136,3 +136,24 @@ groups:
         annotations:
           summary: "Expiration imminente du certificat TLS"
           description: "Le certificat TLS de {{ $labels.instance }} expire dans moins de 3 jours."
+
+  - name: griote-business
+    interval: 15s
+    rules:
+      - alert: ScheduledPublicationStalled
+        expr: time() - griote_job_last_success_timestamp_seconds{task="scheduled_publication"} > 600
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Publication planifiée à l'arrêt"
+          description: "Le job scheduled_publication n'a pas réussi depuis plus de 10 minutes."
+
+      - alert: MailFailureRateHigh
+        expr: sum(rate(griote_mail_total{outcome="failed"}[1h])) / sum(rate(griote_mail_total[1h])) > 0.2 and sum(increase(griote_mail_total[1h])) >= 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Taux d'échec email élevé"
+          description: "Plus de 20 % des envois d'email échouent sur la dernière heure."

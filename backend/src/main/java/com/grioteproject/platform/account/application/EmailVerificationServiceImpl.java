@@ -4,6 +4,7 @@ import com.grioteproject.platform.account.domain.model.Account;
 import com.grioteproject.platform.account.domain.model.AccountToken;
 import com.grioteproject.platform.account.domain.model.OneTimeTokens;
 import com.grioteproject.platform.account.domain.model.TokenPurpose;
+import com.grioteproject.platform.account.domain.port.AccountMetrics;
 import com.grioteproject.platform.account.domain.port.AccountStore;
 import com.grioteproject.platform.account.domain.port.AccountTokenStore;
 import com.grioteproject.platform.mail.domain.Mailer;
@@ -22,13 +23,15 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
     private final AccountTokenStore tokens;
     private final OneTimeTokens oneTimeTokens;
     private final Mailer mail;
+    private final AccountMetrics metrics;
 
     public EmailVerificationServiceImpl(AccountStore accounts, AccountTokenStore tokens,
-                                        OneTimeTokens oneTimeTokens, Mailer mail) {
+                                        OneTimeTokens oneTimeTokens, Mailer mail, AccountMetrics metrics) {
         this.accounts = accounts;
         this.tokens = tokens;
         this.oneTimeTokens = oneTimeTokens;
         this.mail = mail;
+        this.metrics = metrics;
     }
 
     @Override
@@ -55,6 +58,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
         accounts.save(account);
         verification.markUsed();
         tokens.save(verification);
+        metrics.verified();
     }
 
     @Override

@@ -2,6 +2,7 @@ package com.grioteproject.platform.mail.infra;
 
 import com.grioteproject.platform.mail.domain.PasswordResetEmail;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.AfterEach;
@@ -32,8 +33,10 @@ class SmtpMailerTest {
 
     private final JavaMailSender sender = mock(JavaMailSender.class);
     private final EmailLayout layout = new EmailLayout("https://griote.org");
+    private final SimpleMeterRegistry registry = new SimpleMeterRegistry();
     private final SmtpMailer mailer = new SmtpMailer(sender,
-            new EmailTemplates(List.of(new PasswordResetEmailTemplate(layout))), "Griote Project <contact@griote.org>", Runnable::run);
+            new EmailTemplates(List.of(new PasswordResetEmailTemplate(layout))), "Griote Project <contact@griote.org>",
+            Runnable::run, registry);
 
     @BeforeEach
     void setUp() {
@@ -91,5 +94,18 @@ class SmtpMailerTest {
         doThrow(new MailSendException("connection refused")).when(sender).send(any(MimeMessage.class));
 
         assertThatCode(() -> mailer.send(new PasswordResetEmail("awa@example.com", "token"))).doesNotThrowAnyException();
+        assertThat(registry.get("griote.mail").tag("outcome", "failed").counter().count()).isEqualTo(1.0);
+        assertThat(registry.get("griote.mail").tag("outcome", "sent").counter().count()).isZero();
+        assertThat(registry.get("griote.mail.delivery").tag("outcome", "failed").timer().count()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("a delivered email increments the sent counter and records delivery duration")
+    void recordsSentMetrics() {
+        mailer.send(new PasswordResetEmail("awa@example.com", "token"));
+
+        assertThat(registry.get("griote.mail").tag("outcome", "sent").counter().count()).isEqualTo(1.0);
+        assertThat(registry.get("griote.mail").tag("outcome", "failed").counter().count()).isZero();
+        assertThat(registry.get("griote.mail.delivery").tag("outcome", "sent").timer().count()).isEqualTo(1);
     }
 }

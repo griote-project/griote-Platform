@@ -8,6 +8,7 @@ import com.grioteproject.platform.depot.domain.model.DepotViewed;
 import com.grioteproject.platform.depot.domain.model.DocumentUploaded;
 import com.grioteproject.platform.depot.domain.model.SupervisorEmail;
 import com.grioteproject.platform.depot.domain.port.DepotEvents;
+import com.grioteproject.platform.depot.domain.port.DepotMetrics;
 import com.grioteproject.platform.depot.domain.port.DepotStore;
 import com.grioteproject.platform.shared.exception.BadRequestException;
 import com.grioteproject.platform.shared.publication.ReviewStatus;
@@ -29,17 +30,20 @@ public class DepotServiceImpl implements DepotService {
     private final TaxonomyService taxonomy;
     private final StorageService storage;
     private final DepotEvents events;
+    private final DepotMetrics metrics;
     private final DepotLookup lookup;
     private final DepotViews views;
     private final DocumentFiles files;
     private final DepotProofService proofs;
 
     public DepotServiceImpl(DepotStore depots, TaxonomyService taxonomy, AccountDirectory accounts, StorageService storage,
-                            PrivateStorage documentStorage, DepotEvents events, DepotProofService proofs) {
+                            PrivateStorage documentStorage, DepotEvents events, DepotProofService proofs,
+                            DepotMetrics metrics) {
         this.depots = depots;
         this.taxonomy = taxonomy;
         this.storage = storage;
         this.events = events;
+        this.metrics = metrics;
         this.lookup = new DepotLookup(depots);
         this.views = new DepotViews(depots, taxonomy, accounts);
         this.files = new DocumentFiles(documentStorage);
@@ -65,7 +69,10 @@ public class DepotServiceImpl implements DepotService {
                     .coverImage(coverImage).details(draft.details()).supervisorEmail(draft.supervisorEmail()).review(Reviewed.draft())
                     .tagIds(distinct(draft.tagIds())).build());
             for (Upload upload : uploads) stored.add(depots.addDocument(files.store(depot.getId(), ownerId, upload)));
-            stored.forEach(document -> events.uploaded(new DocumentUploaded(depot.getId(), document.getId(), ownerId)));
+            stored.forEach(document -> {
+                events.uploaded(new DocumentUploaded(depot.getId(), document.getId(), ownerId));
+                metrics.documentUploaded();
+            });
             return views.of(lookup.required(depot.getId()));
         } catch (RuntimeException failed) {
             // The database rolls back; the files already in storage would be orphans, so they go too.
@@ -97,7 +104,10 @@ public class DepotServiceImpl implements DepotService {
         try {
             depots.save(depot);
             for (Upload upload : uploads) stored.add(depots.addDocument(files.store(id, viewer.accountId(), upload)));
-            stored.forEach(document -> events.uploaded(new DocumentUploaded(id, document.getId(), viewer.accountId())));
+            stored.forEach(document -> {
+                events.uploaded(new DocumentUploaded(id, document.getId(), viewer.accountId()));
+                metrics.documentUploaded();
+            });
         } catch (RuntimeException failed) {
             files.discard(stored);
             if (coverImage != null && !coverImage.equals(previous)) CoverImages.discard(storage, coverImage);

@@ -19,6 +19,7 @@ import com.grioteproject.platform.account.application.SignUpServiceImpl;
 import com.grioteproject.platform.account.domain.model.OneTimeTokens;
 import com.grioteproject.platform.account.domain.port.AccessTokens;
 import com.grioteproject.platform.account.domain.port.AccountEvents;
+import com.grioteproject.platform.account.domain.port.AccountMetrics;
 import com.grioteproject.platform.account.domain.port.AccountStore;
 import com.grioteproject.platform.account.domain.port.AccountTokenStore;
 import com.grioteproject.platform.account.domain.port.AttemptThrottle;
@@ -51,23 +52,26 @@ public class AccountServices {
 
     @Bean
     EmailVerificationService emailVerificationService(AccountStore accounts, AccountTokenStore tokens,
-                                                      OneTimeTokens oneTimeTokens, Mailer mail) {
+                                                      OneTimeTokens oneTimeTokens, Mailer mail, AccountMetrics metrics) {
         return transactional.wrap(EmailVerificationService.class,
-                new EmailVerificationServiceImpl(accounts, tokens, oneTimeTokens, mail));
+                new EmailVerificationServiceImpl(accounts, tokens, oneTimeTokens, mail, metrics));
     }
 
     @Bean
     SignUpService signUpService(AccountStore accounts, PasswordHasher passwords,
-                                EmailVerificationService verification, AccountEvents events) {
-        return transactional.wrap(SignUpService.class, new SignUpServiceImpl(accounts, passwords, verification, events));
+                                EmailVerificationService verification, AccountEvents events, AccountMetrics metrics) {
+        return transactional.wrap(SignUpService.class,
+                new SignUpServiceImpl(accounts, passwords, verification, events, metrics));
     }
 
     @Bean
     SignInService signInService(AccountStore accounts, PasswordHasher passwords, RefreshTokenStore sessions,
                                 OneTimeTokens oneTimeTokens, AccessTokens accessTokens, AttemptThrottle throttle,
-                                Clock clock, @Value("${app.jwt.refresh-ttl:P30D}") Duration refreshTtl) {
+                                Clock clock, @Value("${app.jwt.refresh-ttl:P30D}") Duration refreshTtl,
+                                AccountMetrics metrics) {
         return transactional.wrap(SignInService.class,
-                new SignInServiceImpl(accounts, passwords, sessions, oneTimeTokens, accessTokens, throttle, refreshTtl, clock));
+                new SignInServiceImpl(accounts, passwords, sessions, oneTimeTokens, accessTokens, throttle, refreshTtl,
+                        clock, metrics));
     }
 
     @Bean

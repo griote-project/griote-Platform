@@ -17,6 +17,7 @@ import com.grioteproject.platform.depot.application.DepotServiceImpl;
 import com.grioteproject.platform.depot.application.PublishedWorks;
 import com.grioteproject.platform.depot.application.PublishedWorksImpl;
 import com.grioteproject.platform.depot.domain.port.DepotEvents;
+import com.grioteproject.platform.depot.domain.port.DepotMetrics;
 import com.grioteproject.platform.depot.domain.port.DepotStore;
 import com.grioteproject.platform.depot.domain.port.DownloadTickets;
 import com.grioteproject.platform.depot.domain.port.PageRenderer;
@@ -44,17 +45,18 @@ public class DepotServices {
 
     @Bean
     DepotService depotService(DepotStore depots, TaxonomyService taxonomy, AccountDirectory accounts, StorageService storage,
-                              PrivateStorage documentStorage, DepotEvents events, DepotProofService proofs) {
+                              PrivateStorage documentStorage, DepotEvents events, DepotProofService proofs,
+                              DepotMetrics metrics) {
         return transactional.wrap(DepotService.class,
-                new DepotServiceImpl(depots, taxonomy, accounts, storage, documentStorage, events, proofs));
+                new DepotServiceImpl(depots, taxonomy, accounts, storage, documentStorage, events, proofs, metrics));
     }
 
     @Bean
     DepotReviewService depotReviewService(DepotStore depots, TaxonomyService taxonomy, AccountDirectory accounts,
                                           AuthorRecognition authors, ProofStore proofs, Mailer mail, Clock clock,
-                                          @Value("${app.proofs.required}") boolean proofsRequired) {
+                                          @Value("${app.proofs.required}") boolean proofsRequired, DepotMetrics metrics) {
         return transactional.wrap(DepotReviewService.class,
-                new DepotReviewServiceImpl(depots, taxonomy, accounts, authors, proofs, mail, clock, proofsRequired));
+                new DepotReviewServiceImpl(depots, taxonomy, accounts, authors, proofs, mail, clock, proofsRequired, metrics));
     }
 
     @Bean
@@ -64,9 +66,9 @@ public class DepotServices {
 
     @Bean
     DepotDocumentService depotDocumentService(DepotStore depots, PrivateStorage storage, DepotEvents events,
-                                              DownloadTickets tickets, Clock clock) {
+                                              DownloadTickets tickets, Clock clock, DepotMetrics metrics) {
         return transactional.wrap(DepotDocumentService.class,
-                new DepotDocumentServiceImpl(depots, storage, events, tickets, clock));
+                new DepotDocumentServiceImpl(depots, storage, events, tickets, clock, metrics));
     }
 
     /** No transaction around it: drawing a page takes time and must not hold a connection. */

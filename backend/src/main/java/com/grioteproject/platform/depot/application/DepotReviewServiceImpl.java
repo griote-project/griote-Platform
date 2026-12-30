@@ -4,6 +4,7 @@ import com.grioteproject.platform.account.application.AccountDirectory;
 import com.grioteproject.platform.account.application.AuthorRecognition;
 import com.grioteproject.platform.depot.domain.model.Depot;
 import com.grioteproject.platform.depot.domain.model.Verification;
+import com.grioteproject.platform.depot.domain.port.DepotMetrics;
 import com.grioteproject.platform.depot.domain.port.DepotStore;
 import com.grioteproject.platform.depot.domain.port.ProofStore;
 import com.grioteproject.platform.mail.domain.ChangesRequestedEmail;
@@ -27,18 +28,20 @@ public class DepotReviewServiceImpl implements DepotReviewService {
     private final AuthorRecognition authors;
     private final Mailer mail;
     private final Clock clock;
+    private final DepotMetrics metrics;
     private final DepotLookup lookup;
     private final DepotViews views;
     private final ReviewReadiness readiness;
 
     public DepotReviewServiceImpl(DepotStore depots, TaxonomyService taxonomy, AccountDirectory accounts,
                                   AuthorRecognition authors, ProofStore proofs, Mailer mail, Clock clock,
-                                  boolean proofsRequired) {
+                                  boolean proofsRequired, DepotMetrics metrics) {
         this.depots = depots;
         this.accounts = accounts;
         this.authors = authors;
         this.mail = mail;
         this.clock = clock;
+        this.metrics = metrics;
         this.lookup = new DepotLookup(depots);
         this.views = new DepotViews(depots, taxonomy, accounts);
         this.readiness = new ReviewReadiness(accounts, proofs, proofsRequired);
@@ -52,7 +55,7 @@ public class DepotReviewServiceImpl implements DepotReviewService {
     @Override
     public DepotView submit(Long requesterId, Long id, boolean rightsConfirmed) {
         Depot depot = lookup.required(id);
-        return move(depot, review -> {
+        DepotView moved = move(depot, review -> {
             Reviewed submitted = review.submit(depot.getOwnerId(), requesterId);
             readiness.require(depot);
             if (!rightsConfirmed) {
@@ -62,6 +65,8 @@ public class DepotReviewServiceImpl implements DepotReviewService {
             depot.setRightsConfirmedAt(clock.instant());
             return submitted;
         });
+        metrics.submitted();
+        return moved;
     }
 
     @Override
@@ -76,6 +81,7 @@ public class DepotReviewServiceImpl implements DepotReviewService {
         depot.setVerification(new Verification(reviewerId, now, checks.identityChecked(), checks.proofsChecked(),
                 checks.originalityChecked()));
         DepotView moved = move(depot, review -> review.approve(now));
+        metrics.approved();
         // The first accepted thesis is what turns a member into a verified author.
         authors.recognise(depot.getOwnerId());
         notifyOwner(depot, true, null);
@@ -88,6 +94,7 @@ public class DepotReviewServiceImpl implements DepotReviewService {
         if (reason == null || reason.isBlank()) throw new BadRequestException("Précisez le motif du refus.");
         depot.setVerification(new Verification(reviewerId, clock.instant(), false, false, false));
         DepotView moved = move(depot, review -> review.reject(reason));
+        metrics.rejected();
         notifyOwner(depot, false, depot.getReview().rejectionReason());
         return moved;
     }
@@ -96,6 +103,7 @@ public class DepotReviewServiceImpl implements DepotReviewService {
     public DepotView requestChanges(Long reviewerId, Long id, String note) {
         Depot depot = pendingNotOwnedBy(reviewerId, id);
         DepotView moved = move(depot, review -> review.requestChanges(note));
+        metrics.changesRequested();
         accounts.find(depot.getOwnerId()).ifPresent(owner -> mail.send(new ChangesRequestedEmail(owner.email(),
                 owner.firstName(), depot.getTitle(), depot.getReview().rejectionReason(), "/depots/" + depot.getId())));
         return moved;

@@ -3,6 +3,7 @@ package com.grioteproject.platform.account.application;
 import com.grioteproject.platform.account.domain.model.OneTimeTokens;
 import com.grioteproject.platform.account.domain.model.ProfileSeed;
 import com.grioteproject.platform.account.domain.model.Role;
+import com.grioteproject.platform.account.domain.port.AccountMetrics;
 import com.grioteproject.platform.mail.domain.Mailer;
 import com.grioteproject.platform.mail.domain.VerificationEmail;
 import com.grioteproject.platform.shared.exception.BadRequestException;
@@ -29,7 +30,8 @@ class SignUpServiceTest {
     private final Mailer mail = mock(Mailer.class);
     private final Fakes.PlainHasher hasher = new Fakes.PlainHasher();
     private final SignUpService signUp = new SignUpServiceImpl(accounts, hasher,
-            new EmailVerificationServiceImpl(accounts, tokens, new OneTimeTokens(), mail), events);
+            new EmailVerificationServiceImpl(accounts, tokens, new OneTimeTokens(), mail, AccountMetrics.noop()),
+            events, AccountMetrics.noop());
 
     private Registration registration(String email, String password) {
         return new Registration(email, password, " Awa ", "Diallo",

@@ -5,6 +5,7 @@ import com.grioteproject.platform.account.domain.model.AccountRegistered;
 import com.grioteproject.platform.account.domain.model.ProfileSeed;
 import com.grioteproject.platform.account.domain.model.Role;
 import com.grioteproject.platform.account.domain.port.AccountEvents;
+import com.grioteproject.platform.account.domain.port.AccountMetrics;
 import com.grioteproject.platform.account.domain.port.AccountStore;
 import com.grioteproject.platform.account.domain.port.PasswordHasher;
 import com.grioteproject.platform.shared.exception.ConflictException;
@@ -17,13 +18,15 @@ public class SignUpServiceImpl implements SignUpService {
     private final PasswordHasher passwords;
     private final EmailVerificationService verification;
     private final AccountEvents events;
+    private final AccountMetrics metrics;
 
     public SignUpServiceImpl(AccountStore accounts, PasswordHasher passwords,
-                             EmailVerificationService verification, AccountEvents events) {
+                             EmailVerificationService verification, AccountEvents events, AccountMetrics metrics) {
         this.accounts = accounts;
         this.passwords = passwords;
         this.verification = verification;
         this.events = events;
+        this.metrics = metrics;
     }
 
     @Override
@@ -46,6 +49,7 @@ public class SignUpServiceImpl implements SignUpService {
         // Before the email goes out: a listener refusing the profile undoes the whole sign-up.
         events.registered(new AccountRegistered(saved.id(), profile));
         verification.send(saved);
+        metrics.registered();
         return saved;
     }
 }

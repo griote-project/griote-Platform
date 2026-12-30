@@ -4,6 +4,7 @@ import com.grioteproject.platform.account.domain.model.Account;
 import com.grioteproject.platform.account.domain.model.OneTimeTokens;
 import com.grioteproject.platform.account.domain.model.RefreshSession;
 import com.grioteproject.platform.account.domain.port.AccessTokens;
+import com.grioteproject.platform.account.domain.port.AccountMetrics;
 import com.grioteproject.platform.account.domain.port.AccountStore;
 import com.grioteproject.platform.account.domain.port.AttemptThrottle;
 import com.grioteproject.platform.account.domain.port.PasswordHasher;
@@ -30,11 +31,12 @@ public class SignInServiceImpl implements SignInService {
     private final AttemptThrottle throttle;
     private final Duration refreshTtl;
     private final Clock clock;
+    private final AccountMetrics metrics;
     private final String nobodysHash;
 
     public SignInServiceImpl(AccountStore accounts, PasswordHasher passwords, RefreshTokenStore sessions,
                              OneTimeTokens secrets, AccessTokens accessTokens, AttemptThrottle throttle, Duration refreshTtl,
-                             Clock clock) {
+                             Clock clock, AccountMetrics metrics) {
         this.accounts = accounts;
         this.passwords = passwords;
         this.sessions = sessions;
@@ -43,6 +45,7 @@ public class SignInServiceImpl implements SignInService {
         this.throttle = throttle;
         this.refreshTtl = refreshTtl;
         this.clock = clock;
+        this.metrics = metrics;
         this.nobodysHash = passwords.hash(secrets.issue().raw());
     }
 
@@ -51,6 +54,7 @@ public class SignInServiceImpl implements SignInService {
         String email = credentials.email().trim();
         String key = email.toLowerCase(Locale.ROOT);
         if (throttle.blocked(key, clock.instant())) {
+            metrics.loginFailed();
             throw new TooManyRequestsException("Trop de tentatives de connexion : réessayez dans quelques minutes.");
         }
         Account account = accounts.findByEmail(email).orElse(null);
@@ -59,14 +63,18 @@ public class SignInServiceImpl implements SignInService {
                 account == null ? nobodysHash : account.getPasswordHash());
         if (account == null || !matches) {
             throttle.record(key, clock.instant());
+            metrics.loginFailed();
             throw new BadRequestException("Email ou mot de passe incorrect.");
         }
         throttle.forgive(key);
         // Only once the password is right, so the message never confirms an address to a stranger.
         if (!account.isEmailVerified()) {
+            metrics.loginFailed();
             throw new EmailNotVerifiedException("Votre email n'est pas encore vérifié.");
         }
-        return open(account);
+        Session session = open(account);
+        metrics.loginSucceeded();
+        return session;
     }
 
     @Override

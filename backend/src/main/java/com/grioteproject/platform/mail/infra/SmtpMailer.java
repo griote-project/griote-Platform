@@ -3,6 +3,10 @@ package com.grioteproject.platform.mail.infra;
 import com.grioteproject.platform.mail.domain.Email;
 import com.grioteproject.platform.mail.domain.Mailer;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.annotation.PreDestroy;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -38,22 +42,37 @@ public class SmtpMailer implements Mailer {
     private final EmailTemplates templates;
     private final String from;
     private final Executor delivery;
+    private final MeterRegistry metrics;
+    private final Counter sent;
+    private final Counter failed;
+    private final Timer sentDuration;
+    private final Timer failedDuration;
 
     @Autowired
     public SmtpMailer(JavaMailSender sender, EmailTemplates templates,
-                      @Value("${app.mail.from:Griote Project <contact@griote.org>}") String from) {
+                      @Value("${app.mail.from:Griote Project <contact@griote.org>}") String from,
+                      MeterRegistry metrics) {
         this(sender, templates, from, Executors.newSingleThreadExecutor(task -> {
             Thread thread = new Thread(task, "mail-delivery");
             thread.setDaemon(true);
             return thread;
-        }));
+        }), metrics);
     }
 
     SmtpMailer(JavaMailSender sender, EmailTemplates templates, String from, Executor delivery) {
+        this(sender, templates, from, delivery, new SimpleMeterRegistry());
+    }
+
+    SmtpMailer(JavaMailSender sender, EmailTemplates templates, String from, Executor delivery, MeterRegistry metrics) {
         this.sender = sender;
         this.templates = templates;
         this.from = from;
         this.delivery = delivery;
+        this.metrics = metrics;
+        this.sent = Counter.builder("griote.mail").tag("outcome", "sent").register(metrics);
+        this.failed = Counter.builder("griote.mail").tag("outcome", "failed").register(metrics);
+        this.sentDuration = Timer.builder("griote.mail.delivery").tag("outcome", "sent").register(metrics);
+        this.failedDuration = Timer.builder("griote.mail.delivery").tag("outcome", "failed").register(metrics);
     }
 
     @Override
@@ -80,6 +99,8 @@ public class SmtpMailer implements Mailer {
     }
 
     private void deliver(Email email, RenderedEmail rendered) {
+        Timer.Sample sample = Timer.start(metrics);
+        boolean ok = false;
         try {
             MimeMessage message = sender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED, "UTF-8");
@@ -89,8 +110,17 @@ public class SmtpMailer implements Mailer {
             helper.setText(rendered.text(), rendered.html());
             for (var header : rendered.headers().entrySet()) message.setHeader(header.getKey(), header.getValue());
             sender.send(message);
+            ok = true;
         } catch (MessagingException | RuntimeException failure) {
             log.error("{} not delivered", email.getClass().getSimpleName(), failure);
+        } finally {
+            if (ok) {
+                sent.increment();
+                sample.stop(sentDuration);
+            } else {
+                failed.increment();
+                sample.stop(failedDuration);
+            }
         }
     }
 
