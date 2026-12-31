@@ -1,0 +1,82 @@
+rule_files:
+  - ../prometheus-rules.yml
+
+evaluation_interval: 15s
+
+tests:
+  # --- MinioDiskAlmostFull (for: 5m, free/total < 0.15) ---
+  - interval: 1m
+    input_series:
+      - series: 'minio_cluster_capacity_usable_free_bytes{job="minio", server="minio:9000"}'
+        values: '10x10'
+      - series: 'minio_cluster_capacity_usable_total_bytes{job="minio", server="minio:9000"}'
+        values: '100x10'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: MinioDiskAlmostFull
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: MinioDiskAlmostFull
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: minio
+              server: minio:9000
+            exp_annotations:
+              summary: "Stockage MinIO presque plein"
+              description: "Il reste moins de 15 % d'espace utilisable sur le volume MinIO."
+
+  - interval: 1m
+    input_series:
+      - series: 'minio_cluster_capacity_usable_free_bytes{job="minio", server="minio:9000"}'
+        values: '40x10'
+      - series: 'minio_cluster_capacity_usable_total_bytes{job="minio", server="minio:9000"}'
+        values: '100x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: MinioDiskAlmostFull
+        exp_alerts: []
+
+  # --- MinioHighErrorRate (for: 5m, error ratio > 5% and >= 10 requests in 5m) ---
+  - interval: 1m
+    input_series:
+      - series: 'minio_s3_requests_total{job="minio", server="minio:9000", api="getobject"}'
+        values: '0+10x15'
+      - series: 'minio_s3_requests_errors_total{job="minio", server="minio:9000", api="getobject"}'
+        values: '0+2x15'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: MinioHighErrorRate
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: MinioHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Taux d'erreurs MinIO élevé"
+              description: "Plus de 5 % des requêtes S3 vers MinIO échouent depuis 5 minutes."
+
+  # Low error rate (2%) stays quiet
+  - interval: 1m
+    input_series:
+      - series: 'minio_s3_requests_total{job="minio", server="minio:9000", api="getobject"}'
+        values: '0+50x15'
+      - series: 'minio_s3_requests_errors_total{job="minio", server="minio:9000", api="getobject"}'
+        values: '0+1x15'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: MinioHighErrorRate
+        exp_alerts: []
+
+  # Low request volume (2 errors out of 2 requests) stays quiet
+  - interval: 1m
+    input_series:
+      - series: 'minio_s3_requests_total{job="minio", server="minio:9000", api="getobject"}'
+        values: '0 2x14'
+      - series: 'minio_s3_requests_errors_total{job="minio", server="minio:9000", api="getobject"}'
+        values: '0 2x14'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: MinioHighErrorRate
+        exp_alerts: []

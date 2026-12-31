@@ -53,6 +53,9 @@ services:
     environment:
       MINIO_ROOT_USER:     ${MINIO_ACCESS_KEY:?MINIO_ACCESS_KEY must be set in .env}
       MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?MINIO_SECRET_KEY must be set in .env}
+      # Safe here because port 9000 is never published and minio stays on griote-internal only;
+      # /minio/v2/metrics/* exposes aggregate counters and sizes, never object contents or keys.
+      MINIO_PROMETHEUS_AUTH_TYPE: public
     command: server /data --console-address ":9001"
     volumes:
       - minio_data:/data

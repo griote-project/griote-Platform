@@ -136,3 +136,24 @@ groups:
         annotations:
           summary: "Expiration imminente du certificat TLS"
           description: "Le certificat TLS de {{ $labels.instance }} expire dans moins de 3 jours."
+
+  - name: griote-storage
+    interval: 15s
+    rules:
+      - alert: MinioDiskAlmostFull
+        expr: minio_cluster_capacity_usable_free_bytes{job="minio"} / minio_cluster_capacity_usable_total_bytes{job="minio"} < 0.15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Stockage MinIO presque plein"
+          description: "Il reste moins de 15 % d'espace utilisable sur le volume MinIO."
+
+      - alert: MinioHighErrorRate
+        expr: sum(rate(minio_s3_requests_errors_total{job="minio"}[5m])) / sum(rate(minio_s3_requests_total{job="minio"}[5m])) > 0.05 and sum(increase(minio_s3_requests_total{job="minio"}[5m])) >= 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Taux d'erreurs MinIO élevé"
+          description: "Plus de 5 % des requêtes S3 vers MinIO échouent depuis 5 minutes."

@@ -1,0 +1,214 @@
+{
+  "uid": "griote-storage",
+  "title": "Griote - storage",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Usable disk free",
+      "description": "Free usable space on the MinIO volume. MinioDiskAlmostFull fires below 15% remaining.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "griote-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "minio_cluster_capacity_usable_free_bytes{job=\"minio\"}",
+          "legendFormat": "free"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "gauge",
+      "title": "Usable disk used",
+      "description": "Share of usable capacity currently occupied on the MinIO volume.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "griote-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - minio_cluster_capacity_usable_free_bytes{job=\"minio\"} / minio_cluster_capacity_usable_total_bytes{job=\"minio\"})",
+          "legendFormat": "used"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 75
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Bytes used per bucket",
+      "description": "Aggregate storage size per bucket (public and private). Populated after MinIO finishes its background scanner cycle; never exposes object names or contents.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "griote-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "minio_bucket_usage_total_bytes{job=\"minio-bucket\"}",
+          "legendFormat": "{{bucket}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Objects per bucket",
+      "description": "Aggregate object count per bucket (populated by MinIO's background scanner).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "griote-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "minio_bucket_usage_object_total{job=\"minio-bucket\"}",
+          "legendFormat": "{{bucket}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "S3 requests per second",
+      "description": "Incoming S3 API request rate grouped by operation.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "griote-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(minio_s3_requests_total{job=\"minio\"}[5m])) by (api)",
+          "legendFormat": "{{api}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "S3 errors per second",
+      "description": "Failed S3 API request rate grouped by operation. MinioHighErrorRate fires above 5% errors (min 10 requests in 5m).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "griote-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(minio_s3_requests_errors_total{job=\"minio\"}[5m])) by (api)",
+          "legendFormat": "{{api}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        },
+        "overrides": []
+      }
+    }
+  ]
+}
