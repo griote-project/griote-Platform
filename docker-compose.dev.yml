@@ -11,6 +11,9 @@
 # Full stack (backend in a container, API on localhost:3000 like the frontend expects):
 #   docker compose -f docker-compose.dev.yml --profile app up -d --build
 #
+# Monitoring stack (Grafana on http://localhost:13000, Prometheus on http://localhost:19090):
+#   docker compose -f docker-compose.dev.yml --profile monitoring up -d
+#
 # No .env is required: every variable below has a development default.
 # A .env at the repo root, if present, overrides them.
 # =============================================================================
@@ -111,6 +114,119 @@ services:
       minio:
         condition: service_healthy
 
+  # ---------------------------------------------------------------------------
+  # Observability - compose profile "monitoring" only (see monitoring/README.md)
+  # ---------------------------------------------------------------------------
+  postgres-exporter:
+    profiles: ["monitoring"]
+    image: prometheuscommunity/postgres-exporter:v0.15.0
+    container_name: griote-postgres-exporter-dev
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_NAME: postgresql://${DB_USERNAME:-griote}:${DB_PASSWORD:-griote}@postgres:5432/${DB_NAME:-griote}?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  node-exporter:
+    profiles: ["monitoring"]
+    image: prom/node-exporter:v1.8.2
+    container_name: griote-node-exporter-dev
+    restart: unless-stopped
+    command:
+      - '--path.rootfs=/host'
+    volumes:
+      - '/:/host:ro,rslave'
+
+  cadvisor:
+    profiles: ["monitoring"]
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: griote-cadvisor-dev
+    restart: unless-stopped
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    devices:
+      - /dev/kmsg:/dev/kmsg
+
+  blackbox:
+    profiles: ["monitoring"]
+    image: prom/blackbox-exporter:v0.25.0
+    container_name: griote-blackbox-dev
+    restart: unless-stopped
+    command: ['--config.file=/etc/blackbox_exporter/config.yml']
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./monitoring/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+
+  prometheus:
+    profiles: ["monitoring"]
+    image: prom/prometheus:v2.55.1
+    container_name: griote-prometheus-dev
+    restart: unless-stopped
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=2d'
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:19090:9090"
+    volumes:
+      - ./monitoring/prometheus.dev.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus-rules.yml:/etc/prometheus/rules.yml:ro
+      - prometheus_data:/prometheus
+
+  grafana:
+    profiles: ["monitoring"]
+    image: grafana/grafana:11.3.1
+    container_name: griote-grafana-dev
+    restart: unless-stopped
+    environment:
+      # Throwaway local defaults; intentionally separate from production variable names.
+      GF_SECURITY_ADMIN_USER:     admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP:     'false'
+      GF_SERVER_ROOT_URL:         'http://localhost:13000'
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+    depends_on:
+      - prometheus
+      - loki
+    ports:
+      - "127.0.0.1:13000:3000"
+
+  loki:
+    profiles: ["monitoring"]
+    image: grafana/loki:2.9.10
+    container_name: griote-loki-dev
+    restart: unless-stopped
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./monitoring/loki.yml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+
+  promtail:
+    profiles: ["monitoring"]
+    image: grafana/promtail:2.9.10
+    container_name: griote-promtail-dev
+    restart: unless-stopped
+    command: -config.file=/etc/promtail/config.yml
+    volumes:
+      - ./monitoring/promtail.yml:/etc/promtail/config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
+
 volumes:
   postgres_data:
   minio_data:
+  prometheus_data:
+  grafana_data:
+  loki_data:

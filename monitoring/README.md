@@ -76,3 +76,26 @@ docker exec griote-alertmanager amtool --alertmanager.url=http://127.0.0.1:9093 
 `deploy.yml` uploads this folder next to `docker-compose.prod.yml` and starts the stack after
 the backend and frontend are healthy. A failure to start it never blocks a release. Set
 `GRAFANA_ADMIN_PASSWORD` in the server's `.env`: there is no default.
+
+## Try it locally
+
+Start the monitoring stack alongside the local dependencies:
+
+```bash
+docker compose -f docker-compose.dev.yml --profile monitoring up -d
+```
+
+- Grafana: `http://localhost:13000` (login `admin` / `admin`, dev-only defaults)
+- Prometheus targets: `http://localhost:19090/targets`
+
+`monitoring/prometheus.dev.yml` scrapes the backend running on the host (`./mvnw spring-boot:run`,
+port `8080`, `/actuator/prometheus`). If you run the backend inside Docker with `--profile app`,
+change the backend and blackbox targets in `monitoring/prometheus.dev.yml` to `backend:3000` and
+`http://backend:3000/api/categories`.
+
+Call the API a few times (`curl http://localhost:8080/api/categories`) and watch **Griote - overview**
+update in Grafana. Stop the stack with:
+
+```bash
+docker compose -f docker-compose.dev.yml --profile monitoring down
+```
