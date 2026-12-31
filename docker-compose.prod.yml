@@ -296,6 +296,7 @@ services:
     command: -config.file=/etc/loki/local-config.yaml
     volumes:
       - ./monitoring/loki.yml:/etc/loki/local-config.yaml:ro
+      - ./monitoring/loki-rules:/loki/rules:ro
       - loki_data:/loki
     networks:
       - griote-internal

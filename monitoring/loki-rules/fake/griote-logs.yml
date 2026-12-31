@@ -1,0 +1,12 @@
+groups:
+  - name: griote-logs
+    interval: 1m
+    rules:
+      - alert: HighBackendErrorLogs
+        expr: sum(count_over_time({job="griote-backend", level="ERROR"}[5m])) > 10
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pic d'erreurs dans les logs backend"
+          description: "Plus de 10 lignes ERROR ont été émises par griote-backend en 5 minutes."

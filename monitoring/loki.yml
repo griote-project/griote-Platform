@@ -28,3 +28,16 @@ schema_config:
 
 limits_config:
   retention_period: 168h
+
+# Rules live in monitoring/loki-rules/fake/ (single-tenant org "fake" when auth_enabled is false).
+ruler:
+  storage:
+    type: local
+    local:
+      directory: /loki/rules
+  rule_path: /loki/rules-temp
+  alertmanager_url: http://alertmanager:9093
+  ring:
+    kvstore:
+      store: inmemory
+  enable_api: true

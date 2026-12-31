@@ -1,0 +1,190 @@
+{
+  "uid": "griote-logs",
+  "title": "Griote - logs",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "templating": {
+    "list": [
+      {
+        "name": "job",
+        "label": "Service",
+        "type": "custom",
+        "query": "griote-backend,griote-frontend,griote-postgres,griote-minio,traefik",
+        "current": {
+          "selected": true,
+          "text": "griote-backend",
+          "value": "griote-backend"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "griote-backend",
+            "value": "griote-backend"
+          },
+          {
+            "selected": false,
+            "text": "griote-frontend",
+            "value": "griote-frontend"
+          },
+          {
+            "selected": false,
+            "text": "griote-postgres",
+            "value": "griote-postgres"
+          },
+          {
+            "selected": false,
+            "text": "griote-minio",
+            "value": "griote-minio"
+          },
+          {
+            "selected": false,
+            "text": "traefik",
+            "value": "traefik"
+          }
+        ],
+        "hide": 0,
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": false
+      },
+      {
+        "name": "search",
+        "label": "Filter text",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "selected": false,
+          "text": "",
+          "value": ""
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ],
+        "hide": 0
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Error lines per minute",
+      "description": "Count of error log lines per minute for the selected service. HighBackendErrorLogs fires above 10 backend ERROR lines in 5 minutes.",
+      "datasource": {
+        "type": "loki",
+        "uid": "griote-loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=~\"$job\"} |~ \"(ERROR|FATAL)\" |= \"$search\" [1m]))",
+          "legendFormat": "errors/min"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Backend log lines by level",
+      "description": "Parsed Spring Boot log volume grouped by severity level (low-cardinality label).",
+      "datasource": {
+        "type": "loki",
+        "uid": "griote-loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (level) (count_over_time({job=\"griote-backend\", level=~\".+\"} |= \"$search\" [1m]))",
+          "legendFormat": "{{level}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "bargauge",
+      "title": "Top backend loggers in error",
+      "description": "Top 10 Java loggers emitting ERROR lines in the selected time range.",
+      "datasource": {
+        "type": "loki",
+        "uid": "griote-loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, sum by (logger) (count_over_time({job=\"griote-backend\", level=\"ERROR\"} |= \"$search\" [$__range])))",
+          "legendFormat": "{{logger}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "logs",
+      "title": "Latest errors",
+      "description": "Most recent error lines matching the service and free-text filters.",
+      "datasource": {
+        "type": "loki",
+        "uid": "griote-loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=~\"$job\"} |~ \"(ERROR|FATAL)\" |= \"$search\""
+        }
+      ]
+    }
+  ]
+}

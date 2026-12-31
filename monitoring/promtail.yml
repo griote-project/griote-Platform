@@ -8,7 +8,7 @@ positions:
 clients:
   - url: http://loki:3100/loki/api/v1/push
 
-# The backend writes to stdout, so logs are read from Docker rather than from a file.
+# Containers write to stdout, so logs are read from the Docker daemon.
 scrape_configs:
   - job_name: griote-containers
     docker_sd_configs:
@@ -16,12 +16,31 @@ scrape_configs:
         refresh_interval: 15s
         filters:
           - name: name
-            values: ['griote-backend', 'griote-frontend']
+            values:
+              - 'griote-backend'
+              - 'griote-frontend'
+              - 'griote-postgres'
+              - 'griote-minio'
+              - 'traefik'
     relabel_configs:
       - source_labels: ['__meta_docker_container_name']
         regex: '/(.*)'
         target_label: container
       - source_labels: ['__meta_docker_container_name']
-        regex: '/griote-(.*)'
+        regex: '/(griote-(?:backend|frontend|postgres|minio)).*'
         target_label: job
-        replacement: griote-$1
+        replacement: $1
+      - source_labels: ['__meta_docker_container_name']
+        regex: '/.*traefik.*'
+        target_label: job
+        replacement: traefik
+    pipeline_stages:
+      # Only backend Spring Boot lines match this format; level and logger are both bounded sets.
+      - match:
+          selector: '{job="griote-backend"}'
+          stages:
+            - regex:
+                expression: '^\S+\s+(?P<level>TRACE|DEBUG|INFO|WARN|ERROR)\s+\d+\s+---\s+(?:\[[^\]]+\]\s+)?\[[^\]]+\]\s+(?P<logger>\S+)\s+:\s+(?P<message>.*)$'
+            - labels:
+                level:
+                logger:
