@@ -29,7 +29,13 @@ test.describe("thesis submission", () => {
     await expect(page.getByText("Choisissez un domaine, ou ajoutez le vôtre.")).toBeVisible()
   })
 
-  test("a member files a thesis with a new field, a new keyword and a new school, and no proofs", async ({ page }) => {
+  test("a member files a thesis with a new field, a new keyword and a new school, and no proofs", async ({ page }, testInfo) => {
+    // Both mobile and desktop share the same in-memory mock server, so use unique names per run.
+    const suffix = `${testInfo.project.name} ${Date.now().toString(36)}`
+    const field = `Informatique quantique ${suffix}`
+    const keyword = `Réseaux de neurones ${suffix}`
+    const school = `Institut Supérieur de Bafoussam ${suffix}`
+
     await signIn(page)
     await page.goto("/mon-compte/depot-creation?type=memoire")
 
@@ -37,21 +43,21 @@ test.describe("thesis submission", () => {
     await page.getByLabel("Résumé").fill("Une étude de la détection d'intrusions sur les réseaux d'entreprise.")
 
     await page.getByRole("combobox", { name: /Domaine/ }).click()
-    await page.getByPlaceholder("Chercher un domaine").fill("Informatique quantique")
-    await page.getByRole("option", { name: /Ajouter le domaine « Informatique quantique »/ }).click()
-    await expect(page.getByRole("combobox", { name: /Domaine/ })).toContainText("Informatique quantique")
+    await page.getByPlaceholder("Chercher un domaine").fill(field)
+    await page.getByRole("option", { name: `Ajouter le domaine « ${field} »` }).click()
+    await expect(page.getByRole("combobox", { name: /Domaine/ })).toContainText(field)
 
-    await page.getByLabel("Ajouter un mot-clé").fill("Réseaux de neurones")
+    await page.getByLabel("Ajouter un mot-clé").fill(keyword)
     await page.getByRole("button", { name: "Ajouter", exact: true }).click()
-    await expect(page.getByRole("list", { name: "Mots-clés choisis" })).toContainText("Réseaux de neurones")
+    await expect(page.getByRole("list", { name: "Mots-clés choisis" })).toContainText(keyword)
     await expectNoHorizontalScroll(page)
     await next(page)
 
     await page.getByRole("combobox", { name: /Établissement/ }).click()
-    await page.getByPlaceholder(/Chercher/).fill("Institut Supérieur de Bafoussam")
+    await page.getByPlaceholder(/Chercher/).fill(school)
     await page.getByRole("option", { name: /Ajouter l'établissement/ }).click()
     await page.getByRole("button", { name: "Privé" }).click()
-    await expect(page.getByRole("combobox", { name: /Établissement/ })).toContainText("Institut Supérieur de Bafoussam")
+    await expect(page.getByRole("combobox", { name: /Établissement/ })).toContainText(school)
     await page.getByLabel("Année de soutenance").fill("2024")
     await expect(page.getByLabel("Langue")).toHaveValue("Français")
     await page.getByLabel("Langue").selectOption("Anglais")
@@ -74,7 +80,7 @@ test.describe("thesis submission", () => {
     await page.getByRole("button", { name: "Passer cette étape" }).click()
 
     await expect(page.getByRole("heading", { name: "Tout est prêt" })).toBeVisible()
-    await expect(page.getByText("Informatique quantique")).toBeVisible()
+    await expect(page.getByText(field)).toBeVisible()
     await expect(page.getByText("Aucun pour l'instant")).toBeVisible()
 
     // Nothing leaves without the declaration of rights and of the supervisor's agreement.
